@@ -4,6 +4,11 @@ Developed by Dharma Web Solutions. Erik Burdett is the lead developer. The origi
 
 See [the full package notices](THIRD_PARTY_NOTICES.txt) for exact versions, copyright holders and license texts, including the flags and tactical symbols stored in this repository. The [licenses page](https://erikburdett.github.io/Sovereign/licenses.html) is also available as `licenses.html` in the offline ZIP.
 
+## Scenario data
+
+- [CIA World Factbook](https://github.com/factbook/factbook.json/tree/144d6977b2b01ac1cbd220de754c0a005616760b), public-domain country profiles via the [CC0 JSON archive](https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/LICENSE.md). The offline game derives approximate national service totals, branch indicators, industry and crop weights, electricity shares and fixed broadband rates. Dates vary by field. Country estimates can include security services, authorized strength or official claims. No endorsement is implied.
+- The [scenario importer](https://github.com/ErikBurdett/Sovereign/blob/main/tools/personnel.py) records source paths and uses midpoints of ranges. The game invents formation counts, role mixes, provincial posts, resource locations, technology discounts and combat effects. These describe gameplay and do not identify actual military locations or capabilities.
+
 ## Map and interface
 
 - [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · Blue Marble Next Generation with topography and bathymetry, July 2004. Reto Stöckli, NASA Earth Observatory.
