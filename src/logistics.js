@@ -24,9 +24,12 @@ export function reach(home, distance) {
   return ranges.get(key)
 }
 
-export function supply(s, p = s.player) {
+// A planner can reuse routes while comparing candidates on one unchanged board.
+export function supply(s, p = s.player, cache) {
+  if (cache?.has(p)) return cache.get(p)
   const root = capital(s, p)
   const routes = new Map()
+  cache?.set(p, routes)
   if (!root) return routes
   routes.set(root, { from: null, via: 'capital' })
   // Traverse from the source so that isolated airfields cannot supply each other.
@@ -68,14 +71,14 @@ export function validWing(t, id, map) {
   if (!reach(id, radius(t, wing.kind)).has(wing.to)) return false
   return wing.kind === 'cover' || (wing.to !== id && map[wing.to]?.owner === t.owner)
 }
-export function priceFlight(s, { kind, id, key }, cost) {
+export function priceFlight(s, { kind, id, key }, cost, cache) {
   const t = s.map[id]
   if (!airfield(t)) return 'Complete an airfield first'
   if (kind === 'standDown') {
     cost.orders = 0
     return t.wing ? undefined : 'Wing already on standby'
   }
-  if (!supply(s, t.owner).has(id)) return 'Restore supply to this airfield'
+  if (!supply(s, t.owner, cache).has(id)) return 'Restore supply to this airfield'
   if (!reach(id, radius(t, kind)).has(key)) return 'Destination out of range'
   if (kind === 'airlift' && (key === id || s.map[key].owner !== t.owner))
     return 'Choose another friendly territory'

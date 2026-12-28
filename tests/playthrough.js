@@ -13,11 +13,17 @@ export const openings = {
   naval: ['port', 'lab', 'factory'],
 }
 
-export function play(player = 'FRA', level = 'Standard', seed = 2027, opening = 'research') {
-  const s = fresh(player, level, seed)
+export function play(
+  player = 'FRA',
+  level = 'Standard',
+  seed = 2027,
+  opening = 'research',
+  turnLimit = modern.turns,
+) {
+  const s = fresh(player, level, seed, turnLimit)
   const f = s.factions[player]
   const order = (a) => execute(s, a).ok
-  for (let turn = 0; turn < modern.turns && !s.outcome; turn++) {
+  for (let turn = 0; turn < s.turnLimit && !s.outcome; turn++) {
     decide(s, 0)
     for (const key of [
       'robotics',

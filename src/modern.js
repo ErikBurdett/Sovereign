@@ -7,6 +7,7 @@ export const modern = {
   year: 2027,
   months: 1,
   turns: 60,
+  turnLimits: [60, 100, 150, 200, 250, 300, 350, 400],
   target: 40,
   objectives: {
     // Home power, two regional destinations and a local development priority.
@@ -351,13 +352,13 @@ for (const link of modern.crossings) {
 }
 for (const r of Object.values(regions)) r.near = [...r.land, ...r.sea]
 export const name = (id) => regions[id]?.name ?? 'Independent'
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 export function calendar(turn) {
-  const months = (turn - 1) * modern.months
-  return new Date(Date.UTC(modern.year, months, 1)).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  return dateFormat.format(Date.UTC(modern.year, (turn - 1) * modern.months, 1))
 }
 
 // Keep the original scenario's scripted powers. A minor start adds exactly one

@@ -2,7 +2,7 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.13.1/Sovereign-v0.13.1.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.14.0/Sovereign-v0.14.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -16,7 +16,7 @@ You can read both policies before your first game, in the campaign menu or at th
 
 ## First campaign
 
-On your first visit, [New campaign](evidence/first/welcome.jpg) opens automatically. Choose any of 177 nations, set **AI difficulty** to Relaxed, Standard or Veteran, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
+On your first visit, [New campaign](evidence/duration/setup.jpg) opens automatically. Choose any of 177 nations, set **AI difficulty** to Relaxed, Standard or Veteran, choose a **Turn limit**, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
 
 Use the same nation and **World seed** to repeat the starting garrisons. Enter a number from 0 to 4294967295 or select the circular arrows to roll a seed. The gear menu shows the original seed for games created in v0.12 and later.
 
@@ -38,7 +38,13 @@ Try this opening on the initial France map.
 
 Different seeds can change independent garrisons. Check the costs before repeating this opening. Armies move immediately. Facilities take one to three turns to complete. An independent neighbor may join by treaty. Taking an active rival's territory requires force. A trade pact blocks attacks both ways for five turns. The flag on each map counter shows the occupying power and the number is the local garrison. A question mark means you lack intelligence. Select **Scout** for three turns of coverage and a temporary attack bonus.
 
-Control 40 territories or lead after 60 monthly turns. Total divisions break ties, then research. If your last territory falls, the campaign ends. A winner can continue toward all 177 territories. The **Objectives** panel shows the standings and your territory count over time.
+### Campaign length and victory
+
+- **60 turns** keeps the original rules. Control 40 territories or lead at the end of December 2031.
+- **100, 150, 200, 250, 300, 350 or 400 turns** lets you compete beyond 40 territories. Hold the most land at the deadline or conquer all 177 territories. [Turn 400](evidence/duration/review.jpg) is April 2060.
+- **Campaign menu → Extend campaign** moves an active campaign to any later preset, including games from earlier releases. Your manual checkpoint keeps its own deadline. Save a checkpoint first if you might want to return to the shorter game.
+
+Rivals finish their moves before the final count. Divisions break ties, then technologies. Losing your last territory ends the game. If you win with territory still to take, you can continue without a deadline. Open **Objectives** to see the standings and your territory count over time.
 
 The browser stores an autosave and a separate manual checkpoint in local storage. Use the gear menu to manage them. Starting again replaces only the autosave. Use the same browser profile and opening location to return. Storage for local files depends on the browser. Moving the files, changing to a server address or clearing browser data can make a save unavailable.
 
@@ -247,6 +253,7 @@ The browser test uses Playwright Chromium in a disposable profile. If the browse
 - `src/divisions.js` tracks persistent IDs and resolves force movement and losses for both players and rivals. `src/signal-map.js` draws the interactive contact overlay and `src/signal-panel.js` renders planning and replay controls. `tools/symbols.mjs` validates and bakes the five milsymbol styles into the build.
 - `src/globe.js` projects the geography and handles map interaction. `src/planet.glsl` shades the orbital view. The Canvas projection also works when WebGL 2 is unavailable.
 - `tools/sources.sh` is the optional importer. It checks the original downloads against `art/manifest.sha256` before rebuilding geography and textures. Normal builds need no map downloads. See [credits](CREDITS.md) and [camera review](art/README.md).
+- `npm run benchmark:duration` runs Japan, Iceland and Fiji for 400 turns each. It reports turn timings, archive count, autosave size and review time. `npm run check -- --group=duration` plays Japan through the browser, checks two reloads, compares the final save to the simulation and tests the log and timeline. See [measurement details](evidence/duration/results.json).
 - `tests/playthrough.js` supplies a reproducible policy. `node tools/balance.mjs` prints results across all starts and difficulties. The initial results are in `evidence/balance.json` and the v0.2 comparison is in `evidence/construction/balance.json`. The initial policy and seed serve as a baseline. Human win rates are unknown.
 - `node tools/openings.mjs evidence/<new-directory>` compares six strategies on three seeds. The industrial plan has two variants with the same project sequence. One accepts affordable invitations and the other ignores them. The v0.3 through v0.9 results are in `evidence/naval/`, `evidence/air/`, `evidence/politics/`, `evidence/log/`, `evidence/signals/`, `evidence/flows/` and `evidence/beacons/`. The scripted games leave regional objectives unselected. The 348 Standard games include the 20 research starts also used in the difficulty comparison. The other 40 runs use Relaxed and Veteran.
 

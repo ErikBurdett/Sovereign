@@ -241,7 +241,7 @@ test('legacy saves retain their operating sites and v7 rejects impossible queues
   }
   legacy.map.FRA.buildings = ['lab', 'bank']
   const s = restore(legacy)
-  assert.equal(s.version, 10)
+  assert.equal(s.version, 11)
   assert.equal(income(s).science, 13)
   order(s, 'build', 'factory')
   const copy = restore(JSON.parse(JSON.stringify(s)))

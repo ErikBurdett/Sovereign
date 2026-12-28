@@ -1,5 +1,5 @@
 import project from '../package.json' with { type: 'json' }
-import { picker, connectPicker } from './nation-picker.js'
+import { picker, connectPicker, limitOptions } from './nation-picker.js'
 import { policyLinks, instructions, credit, showUpdates, dismissUpdates } from './releases.js'
 import { campaignReview } from './review.js'
 import { scanBonus } from './technology.js'
@@ -52,6 +52,8 @@ import {
   recommend,
   troopBatch,
   continueWorld,
+  controlTarget,
+  extendCampaign,
 } from './engine.js'
 import { icon, logo } from './icons.js'
 import { btn, tool, flag, number, orderCommand } from './controls.js'
@@ -312,7 +314,7 @@ function update() {
     '</div></div>' +
     '<div class="date"><small>Turn ' +
     String(s.turn).padStart(2, '0') +
-    (s.extended ? '' : ' <span>/ ' + era.turns + '</span>') +
+    (s.extended ? '' : ' <span>/ ' + s.turnLimit + '</span>') +
     '</small><b>' +
     calendar(s.turn) +
     '</b></div>' +
@@ -650,19 +652,11 @@ function panelBody() {
       return domestic(s, selected)
     case 'Standings':
       return (
-        note(
-          s.extended
-            ? 'Continue until one power controls every territory.'
-            : 'Control ' +
-                era.target +
-                ' territories or lead at turn ' +
-                era.turns +
-                '. Divisions break ties, then technologies. Lose your last territory and your campaign ends.',
-        ) +
+        note(victoryRules()) +
         '<progress value="' +
         list.length +
         '" max="' +
-        (s.extended ? ids.length : era.target) +
+        controlTarget(s) +
         '"></progress>' +
         regionalPanel(s) +
         progressChart() +
@@ -840,7 +834,11 @@ function retarget(id) {
   openPanel('Signals', id, origin, contact)
   draft.keep = keep
 }
-function openPanel(next = '', id = null, from = '', replay = null) {
+function openPanel(...args) {
+  setPanel(...args)
+  update()
+}
+function setPanel(next = '', id = null, from = '', replay = null) {
   if (panel === 'Signals' && next !== 'Signals') globe.signals(null)
   draft = {}
   if (next === 'Signals') {
@@ -869,7 +867,6 @@ function openPanel(next = '', id = null, from = '', replay = null) {
     panel === 'Diplomacy' || panel === 'Stability',
     panel === 'Standings',
   )
-  update()
 }
 function go(id, tab = 'Territory') {
   if (!regions[id]) return
@@ -898,11 +895,15 @@ function settings() {
         s.level +
         ' · Turn ' +
         s.turn +
+        (s.extended ? '' : ' / ' + s.turnLimit) +
         ' · ' +
         calendar(s.turn) +
         (Number.isInteger(s.startSeed) ? ' · Seed ' + s.startSeed : ''),
     ) +
       btn('new', icon('Flag') + 'New campaign', 'order strong') +
+      (!s.extended && !s.outcome && s.turnLimit < era.turnLimits.at(-1)
+        ? btn('extend', icon('Clock3') + 'Extend campaign', 'order')
+        : '') +
       btn('save', icon('Save') + 'Save checkpoint', 'order') +
       btn(
         'load',
@@ -947,7 +948,7 @@ function setup(nation, start) {
   const manual = first && read('manual')
   const title = first
     ? logo +
-      `<span><small>Sovereign</small>New campaign</span><span class="campaign-date">January ${era.year}<span>${era.turns} turns</span></span>`
+      `<span><small>Sovereign</small>New campaign</span><span class="campaign-date">January ${era.year}<span id="campaign-end">${calendar(era.turns)}</span></span>`
     : 'New campaign'
   const warning = blocked
     ? 'Storage unavailable. Progress here may be temporary.'
@@ -955,21 +956,28 @@ function setup(nation, start) {
       ? 'Your autosave could not be opened. Starting a campaign will replace it.'
       : ''
   modal(title, picker(s?.level ?? 'Standard', first, manual, warning), first)
-  connectPicker(nation, (id, level, seed) => start(fresh(id, level, seed)))
+  connectPicker(nation, (id, level, seed, limit) => start(fresh(id, level, seed, limit)))
   if (manual) $('#picker [data-act=resumeManual]').onclick = () => start(manual, true)
+}
+function victoryRules() {
+  if (s.extended) return 'Continue until one power controls every territory.'
+  const goal =
+    s.turnLimit === era.turns
+      ? 'Control ' + era.target + ' territories or lead'
+      : 'Control all ' + ids.length + ' territories or lead'
+  return (
+    goal +
+    ' in territories after turn ' +
+    s.turnLimit +
+    ' (' +
+    calendar(s.turnLimit) +
+    '). Divisions break ties, then technologies. Losing your last territory ends the campaign.'
+  )
 }
 function guide() {
   modal(
     'How to play',
-    note(
-      'Win by holding ' +
-        era.target +
-        ' of ' +
-        ids.length +
-        ' territories or leading after ' +
-        era.turns +
-        ' monthly turns. A lost capital relocates. Losing your final territory ends the campaign.',
-    ) +
+    note(victoryRules() + ' A lost capital relocates.') +
       subhead('Opening moves') +
       note(
         'Choose Your nation to play any of 177 nations. Brighter borders mark active powers. Independent nations keep their own color until they join a power. Choose Issue orders. Integrate an independent neighbor with influence or attack from your capital. Recruit at home and invest in a research campus before ending your turn.',
@@ -1058,7 +1066,9 @@ function checkDialogs() {
       won ? 'Victory' : 'Defeat',
       note(escapeText(s.outcome.reason)) +
         note('Turn ' + s.turn + ' · ' + owned(s).length + ' territories under your control.') +
-        (won && !s.extended ? btn('continue', 'Continue to world conquest', 'order strong') : '') +
+        (won && !s.extended && owned(s).length < ids.length
+          ? btn('continue', 'Continue to world conquest', 'order strong')
+          : '') +
         btn('history', icon('History') + 'Review campaign & leaderboard', 'order strong') +
         btn('new', 'New campaign', 'order') +
         btn('dismiss', 'Review map', 'order'),
@@ -1103,7 +1113,7 @@ async function reset(next, checkpoint = false) {
     logPanel.reset()
     if (missing && checkpoint) save('manual')
     feedIndex = 0
-    openPanel()
+    setPanel()
     globe.center(capital(s) ?? s.player, true)
     changed()
   } finally {
@@ -1475,17 +1485,17 @@ function act(command) {
     case 'end':
       if (!s.outcome) {
         endTurn(s)
-        if (panel === 'Layers') openPanel('Layers')
-        else if (panel === 'Reports') openPanel('Reports')
-        else if (panel === 'Standings') openPanel('Standings')
-        else if (panel === 'Diplomacy') openPanel('Diplomacy', s.proposal ? null : selected)
-        else if (panel === 'Stability') openPanel('Stability', selected)
-        else if (panel === 'Air') openPanel('Air', selected)
-        else if (panel === 'Navy') openPanel('Navy', selected)
-        else if (panel === 'Build' && s.map[selected]?.owner === s.player) openPanel('Build', selected)
+        if (panel === 'Layers') setPanel('Layers')
+        else if (panel === 'Reports') setPanel('Reports')
+        else if (panel === 'Standings') setPanel('Standings')
+        else if (panel === 'Diplomacy') setPanel('Diplomacy', s.proposal ? null : selected)
+        else if (panel === 'Stability') setPanel('Stability', selected)
+        else if (panel === 'Air') setPanel('Air', selected)
+        else if (panel === 'Navy') setPanel('Navy', selected)
+        else if (panel === 'Build' && s.map[selected]?.owner === s.player) setPanel('Build', selected)
         else if (panel === 'Works')
-          openPanel('Works', s.map[selected]?.owner === s.player ? selected : capital(s))
-        else openPanel()
+          setPanel('Works', s.map[selected]?.owner === s.player ? selected : capital(s))
+        else setPanel()
         changed()
       } else checkDialogs()
       break
@@ -1513,6 +1523,28 @@ function act(command) {
       break
     case 'guide':
       guide()
+      break
+    case 'extend':
+      if (!s.extended && !s.outcome && s.turnLimit < era.turnLimits.at(-1))
+        modal(
+          'Extend campaign',
+          note('Current deadline · Turn ' + s.turnLimit + ' · ' + calendar(s.turnLimit)) +
+            '<label for="longer">New deadline</label><select id="longer">' +
+            limitOptions(s.turnLimit) +
+            '</select>' +
+            note(
+              'The power with the most territories wins at the new deadline. Only world conquest or losing your last territory can end the game earlier. You can’t shorten this campaign. Manual checkpoints keep their original deadlines.',
+            ) +
+            btn('applyLimit', 'Extend campaign', 'order strong') +
+            btn('settings', 'Keep current deadline', 'order'),
+        )
+      break
+    case 'applyLimit':
+      if (extendCampaign(s, Number($('#longer')?.value))) {
+        $modal.close()
+        changed()
+        toast('Campaign extended to turn ' + s.turnLimit + ' · ' + calendar(s.turnLimit))
+      }
       break
     case 'settings':
       settings()

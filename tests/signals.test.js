@@ -114,7 +114,7 @@ test('v6 migration assigns unique IDs without modifying counts and rejects corru
   }
   prior.map.FRA.units = 19
   const s = restore(prior)
-  assert.equal(s.version, 10)
+  assert.equal(s.version, 11)
   assert.equal(s.map.FRA.roster.at(-1), 'FRA-19')
   assert.ok(validRosters(s))
   for (const corrupt of [

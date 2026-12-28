@@ -54,7 +54,7 @@ output(
 )
 const meta = `<meta property="og:title" content="Sovereign · Modern 4X strategy">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}">
-<meta property="og:description" content="Lead any of 177 nations to victory in 60 turns. Play free in your browser.">
+<meta property="og:description" content="Lead any of 177 nations for up to 400 turns. Play free in your browser.">
 <meta property="og:image" content="${url}media/globe.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${url}"><link rel="icon" href="data:,">`
 output('media/globe.jpg', fs.readFileSync('evidence/nations/FRA.jpg'))

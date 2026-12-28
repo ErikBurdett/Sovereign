@@ -94,21 +94,32 @@ function alliedIntelligence(s, id, p) {
   )
 }
 export function ranking(s) {
-  const scores = activePowers(s.player).map((p) => {
-    const list = owned(s, p),
-      units = list.reduce((acc, id) => acc + s.map[id].units, 0)
-    return { p, land: list.length, units, tech: s.factions[p].tech.length }
-  })
+  const scores = activePowers(s.player).map((p) => ({
+    p,
+    land: 0,
+    units: 0,
+    tech: s.factions[p].tech.length,
+  }))
+  const byPower = new Map(scores.map((row) => [row.p, row]))
+  for (const id of ids) {
+    const t = s.map[id]
+    if (!t.owner) continue
+    const row = byPower.get(t.owner)
+    row.land++
+    row.units += t.units
+  }
   return scores.sort((a, b) => b.land - a.land || b.units - a.units || b.tech - a.tech)
 }
 function rand(s) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0
   return s.seed / 4294967296
 }
-export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
+export function fresh(player = 'FRA', level = 'Standard', seed = 2027, turnLimit = era.turns) {
+  if (!era.turnLimits.includes(turnLimit)) throw Error('Invalid campaign length')
   if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
-    version: 10,
+    version: 11,
+    turnLimit,
     strikes: [],
     roles: {},
     objective: null,
@@ -170,7 +181,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
 export function restore(v) {
   const powers = activePowers(v?.player)
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(v?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(v?.version) ||
     v.era !== era.id ||
     !ids.includes(v.player) ||
     Object.keys(v.factions ?? {}).length !== powers.length ||
@@ -266,7 +277,14 @@ export function restore(v) {
     for (const p of powers) Object.assign(v.factions[p], era.strikes.start)
   }
   if (!validStrikes(v, powers)) return
-  v.version = 10
+  if (v.version < 11) v.turnLimit = era.turns
+  if (
+    !era.turnLimits.includes(v.turnLimit) ||
+    typeof v.extended !== 'boolean' ||
+    (!v.extended && v.turn > v.turnLimit)
+  )
+    return
+  v.version = 11
   return v
 }
 
@@ -314,13 +332,13 @@ function outcomeStats(attack, defense, units, f) {
   if (losses >= 3 && f.tech.includes('medicine')) losses--
   return { odds, losses }
 }
-export function power(s, id, p, units, from, divisions) {
+export function power(s, id, p, units, from, divisions, cache) {
   const t = s.map[id],
     f = s.factions[p],
     def = s.factions[t.owner]
   const route = crossing(s, from, id)
   const port = route && s.map[from].owner === p ? bonus(s.map[from], 'port') : 0
-  const routes = supply(s, p)
+  const routes = supply(s, p, cache)
   const group = composition(s.roles, divisions ?? s.map[from]?.roster.slice(0, units) ?? [])
   const guards = composition(s.roles, t.roster).guards || 0
   const fort = bonus(t, 'fort')
@@ -334,7 +352,7 @@ export function power(s, id, p, units, from, divisions) {
     marines: route ? (group.marines || 0) * (f.tech.includes('landing') ? 3 : 1.5) : 0,
     combined: group.infantry && group.armor && f.tech.includes('combined') ? 15 : 0,
     air: cover(s, p, id, routes),
-    intercept: t.owner ? cover(s, t.owner, id, supply(s, t.owner)) : 0,
+    intercept: t.owner ? cover(s, t.owner, id, supply(s, t.owner, cache)) : 0,
     alliance: mutualDefense(s, id),
     isolation:
       from && s.map[from].owner === p && !supplied && !f.tech.includes('resupply')
@@ -379,13 +397,13 @@ export function marchCost(s, p, from, id, move = false) {
 }
 // Each axis supplies its own attack strength. Weight crossing defenses by
 // committed headcount so the same defenders and fort are counted only once.
-export function battlePower(s, a, p = s.player) {
-  if (!a.support?.length) return power(s, a.id, p, a.units, a.from, a.divisions)
+export function battlePower(s, a, p = s.player, cache) {
+  if (!a.support?.length) return power(s, a.id, p, a.units, a.from, a.divisions, cache)
   const columns = [a, ...a.support].map(({ from, units, divisions }) => ({
     from,
     units,
     credits: marchCost(s, p, from, a.id),
-    ...power(s, a.id, p, units, from, divisions),
+    ...power(s, a.id, p, units, from, divisions, cache),
   }))
   const sum = (fn) => columns.reduce((v, c) => v + fn(c), 0)
   const units = sum((c) => c.units),
@@ -403,7 +421,7 @@ export function battlePower(s, a, p = s.player) {
   return { attack, defense, modifiers, columns, ...outcomeStats(attack, defense, units, s.factions[p]) }
 }
 // Previews and execution share this validator, including for every AI order.
-export function quote(s, a, p = s.player) {
+export function quote(s, a, p = s.player, cache) {
   const { kind, id, key } = a,
     f = s.factions[p],
     t = s.map[id]
@@ -431,14 +449,14 @@ export function quote(s, a, p = s.player) {
     const ally = t.owner === p
     if (strikeOrders.has(kind)) {
       if (typeof id !== 'string' || !Object.hasOwn(regions, id)) return no('Unknown territory')
-      impact = priceStrike(s, a, p, cost, visible)
+      impact = priceStrike(s, a, p, cost, visible, cache)
       if (typeof impact === 'string') return no(impact)
     } else if (politicalOrders.has(kind)) {
       const reason = pricePolitics(s, a, p, cost)
       if (reason) return no(reason)
     } else if (airOrders.has(kind)) {
       if (!ally) return no('Requires your territory')
-      const reason = priceFlight(s, a, cost)
+      const reason = priceFlight(s, a, cost, cache)
       if (reason) return no(reason)
     } else if (patrolOrders.has(kind)) {
       if (!ally) return no('Requires your territory')
@@ -458,7 +476,7 @@ export function quote(s, a, p = s.player) {
           cost.credits = era.troops[role].credits
           cost.industry =
             era.troops[role].industry - (role !== 'infantry' && f.tech.includes('training') ? 5 : 0)
-          if (!f.tech.includes('resupply') && !supply(s, p).has(id)) {
+          if (!f.tech.includes('resupply') && !supply(s, p, cache).has(id)) {
             cost.credits += era.air.extraRecruit.credits
             cost.industry += era.air.extraRecruit.industry
           }
@@ -682,17 +700,42 @@ export function execute(s, a, p = s.player) {
   if (kind === 'join' || kind === 'attack') check(s, p)
   return { ok: true, text, won, contact, cost: q.cost, impact: q.impact }
 }
+export function controlTarget(s) {
+  return s.extended || s.turnLimit > era.turns ? ids.length : era.target
+}
+export function extendCampaign(s, limit) {
+  if (
+    s.extended ||
+    s.outcome ||
+    s.event !== null ||
+    !era.turnLimits.includes(limit) ||
+    limit <= s.turnLimit
+  )
+    return false
+  s.turnLimit = limit
+  record(
+    s,
+    'system',
+    'Campaign extended to turn ' + limit + '. The standings decide the winner at the deadline.',
+    { actor: s.player },
+  )
+  return true
+}
 function check(s, p, deadline = false) {
-  const victory = (!s.extended && owned(s, p).length >= era.target) || owned(s, p).length === ids.length
-  if (!capital(s, s.player) || victory || deadline) {
+  const target = controlTarget(s)
+  const victory = owned(s, p).length >= target
+  const eliminated = !capital(s, s.player)
+  if (eliminated || victory || deadline) {
     const winner = deadline ? ranking(s)[0].p : p
     s.outcome = {
       winner,
-      reason: !capital(s, s.player)
+      reason: eliminated
         ? 'Your last territory fell.'
         : deadline
           ? 'Time limit reached. Territories, divisions and technologies decide the standings.'
-          : name(winner) + ' reached the control target.',
+          : target === ids.length
+            ? name(winner) + ' controls the world.'
+            : name(winner) + ' reached the control target.',
     }
     record(s, 'system', 'Campaign ended. ' + name(winner) + ' won. ' + s.outcome.reason, {
       actor: winner,
@@ -701,7 +744,7 @@ function check(s, p, deadline = false) {
   }
 }
 export function continueWorld(s) {
-  if (s.outcome?.winner !== s.player || s.extended) return false
+  if (s.outcome?.winner !== s.player || s.extended || owned(s).length === ids.length) return false
   s.extended = true
   s.outcome = null
   record(s, 'system', 'Continuing to world conquest.', { phase: 'continue' })
@@ -797,9 +840,12 @@ function ai(s, p) {
   for (let i = 0; i < allowance && !s.outcome; i++) {
     const approaches = new Map()
     const choices = []
-    const routes = supply(s, p)
+    // Executing an order can move a capital, open a route or cut one.
+    // Never reuse these forecasts on the next order, even for this power.
+    const cache = new Map()
+    const routes = supply(s, p, cache)
     function offer(a, score) {
-      if (quote(s, a, p).ok) choices.push({ a, score: score + rand(s) * 1.5 })
+      if (quote(s, a, p, cache).ok) choices.push({ a, score: score + rand(s) * 1.5 })
     }
     for (const from of owned(s, p)) {
       const src = s.map[from],
@@ -830,7 +876,7 @@ function ai(s, p) {
           s.turn > 2 &&
           src.units >= 4 &&
           (composition(s.roles, src.roster)[role] || 0) < 3 &&
-          quote(s, specialist, p).ok
+          quote(s, specialist, p, cache).ok
         offer(train ? specialist : { kind: 'recruit', id: from }, score)
         if (threat) offer({ kind: 'build', key: 'fort', id: from }, 6.5)
       }
@@ -843,7 +889,7 @@ function ai(s, p) {
           if (conflict < 2) continue
           const kind = airfield(src) && f.munitions >= 3 ? 'bomb' : 'drone'
           const strike = { kind, from, id }
-          if (quote(s, strike, p).impact?.loss)
+          if (quote(s, strike, p, cache).impact?.loss)
             choices.push({ a: strike, score: target.units >= src.units ? 8.5 : 6.5 })
         }
       }
@@ -901,7 +947,7 @@ function ai(s, p) {
         if (!t.owner) offer({ kind: 'join', id }, mode === 1 ? 9 : 7)
         if (units < 2 || (t.owner && !invasion)) continue
         const divisions = recommend(s, from, id, units, routes)
-        const { odds } = power(s, id, p, units, from, divisions)
+        const { odds } = power(s, id, p, units, from, divisions, cache)
         if (t.owner && allowance - i >= 2) {
           if (!approaches.has(id)) approaches.set(id, [])
           approaches.get(id).push({ from, units, odds, divisions })
@@ -935,8 +981,8 @@ function ai(s, p) {
           divisions: lead.divisions,
           support,
         }
-        const { odds } = battlePower(s, a, p)
-        if (odds >= 0.62 && quote(s, a, p).ok) {
+        const { odds } = battlePower(s, a, p, cache)
+        if (odds >= 0.62 && quote(s, a, p, cache).ok) {
           offer(a, 7 + odds + (mode === 0 ? 1 : 0) - (s.turn < 4 ? 4 : 0))
           break
         }
@@ -993,7 +1039,7 @@ export function endTurn(s) {
     if (capital(s, p)) ai(s, p)
     if (s.outcome) return
   }
-  if (s.turn === era.turns && !s.extended) {
+  if (s.turn >= s.turnLimit && !s.extended) {
     check(s, s.player, true)
     return
   }

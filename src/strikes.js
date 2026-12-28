@@ -63,7 +63,7 @@ export function strikeRange(f, t, kind) {
 }
 
 // A launch slot belongs to the territory. Changing ownership cannot refill it.
-export function priceStrike(s, { kind, from, id }, p, cost, visible) {
+export function priceStrike(s, { kind, from, id }, p, cost, visible, cache) {
   const f = s.factions[p],
     t = s.map[id],
     src = s.map[from]
@@ -73,13 +73,13 @@ export function priceStrike(s, { kind, from, id }, p, cost, visible) {
   if (pact(s, p, t.owner)) return 'Treaty in force'
   if (typeof from !== 'string' || src?.owner !== p) return 'Choose a friendly origin'
   if (bomb && !airfield(src)) return 'Complete an airfield first'
-  if (!supply(s, p).has(from)) return 'Restore supply at the origin'
+  if (!supply(s, p, cache).has(from)) return 'Restore supply at the origin'
   if (!reach(from, strikeRange(f, src, kind)).has(id)) return 'Target out of range'
   if (!visible(s, id, p)) return 'Scout this territory first'
   if (s.strikes.some((a) => a.id === id)) return 'Target already struck this turn'
   if (s.strikes.some((a) => a.from === from)) return 'Origin already launched this turn'
   const tech = s.factions[t.owner]?.tech || []
-  const shield = t.owner && cover(s, t.owner, id, supply(s, t.owner))
+  const shield = t.owner && cover(s, t.owner, id, supply(s, t.owner, cache))
   const resistance =
     Number(!!shield) +
     Number(tech.includes('aegis') && airfield(t)) +

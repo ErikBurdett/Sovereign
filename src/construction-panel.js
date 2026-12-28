@@ -22,7 +22,7 @@ function project(s, id, key, index) {
   const { turns } = plan(key, job.upgrade)
   const finish = s.turn + eta(t.queue.slice(0, index + 1))
   const due = calendar(finish)
-  const late = !s.extended && finish > era.turns
+  const late = !s.extended && finish > s.turnLimit
   const label = jobName(job)
   const remaining = duration(job.remaining)
   const move = btn('manage:prioritize:' + key, icon('ArrowUp', 14) + 'Move first', 'queue-tool')

@@ -195,7 +195,7 @@ dialog:has(.first-campaign) {
   letter-spacing: 0;
 }
 .campaign-date span::before {
-  content: ' · ';
+  content: ' → ';
 }
 .seed-field {
   min-width: 0;
@@ -250,7 +250,7 @@ dialog:has(.first-campaign) {
     display: block;
   }
   .campaign-date span::before {
-    content: none;
+    content: '→ ';
   }
   #picker #campaign-seed {
     font-size: 13px;
@@ -322,5 +322,56 @@ dialog:has(.first-campaign) {
   }
   dialog:has(#picker) {
     max-width: 97vw;
+  }
+}
+#picker .duration {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 118px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  margin-block: -6px;
+}
+#picker #turn-limit {
+  margin: 0;
+  color: var(--blue);
+}
+#victory-rule {
+  color: #b7cadb;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  #picker .duration {
+    grid-template-columns: 105px 1fr;
+    margin: 0 0 10px;
+    padding: 8px 0;
+    gap: 8px;
+  }
+  #picker .duration label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #victory-rule {
+    font-size: 12px;
+  }
+  #picker .countries {
+    max-height: clamp(86px, 100dvh - 620px, 234px);
+  }
+}
+@media (max-height: 720px) and (max-width: 700px) {
+  #picker:not(:has([aria-invalid='true'])) #seed-note {
+    display: none;
+  }
+  #picker .duration {
+    padding: 3px 0;
+    margin-bottom: 5px;
+  }
+  #picker .countries {
+    margin-block: 6px;
+  }
+  #picker .country-card {
+    padding-top: 6px;
   }
 }

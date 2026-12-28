@@ -1,5 +1,5 @@
 import { policyLinks } from './releases.js'
-import { ids, name, modern, regions } from './modern.js'
+import { ids, name, modern, regions, calendar } from './modern.js'
 import { flag, btn, tool } from './controls.js'
 import { icon } from './icons.js'
 import { worldShapes } from './review-map.js'
@@ -18,6 +18,15 @@ export function matches(id, query, area, minor) {
 
 const randomSeed = () => Math.floor(Math.random() * 4294967296)
 
+export function limitOptions(after = 0) {
+  return modern.turnLimits
+    .filter((n) => n > after)
+    .map(
+      (n) =>
+        '<option value="' + n + '">' + n + ' turns' + (after ? ' · ' + calendar(n) : '') + '</option>',
+    )
+    .join('')
+}
 export function picker(level, first, manual, warning) {
   return `<div id="picker" class="${first ? 'first-campaign' : ''}">
  <div class="picker-settings"><label>Search nations<input id="country-search" type="search" placeholder="${matchMedia('(max-width: 700px)').matches ? 'e.g. Suva' : 'Country, code or capital'}" title="Search by country, code or capital" autocomplete="off"></label>
@@ -26,6 +35,11 @@ export function picker(level, first, manual, warning) {
  <div class="seed-field"><label for="campaign-seed">World seed</label><div>
  <input type="text" id="campaign-seed" inputmode="numeric" autocomplete="off" aria-describedby="seed-note" value="${first ? 2027 : randomSeed()}">
  ${tool('rollSeed', 'RefreshCw', 'Randomize world seed')}</div></div></div>
+ <div class="duration">
+ <label for="turn-limit">Turn limit</label>
+ <select id="turn-limit" aria-describedby="victory-rule">${limitOptions()}</select>
+ <span id="victory-rule" aria-live="polite"></span>
+ </div>
  <div class="country-list">
  <div class="country-count"><span id="country-total" aria-live="polite"></span><label><input type="checkbox" id="minors"> Minor nations only</label></div>
  <div class="countries"></div></div>
@@ -42,6 +56,18 @@ export function picker(level, first, manual, warning) {
 export function connectPicker(initial, start) {
   const root = document.querySelector('#picker')
   const seed = $('#campaign-seed')
+  const limit = $('#turn-limit')
+  function deadline() {
+    const turns = Number(limit.value)
+    const end = document.querySelector('#campaign-end')
+    if (end) end.textContent = calendar(turns)
+    $('#victory-rule').textContent =
+      turns === modern.turns
+        ? 'Hold ' + modern.target + ' territories or lead at the deadline.'
+        : 'Lead in territory by ' + calendar(turns) + ' or conquer the world.'
+  }
+  limit.onchange = deadline
+  deadline()
   const confirm = $('[data-act=start]')
   let nation = filterNations(initial)
   function validate() {
@@ -50,7 +76,8 @@ export function connectPicker(initial, start) {
     $('#seed-note').textContent = valid
       ? 'Reuse a seed and nation to repeat the starting garrisons.'
       : 'Enter a whole number from 0 to 4294967295.'
-    confirm.disabled = !valid || !$('.choice[aria-pressed=true]')
+    confirm.disabled =
+      !valid || !modern.turnLimits.includes(Number(limit.value)) || !$('.choice[aria-pressed=true]')
   }
   function choose(id) {
     nation = id
@@ -73,7 +100,8 @@ export function connectPicker(initial, start) {
     }
     if (action === 'start') {
       validate()
-      if (!confirm.disabled) start(nation, $('#difficulty').value, Number(seed.value))
+      if (!confirm.disabled)
+        start(nation, $('#difficulty').value, Number(seed.value), Number(limit.value))
     }
   }
   // Only the active nation is a tab stop, so the Play button stays within easy reach.

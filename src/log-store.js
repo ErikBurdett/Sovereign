@@ -49,6 +49,9 @@ export async function openArchive(onError, onAppend) {
         } catch {
           failed()
         }
+      // Retain the live game and one other opened archive. A temporary
+      // session has no backing store, so its histories must stay in RAM.
+      if (db) for (const key of cache.keys()) if (key !== active && key !== id) cache.delete(key)
       cache.set(id, data)
     }
     return cache.get(id)
@@ -104,7 +107,9 @@ export async function openArchive(onError, onAppend) {
         level: s.level,
         started: new Date().toISOString(),
       })
+    const meta = campaigns.get(active)
     stop = observe(s, (event) => {
+      if (event.kind === 'system') meta.turnLimit = s.turnLimit
       // Attach national totals to existing records so frames and orders commit
       // together, and a checkpoint always refers to the same event indices.
       if (
@@ -115,7 +120,6 @@ export async function openArchive(onError, onAppend) {
       ) {
         event.frame = snapshot(s)
         const row = event.frame.board.find((r) => r.p === s.player)
-        const meta = campaigns.get(active)
         meta.score = {
           ...row,
           turn: s.turn,

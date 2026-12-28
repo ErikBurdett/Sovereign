@@ -84,6 +84,9 @@ export function status(s) {
   const f = s.factions[s.player]
   return (
     name(s.player) +
+    ' · Turn ' +
+    s.turn +
+    (s.extended ? '' : '/' + s.turnLimit) +
     ' · ' +
     owned(s).length +
     ' held · ' +

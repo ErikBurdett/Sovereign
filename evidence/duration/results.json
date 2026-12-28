@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-28",
+  "scenario": "Relaxed AI, world seed 2027, 400 turns. The scripted player fortifies its home territory, researches defenses, recruits infantry and chooses the first cabinet option. No admin orders.",
+  "methods": [
+    "One run of each scenario on the same development machine. Reproduce the current rules with npm run benchmark:duration.",
+    "The comparison used v0.13.1 with only the clock and control target set to 400 turns and 177 territories. The same player orders, event recorder and review builder ran with each engine.",
+    "Node times cover endTurn including AI decisions and in-memory logging. Review time covers one reconstruction of the opening plus 400 turns. Autosave bytes exclude the separate event archive.",
+    "The Chromium run used npm run check -- --group=duration. Its Japan campaign used the game controls with a 1440 × 900 viewport. Times cover the synchronous end-turn click including autosave and UI updates. Asynchronous storage commits and display rendering are excluded. The browser log includes UI interactions.",
+    "Timings vary with system load and hardware. The tests check outcomes, save integrity and history without enforcing machine-specific speed thresholds."
+  ],
+  "before": [
+    {
+      "player": "JPN",
+      "turns": 400,
+      "orders": 158,
+      "records": 38904,
+      "frames": 401,
+      "leader": {
+        "p": "ESP",
+        "land": 26,
+        "units": 499,
+        "tech": 30
+      },
+      "finalSeed": 3909965669,
+      "saveBytes": 142272,
+      "simulationMs": {
+        "median": 7.77,
+        "p95": 12.5
+      },
+      "first50Ms": {
+        "median": 4.51,
+        "p95": 8.73
+      },
+      "last50Ms": {
+        "median": 9.71,
+        "p95": 13.94
+      },
+      "reviewMs": 13.72
+    },
+    {
+      "player": "ISL",
+      "turns": 400,
+      "orders": 158,
+      "records": 40169,
+      "frames": 401,
+      "leader": {
+        "p": "ZAF",
+        "land": 30,
+        "units": 324,
+        "tech": 30
+      },
+      "finalSeed": 2639334073,
+      "saveBytes": 149822,
+      "simulationMs": {
+        "median": 7.75,
+        "p95": 10.91
+      },
+      "first50Ms": {
+        "median": 4.34,
+        "p95": 6.17
+      },
+      "last50Ms": {
+        "median": 8.28,
+        "p95": 10.23
+      },
+      "reviewMs": 11.96
+    },
+    {
+      "player": "FJI",
+      "turns": 400,
+      "orders": 158,
+      "records": 38204,
+      "frames": 401,
+      "leader": {
+        "p": "ZAF",
+        "land": 29,
+        "units": 302,
+        "tech": 30
+      },
+      "finalSeed": 2549512962,
+      "saveBytes": 137507,
+      "simulationMs": {
+        "median": 7.64,
+        "p95": 10.73
+      },
+      "first50Ms": {
+        "median": 4.62,
+        "p95": 7.41
+      },
+      "last50Ms": {
+        "median": 8.48,
+        "p95": 11.29
+      },
+      "reviewMs": 17.8
+    }
+  ],
+  "after": [
+    {
+      "player": "JPN",
+      "turns": 400,
+      "orders": 158,
+      "records": 38904,
+      "frames": 401,
+      "leader": {
+        "p": "ESP",
+        "land": 26,
+        "units": 499,
+        "tech": 30
+      },
+      "finalSeed": 3909965669,
+      "saveBytes": 142288,
+      "simulationMs": {
+        "median": 4.98,
+        "p95": 6.8
+      },
+      "first50Ms": {
+        "median": 3.42,
+        "p95": 5.43
+      },
+      "last50Ms": {
+        "median": 5.6,
+        "p95": 7.41
+      },
+      "reviewMs": 8.39
+    },
+    {
+      "player": "ISL",
+      "turns": 400,
+      "orders": 158,
+      "records": 40169,
+      "frames": 401,
+      "leader": {
+        "p": "ZAF",
+        "land": 30,
+        "units": 324,
+        "tech": 30
+      },
+      "finalSeed": 2639334073,
+      "saveBytes": 149838,
+      "simulationMs": {
+        "median": 4.81,
+        "p95": 6.51
+      },
+      "first50Ms": {
+        "median": 2.87,
+        "p95": 4.32
+      },
+      "last50Ms": {
+        "median": 5.37,
+        "p95": 7.11
+      },
+      "reviewMs": 9.84
+    },
+    {
+      "player": "FJI",
+      "turns": 400,
+      "orders": 158,
+      "records": 38204,
+      "frames": 401,
+      "leader": {
+        "p": "ZAF",
+        "land": 29,
+        "units": 302,
+        "tech": 30
+      },
+      "finalSeed": 2549512962,
+      "saveBytes": 137523,
+      "simulationMs": {
+        "median": 4.94,
+        "p95": 7.88
+      },
+      "first50Ms": {
+        "median": 3.01,
+        "p95": 4.91
+      },
+      "last50Ms": {
+        "median": 5.68,
+        "p95": 8.24
+      },
+      "reviewMs": 9.41
+    }
+  ],
+  "chromium": {
+    "events": 39683,
+    "first50Ms": {
+      "median": 5.7,
+      "p95": 9.1
+    },
+    "last50Ms": {
+      "median": 8.1,
+      "p95": 13.8
+    },
+    "allMs": {
+      "median": 7.9,
+      "p95": 13.1
+    }
+  }
+}

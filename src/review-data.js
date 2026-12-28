@@ -56,7 +56,10 @@ function score(owners, powers) {
 // A review is a projection over the current branch. Never advance a simulation
 // or copy unobserved garrisons into the public archive.
 export function timeline(rows, live) {
-  const events = [...lineage(rows)].reverse().map(([row]) => row)
+  const events = []
+  for (const [row] of lineage(rows))
+    if (!row.hidden && !row.failed && row.kind !== 'ui') events.push(row)
+  events.reverse()
   const powers = live
     ? Object.keys(live.factions)
     : (events.find((e) => e.frame?.board)?.frame.board.map((r) => r.p) ?? Object.keys(modern.powers))
@@ -73,7 +76,6 @@ export function timeline(rows, live) {
   let opening = complete ? { owners: initial, board: score(initial, powers) } : null
   let partial = !complete
   for (const e of events) {
-    if (e.hidden || e.failed || e.kind === 'ui') continue
     if (e.phase === 'opening' && e.frame) opening = e.frame
     const f = at(e.closedTurn ?? e.turn)
     if (e.frame) f.position = e.frame

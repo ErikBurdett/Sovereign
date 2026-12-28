@@ -62,8 +62,20 @@ export function plan(s, to, from, picked) {
     c.forecast = power(s, c.to, s.player, c.sent.length, c.from, c.sent)
   return c
 }
+// Appending reports should never rescan every previous month of peace.
+const contacts = new WeakMap()
 export function recentContact(rows) {
-  return rows.findLastIndex((r) => r.contact)
+  const previous = contacts.get(rows)
+  const start = previous?.length ?? 0
+  if (start === rows.length) return previous?.last ?? -1
+  let last = previous?.last ?? -1
+  for (let i = rows.length - 1; i >= start; i--)
+    if (rows[i].contact) {
+      last = i
+      break
+    }
+  contacts.set(rows, { length: rows.length, last })
+  return last
 }
 export function reviewLink(c, index) {
   const label =

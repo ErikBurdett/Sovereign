@@ -121,7 +121,7 @@ function records(games, current) {
         return `<button class="battle-row" data-history="game:${g.id}" aria-pressed="${g.id === current}">
    <span>${i + 1} ${flag(g.player)} ${name(g.player)} · ${winner ? (winner === g.player ? 'Victory' : 'Defeat') : 'Turn ' + turn} ${sandbox ? '· Sandbox' : ''}</span>
    <span>${land} territories · ${units} divisions · ${tech} tech</span>
-   <span>${escapeText(g.level)} · ${g.started.slice(0, 16).replace('T', ' ')} UTC</span></button>`
+   <span>${escapeText(g.level)}${modern.turnLimits.includes(g.turnLimit) ? ' · ' + g.turnLimit + ' turns' : ''} · ${g.started.slice(0, 16).replace('T', ' ')} UTC</span></button>`
       })
       .join('')
   )
@@ -195,15 +195,11 @@ export function campaignReview(archive, state) {
     const x = (i) => (i * 1000) / Math.max(1, points.length - 1)
     const path = points.map((land, i) => x(i) + ',' + (44 - (land / max) * 39)).join(' L')
     const bars = frames
-      .map((f, i) =>
-        f.fights.length
-          ? `<path d="M${x(i)},49 v-${Math.min(32, f.fights.length * 3)}" stroke="#ff9666" opacity=".55" stroke-width="3"/>`
-          : '',
-      )
+      .map((f, i) => (f.fights.length ? `M${x(i)},49 v-${Math.min(32, f.fights.length * 3)}` : ''))
       .join('')
     $('#review-graph').innerHTML = `<svg viewBox="0 0 1000 50" preserveAspectRatio="none">
     <path d="M0,49 L${path} L${x(points.length - 1)},49Z" fill="var(--focus)" opacity=".19"/>
-    <path d="M${path}" fill="none" stroke="var(--focus)" vector-effect="non-scaling-stroke" stroke-width="2"/>${bars}</svg>`
+    <path d="M${path}" fill="none" stroke="var(--focus)" vector-effect="non-scaling-stroke" stroke-width="2"/><path d="${bars}" stroke="#ff9666" opacity=".55" stroke-width="${Math.min(3, 800 / points.length)}"/></svg>`
     const first = frames[0]
     $('#review-axis').innerHTML =
       `<span>${first.opening ? 'Opening' : 'From T' + first.turn}</span><span><i></i>${focus} land <i></i>Battles</span><span>Turn ${frames.at(-1).turn}</span>`

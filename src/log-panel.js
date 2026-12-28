@@ -38,6 +38,55 @@ const kinds = {
   construction: 'Construction',
   command: 'Command',
 }
+// Archive records are immutable. Index text only for rows actually searched.
+const textIndex = new WeakMap()
+function searchText(r) {
+  if (!textIndex.has(r)) {
+    const value = [
+      r.text,
+      r.kind,
+      r.actor,
+      r.id,
+      r.actor && name(r.actor),
+      r.id && name(r.id),
+      r.contact && name(r.contact.from),
+      r.contact?.sent,
+      r.action?.support?.map((c) => name(c.from)),
+      r.contact?.target,
+      ...Object.values(r.action || {}),
+    ]
+      .join(' ')
+      .toLowerCase()
+    textIndex.set(r, value)
+  }
+  return textIndex.get(r)
+}
+
+// Extend the log index as new orders arrive. Keep the original offsets for
+// contact replays even after filtering or returning to a saved checkpoint.
+const indexes = new WeakMap()
+function logIndex(rows) {
+  if (!indexes.has(rows))
+    indexes.set(rows, {
+      length: 0,
+      visible: [],
+      turns: new Set(),
+      publicTurns: new Set(),
+      contacts: new Map(),
+    })
+  const index = indexes.get(rows)
+  while (index.length < rows.length) {
+    const i = index.length++
+    const row = rows[i]
+    index.turns.add(row.turn)
+    if (row.contact) index.contacts.set(row, i)
+    if (!row.hidden) {
+      index.visible.push(row)
+      index.publicTurns.add(row.turn)
+    }
+  }
+  return index
+}
 const pageSize = 30
 export function filterRows(rows, { group = 'all', query = '', turn = '', admin = false } = {}) {
   const search = query.toLowerCase().trim()
@@ -55,22 +104,7 @@ export function filterRows(rows, { group = 'all', query = '', turn = '', admin =
     )
       return false
     if (!search) return true
-    return [
-      r.text,
-      r.kind,
-      r.actor,
-      r.id,
-      r.actor && name(r.actor),
-      r.id && name(r.id),
-      r.contact && name(r.contact.from),
-      r.contact?.sent,
-      r.action?.support?.map((c) => name(c.from)),
-      r.contact?.target,
-      ...Object.values(r.action || {}),
-    ]
-      .join(' ')
-      .toLowerCase()
-      .includes(search)
+    return searchText(r).includes(search)
   })
 }
 const button = (what, html, title, cls = '') =>
@@ -152,7 +186,12 @@ export function createLogPanel({ archive, state, act, modal, changed, manual, ma
     <p>Facilities · ${Object.keys(modern.buildings).join(', ')}</p>
     <p>Technology · ${Object.keys(modern.tech).join(', ')}</p></div>`
     } else {
-      const list = filterRows(group === 'map' ? mapEvents() : rows(), fields())
+      const index = logIndex(rows())
+      const data = enabled ? rows() : index.visible
+      const list =
+        group === 'all' && !query && !turn
+          ? data
+          : filterRows(group === 'map' ? mapEvents() : data, fields())
       $('#log-total').textContent =
         list.length.toLocaleString() + (list.length === 1 ? ' entry' : ' entries')
       let last,
@@ -162,7 +201,7 @@ export function createLogPanel({ archive, state, act, modal, changed, manual, ma
           last = r.turn
           html += `<div class="log-day">Turn ${escapeText(last)}<span>${calendar(last)}</span></div>`
         }
-        html += entry(r, archived(), r.contact ? rows().indexOf(r) : -1)
+        html += entry(r, archived(), r.contact ? index.contacts.get(r) : -1)
       }
       region.innerHTML =
         (html ||
@@ -182,13 +221,8 @@ export function createLogPanel({ archive, state, act, modal, changed, manual, ma
     if (!panel.classList.contains('campaign-log')) return
     const s = state(),
       old = archived()
-    const turns = [
-      ...new Set(
-        rows()
-          .filter((r) => enabled || !r.hidden)
-          .map((r) => r.turn),
-      ),
-    ]
+    const index = logIndex(rows())
+    const turns = [...(enabled ? index.turns : index.publicTurns)]
       .sort((a, b) => b - a)
       .map((n) => [n, 'Turn ' + n])
     const available = [...archive.campaigns.values()].sort((a, b) => b.latest.localeCompare(a.latest))

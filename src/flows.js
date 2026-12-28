@@ -97,8 +97,9 @@ export function* lineage(rows) {
     if (row.kind === 'system' && row.text.startsWith('Checkpoint restored')) break
   }
 }
-export function* branch(rows) {
+export function* branch(rows, earliest = 0) {
   for (const [row, i] of lineage(rows)) {
+    if (row.turn < earliest && (row.action || row.closedTurn)) break
     if (row.action && !row.hidden && !row.failed) yield [row, i]
   }
 }
@@ -304,8 +305,8 @@ export function activityView(s, rows, settings) {
   const { active, nation, period } = settings
   const live = period === 'live' || period === 'now',
     links = []
-  for (const [row, index] of branch(rows)) {
-    if (live && row.turn < s.turn - 5) break
+  const earliest = live ? s.turn - (period === 'now' ? 0 : 5) : period === 'all' ? 0 : Number(period)
+  for (const [row, index] of branch(rows, earliest)) {
     const age = s.turn - row.turn
     if (live) {
       const horizon = period === 'now' ? 0 : orders[row.action.kind]?.[0] === 'attack' ? 5 : 1

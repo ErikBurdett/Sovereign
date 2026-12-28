@@ -1,0 +1,49 @@
+{
+  "id": "duration",
+  "date": "2026-12-28",
+  "category": "Campaign rules",
+  "title": "From January 2027 to April 2060",
+  "summary": "Spain reached 40 territories in 25 turns. Could it still lead 375 months later? With the longer clock it won on turn 400 with just 35 territories.",
+  "request": "Let campaigns run for up to 400 turns and keep the game responsive as the archive grows.",
+  "changes": [
+    "Choose a turn limit when you pick a nation. The original 60-turn campaign still rewards the first power to hold 40 territories.",
+    "In a longer campaign, the power with the most territory wins after the final round of rival orders. Divisions break ties, then technologies. Conquer the world to win early. Losing your last territory still ends the game.",
+    "Already playing? Open Campaign menu → Extend campaign to move the deadline. A manual checkpoint retains the deadline in effect when you saved it.",
+    "Rivals reuse supply routes while weighing a single order. After the order they check the map again. The log indexes new entries as they arrive and the review draws the entire battle graph in one path."
+  ],
+  "checks": [
+    "Replayed the Spanish airfield opening on Standard difficulty with seed 2027. The classic victory arrived on turn 25. The long game finished on turn 400 and continued to world conquest on turn 401.",
+    "Japan, Iceland and Fiji completed 400 turns each with Relaxed rivals. Median simulation time fell from 7.6–7.8 ms to 4.8–5.0 ms per turn in these runs. Winners, leading scores and event counts matched.",
+    "Played Japan in Chromium using 158 orders. Reloaded twice and searched 39,683 saved events. The final 50 turns took a median 8.1 ms each to process, including autosave and interface updates. The opening and all 400 turns remained available for review.",
+    "Tested turn selection and checkpoint recovery at phone width. Opened real autosaves and checkpoints from versions 0.1 through 0.10."
+  ],
+  "limits": [
+    "These timings measure work before the browser paints the next frame. They exclude background database writes. Device performance varies.",
+    "History still grows with play. The autosaves measured under 150 KB each in the three defensive games. The separate local archive needs more space. Clearing browser data can remove both."
+  ],
+  "next": [
+    "Try late campaigns on physical phones and compare strategies that expand quickly with those that invest at home."
+  ],
+  "views": [
+    [
+      "evidence/duration/setup.jpg",
+      "Turn limit",
+      "Japan starts in January 2027. A 400-turn game ends in April 2060 if no power wins earlier."
+    ],
+    [
+      "evidence/duration/late.jpg",
+      "Turn 391",
+      "In July 2059 Japan still holds its home territory. Maintaining 698 divisions has exhausted the treasury."
+    ],
+    [
+      "evidence/duration/review.jpg",
+      "Final standings",
+      "Spain leads the Japanese test campaign. Drag the timeline to replay the opening or any of 400 turns."
+    ],
+    [
+      "evidence/duration/phone.jpg",
+      "Phone",
+      "A player choosing Japan can check the deadline before starting a campaign at phone width."
+    ]
+  ]
+}

@@ -86,3 +86,7 @@ The [pan test](../evidence/fronts/route.json) returned to Paris with no lights o
 ## Privacy controls · v0.13.1
 
 The [phone menu](../evidence/privacy/menu.jpg) and [saved data dialog](../evidence/privacy/controls.jpg) use the existing campaign interface. The [privacy view](../evidence/privacy/privacy.jpg) and [terms view](../evidence/privacy/terms.jpg) use the same dark background and high-contrast links. The policy pages are static and use system fonts offline. There are no changes to the globe, light placement or camera transforms.
+
+## Long campaigns · v0.14.0
+
+The new [setup](../evidence/duration/setup.jpg) and [phone](../evidence/duration/phone.jpg) views show the campaign length control. Compare the [live map in July 2059](../evidence/duration/late.jpg) with the [final review in April 2060](../evidence/duration/review.jpg). The captures use the existing globe, camera and division art. This revision changes the interface and simulation without changing terrain, materials or map assets.
