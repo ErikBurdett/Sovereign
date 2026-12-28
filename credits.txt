@@ -1,16 +1,17 @@
 # Sovereign · credits and licenses
 
-Developed by Dharma Web Solutions. Erik Burdett is the lead developer. The original game code is available under the MIT license in LICENSE. The data, artwork, fonts and other third-party materials retain their own terms.
+Developed by Dharma Web Solutions. Erik Burdett is the lead developer. The original game code is available under the [MIT license](LICENSE). The data, artwork, fonts and other third-party materials retain their own terms.
+
+See [the full package notices](THIRD_PARTY_NOTICES.txt) for exact versions, copyright holders and license texts, including the flags and tactical symbols stored in this repository. The [licenses page](https://erikburdett.github.io/Sovereign/licenses.html) is also available as `licenses.html` in the offline ZIP.
 
 ## Map and interface
 
 - [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · Blue Marble Next Generation with topography and bathymetry, July 2004. Reto Stöckli, NASA Earth Observatory.
 - [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) · Black Marble 2016, 3 km color composite. NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. Both imagery products were reduced to 8192 × 4096 for the globe. The depicted date belongs to the simulation.
 - Made with [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/). The public-domain [1:50m country and populated place vectors](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) provide geographic outlines and place names. Boundaries, disputed areas, routes, seats of government and omissions are abstractions for a fictional game. No endorsement is implied.
-- Three.js (MIT), milsymbol (MIT, tactical unit graphics), TopoJSON client and build-time server (ISC), flag-icons (MIT), Lucide (ISC and MIT), Host Grotesk and JetBrains Mono (SIL Open Font License). The build bundles their runtime license texts with the offline files.
+- See [NASA’s media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) for reuse of the imagery. NASA does not endorse this game.
 - The interface takes design cues from [Cuba Sitrep](https://cubasitrep.com/). The orbital horizon, navigation and report placement inspired the composition. No site code, map tiles, reports or game assets from commercial strategy titles are bundled.
 - EU01 is a Blender study made here from NASA imagery. The built-in image model produced the separate lighting target from this view. The journal distinguishes it from the Chromium captures. The playable globe uses geographic textures, programmatic light and vector overlays.
-
 
 MIT License
 
@@ -34,8 +35,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+Sovereign · third-party notices
 
-three
+See LICENSE for the original game code and CREDITS.md for data and imagery.
+
+Packages providing code, graphics or fonts in the game and journal
+
+three 0.188.0 · MIT
+3D globe
+https://www.npmjs.com/package/three/v/0.188.0
+
 The MIT License
 
 Copyright © 2010-2026 three.js authors
@@ -58,32 +67,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+topojson-client 3.1.0 · ISC
+Country outlines and borders
+https://www.npmjs.com/package/topojson-client/v/3.1.0
 
-milsymbol
-The MIT License (MIT)
-
-Copyright (c) 2017 Måns Beckman - www.spatialillusions.com
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-topojson-client
 Copyright 2012-2019 Michael Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
@@ -98,8 +85,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
+flag-icons 7.10.0 · MIT
+Flags converted to PNG in assets/flags.json
+https://www.npmjs.com/package/flag-icons/v/7.10.0
 
-flag-icons
 The MIT License (MIT)
 
 Copyright (c) 2013 Panayiotis Lipiridis
@@ -122,8 +111,36 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+milsymbol 3.0.7 · MIT
+Tactical symbols rendered as SVG in assets/symbols.json
+https://www.npmjs.com/package/milsymbol/v/3.0.7
 
-lucide
+The MIT License (MIT)
+
+Copyright (c) 2017 Måns Beckman - www.spatialillusions.com
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+lucide 1.96.0 · ISC and MIT (Feather)
+Interface icons, including Feather-derived icons under MIT
+https://www.npmjs.com/package/lucide/v/1.96.0
+
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors
@@ -168,8 +185,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+@fontsource-variable/host-grotesk 6.0.0 · OFL-1.1
+Host Grotesk typeface
+https://www.npmjs.com/package/@fontsource-variable/host-grotesk/v/6.0.0
 
-@fontsource-variable/host-grotesk
 Copyright 2023 The Host Grotesk Project Authors (https://github.com/Element-Type/HostGrotesk)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -190,7 +209,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -264,8 +283,10 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+@fontsource/jetbrains-mono 6.0.1 · OFL-1.1
+JetBrains Mono typeface
+https://www.npmjs.com/package/@fontsource/jetbrains-mono/v/6.0.1
 
-@fontsource/jetbrains-mono
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -359,3 +380,19 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Direct development tools · installed separately for building and testing
+esbuild 0.28.2 · MIT
+https://www.npmjs.com/package/esbuild/v/0.28.2
+
+playwright 1.61.1 · Apache-2.0
+https://www.npmjs.com/package/playwright/v/1.61.1
+
+prettier 3.10.3 · MIT
+https://www.npmjs.com/package/prettier/v/3.10.3
+
+sharp 0.35.6 · Apache-2.0
+https://www.npmjs.com/package/sharp/v/0.35.6
+
+topojson-server 3.0.1 · ISC
+https://www.npmjs.com/package/topojson-server/v/3.0.1
