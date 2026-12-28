@@ -2,9 +2,9 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/latest/download/Sovereign-v0.10.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/latest/download/Sovereign-v0.11.zip) · [Contribution guide](CONTRIBUTING.md)
 
-[![The opening map of Western Europe in Sovereign](evidence/showcase/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
+[![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
 Developed by **Dharma Web Solutions**. **Erik Burdett** is the lead developer. The original code is available under the [MIT license](LICENSE). Keep its copyright and license notice when redistributing it. See [credits and third-party terms](CREDITS.md).
 
@@ -12,7 +12,13 @@ Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/
 
 ## First campaign
 
-Begin as France, or select **Your nation** to choose another of 20 powers and a difficulty. Drag or use arrow keys to move, pinch or scroll to zoom, and press `/` to find a country or capital. The crosshair returns to your seat of government. Select **2D** for a flat atlas. The layers button controls daylight, routes, labels and the strength, economy, supply and relations overlays. Press `?` for the guide.
+Begin as France, or select **Your nation** to choose any of 177 nations and a difficulty. Drag or use arrow keys to move, pinch or scroll to zoom, and press `/` to find a country or capital. The crosshair returns to your seat of government. Select **2D** for a flat atlas. The layers button controls daylight, routes, labels and the strength, economy, supply and relations overlays. Press `?` for the guide.
+
+Search the [nation picker](evidence/nations/picker.jpg) by country, capital or three-letter code. Choose a region or check **Minor nations only** for the 157 additional starts. You can also click a territory and choose **New campaign as…**. Review the capital, routes and difficulty, then select **Play as**. Starting a campaign replaces your autosave and keeps your manual checkpoint.
+
+A major start faces 19 AI rivals. A minor start activates your nation alongside all 20 original AI powers. The other independent nations keep their garrisons. They each have a unique political color and a lighter border until they join a power. An occupied country adopts its owner's color. Use the ownership label and flag when colors look similar.
+
+[Belgium](evidence/nations/belgium.jpg) has four land borders. Search for **Suva** to start in [Fiji](evidence/nations/fiji.jpg), with three sea routes. Lesotho has one neighbor, South Africa. When a nation has only one exit, the second regional objective lies beyond its immediate neighbor.
 
 Try this opening on the initial France map.
 
@@ -30,7 +36,7 @@ The browser stores an autosave and a separate manual checkpoint in local storage
 
 Press **H** or choose **Review** while playing. Scroll over the map, swipe, drag the timeline or play the recorded turns. Change playback speed or use the arrow keys, Home and End. The live campaign stays where you left it. The final result also links to the review.
 
-- [Leaderboard](evidence/review/leaders.jpg) compares the 20 powers by land, strength, research and victories. Select a power to follow it through the months.
+- [Leaderboard](evidence/review/leaders.jpg) compares all active powers by land, strength, research and victories. Select a power to follow it through the months.
 - [Battles](evidence/review/battle.jpg) shows the route, troops committed, casualties and outcome. Select a fight to inspect its front. The Events tab follows the other orders and production changes.
 - Records are saved in this browser. A checkpoint follows its own branch of events. Incomplete archives can show fewer months. A dash means the older log did not record the number. Personal records are local and are never uploaded.
 
@@ -217,13 +223,15 @@ The browser test uses Playwright Chromium in a disposable profile. If the browse
 
 ## Hosted site
 
-Run `npm run site` to build the showcase and web game under `site/`. The generated home page loads journal images on demand. `play.html` runs the game. The public site serves this folder from the root of the `gh-pages` branch. Deploy only the generated pages, media, notices and `.nojekyll`. Never publish a checkout or working directory as a static site.
+Run `npm run site` to build the showcase and web game under `site/`. The generated home page loads journal images on demand. `play.html` runs the game. The public site serves this folder from the root of the `gh-pages` branch. Deploy only the generated pages, media, notices, `sitemap.xml` and `.nojekyll`. Never publish a checkout or working directory as a static site.
 
-The default build disables measurement. For an authorized GA4 web stream, the maintainer can run `node tools/pages.mjs G-XXXXXXXXXX` after the build, substituting the stream's public measurement ID. This enables measurement on the hosted home page for visits, launch clicks and offline downloads. Analytics preferences can turn measurement off. European browser time zones require a choice first. Global Privacy Control disables analytics. See [the policy](src/privacy.html). The tag is absent from the playable game and offline ZIP. No Google account credential belongs in source or in a build.
+The default build disables measurement. For an authorized GA4 web stream, the maintainer can run `node tools/pages.mjs G-XXXXXXXXXX` after the build, substituting the stream's public measurement ID. An optional second argument, `GTM-XXXXXXXX`, selects the public Google Tag Manager loader when it already points to that stream. Use only one loader. This enables measurement on the hosted home page for visits, launch clicks and offline downloads. Analytics preferences can turn measurement off. European browser time zones require a choice first. Global Privacy Control disables analytics. See [the policy](src/privacy.html). The tag is absent from the playable game and offline ZIP. No Google account credential belongs in source or in a build.
+
+The [host-level crawl rules](https://erikburdett.github.io/robots.txt) allow Google Search, its image crawler and Search Console inspection on the Sovereign path. Other crawlers are asked to stay out of this path. The [sitemap](https://erikburdett.github.io/Sovereign/sitemap.xml) lists the showcase and game. Crawlers may ignore these rules. GitHub Pages serves public files, so never use the crawler policy to protect private information.
 
 ## Keep the journal current
 
-Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.9 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all nine versions in a disposable browser.
+Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=nations`, `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.10 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all ten versions in a disposable browser.
 
 ## Scope and next work
 

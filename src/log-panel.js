@@ -83,7 +83,7 @@ const opts = (values, selected) =>
     )
     .join('')
 function entry(r, archived, index) {
-  const actor = Object.hasOwn(modern.powers, r.actor) ? r.actor : null
+  const actor = Object.hasOwn(modern.colors, r.actor) ? r.actor : null
   const jump = !archived && Object.hasOwn(regions, r.id)
   const kind = Object.hasOwn(kinds, r.kind) ? r.kind : 'report'
   const badge = r.failed ? 'Rejected' : r.hidden ? 'Private' : kinds[kind]

@@ -1,3 +1,4 @@
+import { checkNations } from './nations-browser.mjs'
 import { checkReview } from './review-browser.mjs'
 import { checkBeacons } from './beacons-browser.mjs'
 import { checkFlows } from './flows-browser.mjs'
@@ -25,7 +26,17 @@ fs.mkdirSync(path, { recursive: true })
 const group = process.argv.find((a) => a.startsWith('--group='))?.slice(8)
 if (
   group &&
-  !['log', 'legacy', 'campaign', 'operations', 'signals', 'flows', 'beacons', 'review'].includes(group)
+  ![
+    'log',
+    'legacy',
+    'campaign',
+    'operations',
+    'signals',
+    'flows',
+    'beacons',
+    'review',
+    'nations',
+  ].includes(group)
 )
   throw Error('Unknown browser group')
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
@@ -71,7 +82,7 @@ async function checkLegacy(version) {
     await click('panel:Economy')
     await click('build:FRA')
     await p.locator('#panel button').filter({ hasText: 'Research campus' }).click()
-    assert.equal((await state()).version, version)
+    assert.equal((await state()).version, Math.min(version, 9))
     if (version >= 2) await p.locator('.catalog').filter({ hasText: 'Naval base' }).click()
     await click('settings')
     await click('save')
@@ -204,6 +215,11 @@ async function checkConstruction() {
   )
 }
 try {
+  if (!group || group === 'nations') {
+    await checkNations(page, screen)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
   if (!group || group === 'review') {
     await checkReview(page, screen)
     assert.deepEqual(errors, [])
@@ -241,7 +257,7 @@ try {
     assert.deepEqual(requests, [])
   }
   if (group === 'legacy' || (!group && process.argv.includes('--legacy')))
-    for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9]) await checkLegacy(version)
+    for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) await checkLegacy(version)
   if (!group || group === 'campaign') {
     await checkConstruction()
     const p = await page(1440, 900)

@@ -29,8 +29,8 @@ export function filterBar({ items }, filters) {
 }
 function row(item, i) {
   const { actor, other, from, to, label, type, both, turn } = item
-  const a = modern.powers[actor],
-    b = modern.powers[other] || a
+  const a = modern.colors[actor],
+    b = modern.colors[other] || a
   const ends =
     flag(from) +
     '<span>' +
@@ -61,14 +61,14 @@ function inspector(s, item, index) {
   else if (type === 'air' && s.map[from].owner === s.player) actions += btn('air:' + from, 'Air')
   if (canTalk) actions += btn('talk:' + contact, 'Talk · ' + contact)
   const when = turn ? 'Turn ' + turn + (item.age ? ' · ' + item.age + 't ago' : ' · This turn') : 'Live'
-  return `<section class="flow-inspect" style="--a:${modern.powers[actor]}">
+  return `<section class="flow-inspect" style="--a:${modern.colors[actor]}">
  <div><b>${icon(categories[type][1], 16)}${label}</b><small>${when}</small>${btn('unfocus', icon('X', 15), '', 'Clear focus')}</div>
  <strong>${routeLabel(item)}</strong>
  <p>${escapeText(detail)}</p><div>${btn('focus:' + index, icon('Crosshair', 15), '', 'Recenter activity')}${actions}</div></section>`
 }
 export function flowPanel(s, { counts, items }, filters, focused, limit, base) {
   const { active, nation, period } = filters
-  const powers = Object.keys(modern.powers)
+  const powers = Object.keys(s.factions)
     .filter((p) => p !== s.player)
     .sort((a, b) => name(a).localeCompare(name(b)))
   const index = items.findIndex((i) => i.key === focused)
@@ -79,7 +79,7 @@ export function flowPanel(s, { counts, items }, filters, focused, limit, base) {
       ? `<div class="flow-timeline" aria-label="Attack history">${['live', ...turns.slice(0, 6).reverse()].map((t) => btn('period:' + t, t === 'live' ? 'Live' : 'T' + t, period === t ? 'chosen' : '', t === 'live' ? 'Active links and recent attacks' : 'Show orders on turn ' + t)).join('')}</div>`
       : ''
   return `<div class="flow-select">
- <label style="--tone:${modern.powers[nation] ?? '#9fbcd1'}"><select aria-label="Filter power" id="flow-power">
+ <label style="--tone:${modern.colors[nation] ?? '#9fbcd1'}"><select aria-label="Filter power" id="flow-power">
  ${option('', 'All powers', nation)}${option(s.player, name(s.player) + ' · You', nation)}${powers.map((p) => option(p, name(p), nation)).join('')}</select></label>
  <label><select aria-label="Activity period" id="flow-period">${periods.map((p) => option(p, periodLabel(p), period)).join('')}</select></label>
  </div>

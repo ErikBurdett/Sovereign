@@ -1,3 +1,4 @@
+import { picker, filterNations, selectNation } from './nation-picker.js'
 import { instructions, credit, showUpdates, dismissUpdates } from './releases.js'
 import { campaignReview } from './review.js'
 import { scanBonus } from './technology.js'
@@ -125,6 +126,7 @@ let s = resumed || fresh(),
   logPanel,
   review,
   switching = false
+if (!s.factions[filters.nation]) filters.nation = ''
 let globe,
   panel = '',
   draft = {},
@@ -204,7 +206,9 @@ function update() {
       'kicker',
       'Choose starting nation',
     ) +
-    '<h1>' +
+    '<h1 class="' +
+    (name(player).length > 12 ? 'long-nation' : '') +
+    '">' +
     name(player) +
     (s.sandbox ? '<small class="sandbox-label">Sandbox</small>' : '') +
     '</h1><div class="stats">' +
@@ -353,7 +357,7 @@ function territory() {
   const last = recentContact(archive.current())
   let html =
     '<div class="owner"><span class="dot" style="background:' +
-    color(t.owner) +
+    color(t.owner || id) +
     '"></span>' +
     (ally ? 'Your territory' : t.owner ? 'Controlled by ' + name(t.owner) : 'Independent') +
     ' · ' +
@@ -458,6 +462,7 @@ function territory() {
     } else html += note('Recruit at the origin first. One division must stay behind.')
   } else if (!ally && !neighbors.length)
     html += note('Expand into a neighboring territory to reach this country.')
+  if (id !== s.player) html += btn('new:' + id, icon('Flag') + 'New campaign as ' + name(id), 'order')
   html +=
     subhead('Connected territories') +
     r.near
@@ -902,31 +907,18 @@ function settings() {
           : 'Autosaves after each action in this browser. Your manual checkpoint stays separate.',
       ) +
       btn('updates', icon('Radio') + 'Get release updates', 'order') +
-      '<small>Sovereign · v0.10 · Modern era<br>' +
+      '<small>Sovereign · v0.11 · Modern era<br>' +
       credit +
       '<br>Map data by Natural Earth · Imagery NASA Earth Observatory</small>',
   )
 }
 function setup() {
-  modal(
-    'New campaign',
-    note(
-      'Modern era · January 2027 · 60 turns. Choose one of 20 powers in a fictional contest for territory.',
-    ) +
-      '<label>AI difficulty<select id="difficulty">' +
-      ['Relaxed', 'Standard', 'Veteran']
-        .map((k) => '<option ' + (difficulty === k ? 'selected' : '') + '>' + k + '</option>')
-        .join('') +
-      '</select></label>' +
-      '<div class="countries">' +
-      Object.keys(era.powers)
-        .sort((a, b) => name(a).localeCompare(name(b)))
-        .map((p) => btn('nation:' + p, flag(p) + name(p), p === nation ? 'choice selected' : 'choice'))
-        .join('') +
-      '</div>' +
-      note('Starting a new campaign replaces the autosave. A manual checkpoint is kept.') +
-      btn('start', 'Play as ' + name(nation) + icon('ArrowRight'), 'order strong'),
-  )
+  modal('New campaign', picker(difficulty))
+  nation = filterNations(nation)
+  const current = $('#picker [aria-pressed=true]')
+  if (current)
+    current.closest('.countries').scrollTop =
+      current.offsetTop - current.closest('.countries').clientHeight / 2
 }
 function guide() {
   modal(
@@ -942,7 +934,7 @@ function guide() {
     ) +
       subhead('Opening moves') +
       note(
-        'Choose Issue orders. Integrate an independent neighbor with influence or attack from your capital. Recruit at home and invest in a research campus before ending your turn.',
+        'Choose Your nation to play any of 177 nations. Brighter borders mark active powers. Independent nations keep their own color until they join a power. Choose Issue orders. Integrate an independent neighbor with influence or attack from your capital. Recruit at home and invest in a research campus before ending your turn.',
       ) +
       subhead('Explore') +
       note(
@@ -951,10 +943,6 @@ function guide() {
       subhead('Map filters') +
       note(
         'Press F or select Filters. Choose Wars & attacks to see fronts and strike arrows for this turn and the previous five. Select a turn for recorded orders. Click any marker to inspect it. You can replay battles involving your forces. Choose Log to search the same activity.',
-      ) +
-      subhead('Campaign review') +
-      note(
-        'Press H to see the leaderboard, inspect battles or replay recorded turns. Scroll over the review map to change months. Close the review to resume your live position.',
       ) +
       subhead('Expand') +
       note(
@@ -1070,7 +1058,11 @@ async function reset(next, checkpoint = false) {
       checkpoint,
     )
     s = next
-    filters = { ...filters, period: 'live', nation: checkpoint ? filters.nation : '' }
+    filters = {
+      ...filters,
+      period: 'live',
+      nation: checkpoint && next.factions[filters.nation] ? filters.nation : '',
+    }
     logPanel.reset()
     if (missing && checkpoint) save('manual')
     feedIndex = 0
@@ -1471,16 +1463,15 @@ function act(command) {
       }
       break
     case 'new':
-      nation = s.player
+      nation = ids.includes(k) ? k : s.player
       difficulty = s.level
       setup()
       break
     case 'nation':
-      nation = k
-      document
-        .querySelectorAll('.choice')
-        .forEach((b) => b.classList.toggle('selected', b.dataset.act === command))
-      $('[data-act="start"]').innerHTML = 'Play as ' + name(nation) + icon('ArrowRight')
+      if (ids.includes(k)) {
+        nation = k
+        selectNation(nation)
+      }
       break
     case 'start':
       reset(fresh(nation, difficulty, Math.floor(Math.random() * 4294967296)))
@@ -1584,6 +1575,8 @@ async function boot() {
     if (b && !b.disabled) act(b.dataset.act)
   })
   document.addEventListener('input', (e) => {
+    if (['country-search', 'country-area', 'minors'].includes(e.target.id))
+      nation = filterNations(nation)
     if (e.target.dataset.join) {
       e.target.nextElementSibling.value = e.target.value
       draft.support = [...document.querySelectorAll('#panel [data-join]')]
@@ -1638,6 +1631,7 @@ async function boot() {
   })
   document.addEventListener('change', (e) => {
     const control = e.target
+    if (control.id === 'country-search') return
     if (control.id === 'search') record(s, 'ui', 'Searched for a territory.')
     if (!control.id.startsWith('log-') && control.id !== 'console-input' && control.id !== 'search') {
       const label = control.getAttribute('aria-label') || control.id

@@ -169,8 +169,8 @@ export function drawFlows(ctx, plot, xy, period, space, show) {
       if (!path && (pixels.length !== 1 || pixels[0][2] < 0)) continue
       const attack = type === 'attack',
         war = type === 'war'
-      const color = modern.powers[actor],
-        target = modern.powers[other] || color
+      const color = modern.colors[actor],
+        target = modern.colors[other] || color
       const alpha = selected
         ? 1
         : plot.focus

@@ -5,7 +5,6 @@ import { supply } from './logistics.js'
 import { advanceProject, jobName } from './construction.js'
 
 const { diplomacy: d, recovery: r } = modern
-const powers = Object.keys(modern.powers)
 export const politicalOrders = new Set(['trade', 'alliance', 'decline', 'relief', 'sanction', 'lift'])
 const pair = (p, q) => [p, q].sort().join('-')
 export const embargo = (s, p, q) => Math.max(0, (s.hostilities[pair(p, q)] ?? 0) - s.turn)
@@ -226,7 +225,7 @@ export function nextDiplomacy(s, log) {
   if (s.proposal || ally(s) || s.turn % d.offerInterval !== 2) return
   const p = s.player
   const near = neighbors(s, p)
-  const possible = powers.filter(
+  const possible = Object.keys(s.factions).filter(
     (q) =>
       q !== p &&
       !ally(s, q) &&
@@ -277,6 +276,7 @@ export function recover(s, p, log) {
   }
 }
 export function validPolitics(s) {
+  const powers = Object.keys(s.factions)
   const validPair = (k) => {
     const [p, q] = k.split('-')
     return powers.includes(p) && powers.includes(q) && p < q && pair(p, q) === k

@@ -53,7 +53,7 @@ export function divisionLights() {
             '\n' +
             (own ? 'Select to plan a mission' : 'Inspect garrison'),
         })
-        html += `<i data-unit="${code}" data-role="${role}" data-site="${id}" class="point ${own ? 'ours' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--role:${t.tone};--nation:${modern.powers[owner] || '#e1c488'}"></i>`
+        html += `<i data-unit="${code}" data-role="${role}" data-site="${id}" class="point ${own ? 'ours' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--role:${t.tone};--nation:${modern.colors[owner || id] || '#e1c488'}"></i>`
       }
     }
     if (last !== html) layer.innerHTML = last = html

@@ -1,5 +1,6 @@
 // Included exclusively on the hosted homepage when a public web stream is configured.
 const id = document.getElementById('privacy').dataset.stream
+const container = document.getElementById('privacy').dataset.container
 const banner = document.getElementById('analytics-choice')
 const key = 'sovereign-site-analytics'
 let choice
@@ -21,7 +22,7 @@ function start() {
     ad_personalization: 'denied',
   })
   tag('js', new Date())
-  tag('config', id, {
+  const config = {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: 'none',
@@ -29,12 +30,17 @@ function start() {
     cookie_path: location.pathname.replace(/index\.html$/, ''),
     page_location: location.origin + location.pathname,
     page_referrer: '',
-  })
+  }
+  tag('set', config)
+  tag('config', id, config)
   const script = document.createElement('script')
   script.async = true
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
+  script.src = container
+    ? 'https://www.googletagmanager.com/gtm.js?id=' + container
+    : 'https://www.googletagmanager.com/gtag/js?id=' + id
   document.head.append(script)
   document.addEventListener('click', (e) => {
+    if (window[disable]) return
     const link = e.target.closest('a')
     if (!link) return
     if (link.getAttribute('href') === 'play.html') tag('event', 'play_click')
@@ -49,14 +55,44 @@ const accept = banner.querySelector('[data-value=allow]')
 const disable = 'ga-disable-' + id
 function apply(value) {
   const enabled = !restricted && (value === 'allow' || (!value && !askFirst))
+  // Stop the tag's already queued beacons as well as future measurement.
+  if (!enabled && window.dataLayer && !window[disable]) {
+    const policy = document.createElement('meta')
+    policy.httpEquiv = 'Content-Security-Policy'
+    policy.content = "connect-src 'none'; img-src 'self' blob: data:"
+    policy.id = 'metrics-off'
+    document.head.append(policy)
+  }
+  if (enabled && document.getElementById('metrics-off')) {
+    location.reload()
+    return
+  }
+  if (window[disable] === !enabled) return
   window[disable] = !enabled
   window.gtag?.('consent', 'update', { analytics_storage: enabled ? 'granted' : 'denied' })
   if (enabled) start()
   else
     for (const pair of document.cookie.split(';')) {
       const name = pair.trim().split('=')[0]
-      if (/^sovereign_?ga[_A-Za-z0-9]*$/.test(name))
-        document.cookie = name + '=;Max-Age=0;Path=' + location.pathname.replace(/index\.html$/, '')
+      const suffix = id.slice(2)
+      if (
+        ![
+          '_ga',
+          '_ga_' + suffix,
+          'sovereign_ga',
+          'sovereign_ga_' + suffix,
+          'sovereign_ga_' + id,
+        ].includes(name)
+      )
+        continue
+      if (name === '_ga' && !window.dataLayer && !document.cookie.includes('_ga_' + suffix + '='))
+        continue
+      const path = location.pathname.replace(/index\.html$/, '')
+      for (const scope of new Set([path, path.replace(/\/$/, ''), '/'])) {
+        for (const domain of ['', ';Domain=' + location.hostname]) {
+          document.cookie = name + '=;Max-Age=0;Path=' + scope + domain
+        }
+      }
     }
   accept.textContent = enabled ? 'OK' : 'Allow analytics'
 }

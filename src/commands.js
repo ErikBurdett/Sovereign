@@ -194,7 +194,7 @@ export function adminCommand(s, args, enabled) {
     if (!resources.includes(a)) bad('Use credits, industry, science or influence.')
     const n = value(b, 10000),
       p = c ? place(c) : s.player
-    if (!Object.hasOwn(modern.powers, p) || !capital(s, p)) bad('Choose a surviving power.')
+    if (!Object.hasOwn(s.factions, p) || !capital(s, p)) bad('Choose a surviving power.')
     const f = s.factions[p]
     if (f[a] + n > 1000000) bad('Resource limit reached.')
     f[a] += n

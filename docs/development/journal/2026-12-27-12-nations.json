@@ -1,0 +1,52 @@
+{
+  "id": "nations",
+  "date": "2026-12-27",
+  "category": "Independent nations and political map",
+  "title": "From Brussels to Suva, every nation is playable",
+  "summary": "Belgium starts with four land borders. Fiji relies on three sea routes. Lesotho has a single neighbor. Choose any of the 177 nations and plan your opening around its geography.",
+  "request": "Give the minor territories their own political colors and make them playable.",
+  "changes": [
+    "Select Your nation or open a territory and choose New campaign as that nation. Search for a name, capital or three-letter code. Narrow the list by region or show the 157 minor nations only.",
+    "A minor power starts with 12 divisions and three orders alongside all 20 original powers. Each unselected independent nation has a garrison and can still join by treaty. The original 20 starts keep their original opponents.",
+    "Political colors distinguish neighbors on the globe, flat map and campaign review. Occupied territory adopts its owner’s color. The new power appears in diplomacy, activity filters, orders, saves and the leaderboard.",
+    "Regional goals favor nearby independent nations. A country with only one exit can use that route to reach a second objective."
+  ],
+  "checks": [
+    "Verified 177 distinct colors, flags, geographic shapes, legal first attacks, objectives and save restoration. Completed a construction project, collected income and refilled orders after a rival turn for each of the 157 additional starts.",
+    "Started as Belgium, attacked Luxembourg, reloaded and checked a 21-nation leaderboard. Tested a new campaign from the map and a checkpoint restored across campaigns. Searched for Suva on a phone and reviewed a long country name at 320 pixels."
+  ],
+  "limits": [
+    "The 157 new starts share starting resources. Geographic difficulty varies. A minor surrounded by major powers may need recruitment and research before expanding.",
+    "At globe scale, a counter can cover a tiny state. Use search or the nation picker to reach it. The original opening experiments cover the 20 major powers."
+  ],
+  "next": [
+    "Compare the first ten turns for island, enclave and open-border starts. Check their survivability before changing starting forces."
+  ],
+  "views": [
+    [
+      "evidence/nations/belgium.jpg",
+      "Belgium",
+      "The opening over Brussels. Fainter colors mark independent neighbors and bright outlines identify active powers."
+    ],
+    [
+      "evidence/nations/picker.jpg",
+      "Nation picker",
+      "Filter European minor nations and inspect Belgium’s four land borders."
+    ],
+    [
+      "evidence/nations/review.jpg",
+      "Rankings",
+      "Belgium joins the 20 original powers in campaign review after a battle near Luxembourg."
+    ],
+    [
+      "evidence/nations/island.jpg",
+      "Search by capital",
+      "Search for Suva to find Fiji on a 390 × 844 phone display."
+    ],
+    [
+      "evidence/nations/fiji.jpg",
+      "Fiji",
+      "Fiji opens on the Pacific with three sea routes. The map follows the new capital."
+    ]
+  ]
+}

@@ -318,7 +318,7 @@ function drawColumns(el, c, s, xy, area, boxes, editable) {
           group,
           points[i + 1],
           points[0],
-          modern.powers[c.attacker],
+          modern.colors[c.attacker],
           defender,
           [placed[i + 1], placed[0]],
           i !== 0,

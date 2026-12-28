@@ -34,7 +34,7 @@ export const defaults = () => ({
 export function readFilters(raw) {
   const settings = defaults()
   if (Array.isArray(raw?.active)) settings.active = types.filter((k) => raw.active.includes(k))
-  if (Object.hasOwn(modern.powers, raw?.nation)) settings.nation = raw.nation
+  if (Object.hasOwn(modern.colors, raw?.nation)) settings.nation = raw.nation
   return settings
 }
 const orders = {
@@ -101,7 +101,7 @@ export function* branch(rows) {
 }
 function orderLink(row, index) {
   const { actor, action: a, turn, text } = row
-  if (!Object.hasOwn(orders, a.kind) || !Object.hasOwn(modern.powers, actor)) return
+  if (!Object.hasOwn(orders, a.kind) || !Object.hasOwn(modern.colors, actor)) return
   const [type, label] = orders[a.kind]
   const site = a.id || row.source || actor
   const to = sorties.includes(a.kind) ? a.key : site

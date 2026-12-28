@@ -2,8 +2,6 @@ import { ids, modern } from './modern.js'
 import { ranking } from './engine.js'
 import { lineage } from './flows.js'
 
-const powers = Object.keys(modern.powers)
-const initial = () => Object.fromEntries(powers.map((p) => [p, p]))
 export function snapshot(s) {
   const owners = {}
   for (const id of ids) if (s.map[id].owner) owners[id] = s.map[id].owner
@@ -39,7 +37,7 @@ function battle(row) {
 function blank() {
   return { engaged: 0, wins: 0, losses: 0, unknown: false, committed: 0, captures: 0, joins: 0 }
 }
-function score(owners) {
+function score(owners, powers) {
   const totals = Object.values(owners)
   return powers
     .map((p) => ({ p, land: totals.filter((x) => x === p).length }))
@@ -50,6 +48,10 @@ function score(owners) {
 // or copy unobserved garrisons into the public archive.
 export function timeline(rows, live) {
   const events = [...lineage(rows)].reverse().map(([row]) => row)
+  const powers = live
+    ? Object.keys(live.factions)
+    : (events.find((e) => e.frame?.board)?.frame.board.map((r) => r.p) ?? Object.keys(modern.powers))
+  const initial = Object.fromEntries(powers.map((p) => [p, p]))
   const first = events.find((e) => e.kind === 'system')
   const complete =
     first?.turn === 1 && (first.phase === 'opening' || first.text.startsWith('New campaign'))
@@ -59,7 +61,7 @@ export function timeline(rows, live) {
     if (!byTurn.has(turn)) byTurn.set(turn, { turn, fights: [], changes: [], notices: [] })
     return byTurn.get(turn)
   }
-  let opening = complete ? { owners: initial(), board: score(initial()) } : null
+  let opening = complete ? { owners: initial, board: score(initial, powers) } : null
   let partial = !complete
   for (const e of events) {
     if (e.hidden || e.failed || e.kind === 'ui') continue
@@ -70,7 +72,7 @@ export function timeline(rows, live) {
     if (e.kind === 'system' && e.text.startsWith('Campaign ended.')) f.winner = e.actor
     if (e.phase === 'continue') delete f.winner
     const a = e.action
-    if (a && modern.powers[e.actor]) {
+    if (a && powers.includes(e.actor)) {
       if (a.kind === 'attack') {
         const fight = battle(e)
         f.fights.push(fight)
@@ -130,7 +132,7 @@ export function timeline(rows, live) {
     if (!position) {
       const owners = { ...prior.owners }
       for (const c of f.changes) owners[c.id] = c.owner
-      position = { owners, board: score(owners) }
+      position = { owners, board: score(owners, powers) }
     }
     for (const fight of f.fights) {
       const { actor, defender, committed, won, attackLoss, defenseLoss } = fight

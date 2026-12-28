@@ -127,12 +127,12 @@ const homeScript = (
     target: 'es2022',
   })
 ).outputFiles[0].text
-const views = JSON.parse(read('evidence/showcase/views.json'))
+const views = JSON.parse(read('evidence/nations/views.json'))
 const locations = ['Western Europe', 'East Asia', 'Southern Africa']
 const photos = views
   .map(
     ({ nation, center }, i) =>
-      `<img class="panorama ${i ? '' : 'current'}" src="data:image/jpeg;base64,${fs.readFileSync('evidence/showcase/' + nation + '.jpg').toString('base64')}" alt="${locations[i]} · ${esc(center)}" aria-hidden="true">`,
+      `<img class="panorama ${i ? '' : 'current'}" src="data:image/jpeg;base64,${fs.readFileSync('evidence/nations/' + nation + '.jpg').toString('base64')}" alt="${locations[i]} · ${esc(center)}" aria-hidden="true">`,
   )
   .join('')
 const features = [
@@ -169,7 +169,7 @@ const game = 'index.html'
 const page =
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b12"><title>Sovereign · Modern 4X strategy</title>
-<meta name="description" content="Lead one of 20 powers on a living globe. Play a turn-based strategy game in your browser, download it for offline play or explore the development journal.">
+<meta name="description" content="Lead any of 177 nations on a living globe. Play a turn-based strategy game in your browser, download it for offline play or explore the development journal.">
 <style>${css}</style></head><body>
 <aside id="news" hidden><button data-updates>${icon('Radio', 16)} Get release updates on GitHub ${icon('ArrowUpRight', 14)}</button><button aria-label="Dismiss release banner" id="hide-news">${icon('X', 16)}</button></aside>
 <nav><a href="#top">${logo} Sovereign</a><a href="#gameplay">Gameplay</a><a href="#journal">Dev journal</a><a href="${repository}">GitHub ${icon('ArrowUpRight', 15)}</a><a href="${game}">Play now ${icon('ArrowRight', 16)}</a></nav>
@@ -178,12 +178,12 @@ const page =
 <div class="planet">${photos}</div>
 <div class="hero-copy"><small>Modern era <i></i> Turn-based 4X</small>
 <h1>Sovereign</h1>
-<p>Lead one of 20 nations. Build an economy, broker alliances and move your front lines across a living globe.</p>
+<p>Lead any of 177 nations. Build an economy, broker alliances and move your front lines across a living globe.</p>
 <div class="cta"><a class="launch" href="${game}">${icon('Play', 19)} Play in browser</a><a href="${repository}/releases/download/v${JSON.parse(read('package.json')).version}/Sovereign-v${version}.zip">${icon('Download', 17)} Download ZIP</a></div>
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
-<div class="facts"><div><b>20</b> starting powers</div><div><b>177</b> territories</div><div><b>60</b> monthly turns</div><div><b>1</b> victor</div></div>
+<div class="facts"><div><b>177</b> playable nations</div><div><b>20</b> technologies</div><div><b>60</b> monthly turns</div><div><b>1</b> victor</div></div>
 <section id="gameplay"><div><small>Inside the campaign</small><h2>How will you expand?</h2>
 <div class="features">${features.map(([id, figure, glyph, label, text]) => `<button data-source="#${id}" data-figure="${figure}">${icon(glyph, 21)}<span>${label}<span>${text}</span></span>${icon('ChevronRight', 16)}</button>`).join('')}</div></div>
 <div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#flows">Read the field notes ${icon('ArrowRight', 16)}</a></div>
@@ -194,7 +194,7 @@ const page =
 <div class="resources"><a href="#checks">Balance tests ${icon('ArrowRight', 16)}</a><a href="#roadmap">Roadmap ${icon('ArrowRight', 16)}</a><a href="${repository}/blob/main/CONTRIBUTING.md">Contribute ${icon('ArrowUpRight', 16)}</a></div>
 </section>
 </main>` +
-  '<section id="checks"><h2>One strategy, twenty starts</h2><p class="intro">A scripted player opened with a research campus and tried each starting nation once on each difficulty with seed 2027. It invested in research and expansion. A human player can negotiate pacts and defend exposed borders more carefully.</p><div class="grid">' +
+  '<section id="checks"><h2>One strategy, twenty starts</h2><p class="intro">A scripted player opened with a research campus and tried each original major power once on each difficulty with seed 2027. It invested in research and expansion. A human player can negotiate pacts and defend exposed borders more carefully.</p><div class="grid">' +
   results +
   '</div>' +
   experiment +

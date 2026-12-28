@@ -102,7 +102,7 @@ function contacts(s) {
             : near.has(q)
               ? 1
               : 0
-  return Object.keys(modern.powers)
+  return Object.keys(s.factions)
     .filter((q) => q !== p && capital(s, q))
     .sort((a, b) => priority(b) - priority(a) || name(a).localeCompare(name(b)))
 }

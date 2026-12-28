@@ -316,3 +316,58 @@ export function calendar(turn) {
     timeZone: 'UTC',
   })
 }
+
+// Keep the original scenario's scripted powers. A minor start adds exactly one
+// active faction. Remaining independent garrisons can still join by treaty.
+export const majorIds = Object.keys(modern.powers)
+export const activePowers = (player) => (majorIds.includes(player) ? majorIds : [...majorIds, player])
+
+// Assign stable, distinct political colors. Color the most connected regions
+// first, maximizing distance from established neighbors and nearby countries.
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const palette = Array.from({ length: 360 }, (_, h) => {
+  const channel = (shift) => Math.round(162 + Math.cos(((h + shift) * Math.PI) / 180) * 78)
+  return [channel(0), channel(-120), channel(120)]
+})
+const assigned = Object.fromEntries(majorIds.map((p) => [p, channels(modern.powers[p])]))
+const dist = (a, b) => 2 * (a[0] - b[0]) ** 2 + 3 * (a[1] - b[1]) ** 2 + 2 * (a[2] - b[2]) ** 2
+const minorIds = ids
+  .filter((id) => !modern.powers[id])
+  .sort((a, b) => regions[b].near.length - regions[a].near.length)
+const used = new Set(Object.values(modern.powers))
+const hex = (rgb) => '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
+const nationalColors = { ...modern.powers }
+for (const p of minorIds) {
+  const r = regions[p]
+  const neighbors = r.near.filter((id) => assigned[id]).map((id) => assigned[id])
+  const nearby = Object.keys(assigned)
+    .filter((id) => {
+      const [lon, lat] = regions[id].pos
+      const dx = Math.abs(r.pos[0] - lon)
+      return Math.hypot(Math.min(dx, 360 - dx) * Math.cos((lat * Math.PI) / 180), lat - r.pos[1]) < 13
+    })
+    .map((id) => assigned[id])
+  let best = -1
+  for (let i = 0; i < palette.length; i++) {
+    const rgb = palette[i]
+    if (used.has(hex(rgb))) continue
+    const score =
+      Math.min(180000, ...neighbors.map((other) => dist(rgb, other))) +
+      0.28 * Math.min(120000, ...nearby.map((other) => dist(rgb, other))) +
+      ((i * 37 + ids.indexOf(p) * 73) % 360)
+    if (score > best) {
+      best = score
+      assigned[p] = rgb
+    }
+  }
+  nationalColors[p] = hex(assigned[p])
+  used.add(nationalColors[p])
+  // Prefer independent neighbors. For an enclave, plan the second objective
+  // through its sole exit. The first destination always borders the player.
+  const byIndependence = (a, b) => Number(!!modern.powers[a]) - Number(!!modern.powers[b])
+  const [a, next] = [...r.near].sort(byIndependence)
+  const b = next ?? regions[a].near.filter((n) => n !== p).sort(byIndependence)[0]
+  const building = regions[a].sea.length ? 'port' : r.land.length > 3 ? 'factory' : 'lab'
+  modern.objectives.regions[p] = [a, b, building]
+}
+modern.colors = nationalColors

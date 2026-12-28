@@ -59,10 +59,9 @@ import {
   siteCount,
 } from './construction.js'
 import { prerequisites, scanBonus, tradeYield } from './technology.js'
-import { modern as era, ids, regions, name } from './modern.js'
-const powers = Object.keys(era.powers)
+import { modern as era, ids, regions, name, activePowers, majorIds } from './modern.js'
 export const resources = ['credits', 'industry', 'science', 'influence']
-export const color = (p) => era.powers[p] ?? '#95aabc'
+export const color = (p) => era.colors[p] ?? '#95aabc'
 export const orders = (f) =>
   3 + Number(f.tech.includes('logistics')) + Number(f.tech.includes('autonomy'))
 export const troopBatch = (f, t, role = 'infantry') =>
@@ -86,7 +85,7 @@ function alliedIntelligence(s, id, p) {
   )
 }
 export function ranking(s) {
-  const scores = powers.map((p) => {
+  const scores = activePowers(s.player).map((p) => {
     const list = owned(s, p),
       units = list.reduce((acc, id) => acc + s.map[id].units, 0)
     return { p, land: list.length, units, tech: s.factions[p].tech.length }
@@ -98,7 +97,7 @@ function rand(s) {
   return s.seed / 4294967296
 }
 export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
-  if (!powers.includes(player)) throw Error('Unknown nation')
+  if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
     version: 9,
     roles: {},
@@ -122,7 +121,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
     extended: false,
     event: null,
   }
-  powers.forEach(
+  activePowers(player).forEach(
     (p) =>
       (s.factions[p] = {
         credits: 120,
@@ -135,7 +134,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
       }),
   )
   for (const id of ids) {
-    const owner = era.powers[id] ? id : null
+    const owner = s.factions[id] ? id : null
     s.map[id] = {
       owner,
       units: owner ? 12 : 2 + Math.floor(rand(s) * 4),
@@ -157,10 +156,12 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
 }
 // Upgrade existing autosaves and manual checkpoints in memory. Only save() writes to storage.
 export function restore(v) {
+  const powers = activePowers(v?.player)
   if (
     ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(v?.version) ||
     v.era !== era.id ||
-    !powers.includes(v.player) ||
+    !ids.includes(v.player) ||
+    Object.keys(v.factions ?? {}).length !== powers.length ||
     (v.researchGoal !== undefined &&
       (typeof v.researchGoal !== 'string' || !Object.hasOwn(era.tech, v.researchGoal))) ||
     !Array.isArray(v.history) ||
@@ -174,6 +175,7 @@ export function restore(v) {
     const t = v.map?.[id]
     if (
       !t ||
+      (t.owner !== null && !powers.includes(t.owner)) ||
       !Number.isSafeInteger(t.units) ||
       t.units < 1 ||
       !Array.isArray(t.buildings) ||
@@ -253,7 +255,7 @@ export function restore(v) {
 export function income(s, p = s.player, forecast = false) {
   const f = s.factions[p],
     list = owned(s, p)
-  const trade = powers.filter((q) => pact(s, p, q) && capital(s, q)).length
+  const trade = activePowers(s.player).filter((q) => pact(s, p, q) && capital(s, q)).length
   const cost = list.reduce((t, id) => t + s.map[id].units, 0)
   const totals = {
     credits:
@@ -694,7 +696,7 @@ export function recommend(s, from, id, n, routes = supply(s, s.map[from].owner))
 }
 function ai(s, p) {
   const f = s.factions[p],
-    mode = powers.indexOf(p) % 3
+    mode = majorIds.indexOf(p) % 3
   // Reserve science for the next project, including expensive prerequisites.
   const priorities = [
     [
@@ -737,7 +739,7 @@ function ai(s, p) {
   if (key && f.science >= era.tech[key][2]) execute(s, { kind: 'research', key }, p)
   // Each staff sets aside part of its calendar for consolidation.
   const interval = { Relaxed: 4, Standard: 3, Veteran: 1 }[s.level]
-  let invasion = s.turn >= 3 && (s.turn + powers.indexOf(p)) % interval === 0
+  let invasion = s.turn >= 3 && (s.turn + majorIds.indexOf(p)) % interval === 0
   const budget = { Relaxed: 1, Standard: 2, Veteran: 3 }[s.level] ?? 2
   const plan = coalition(s, p)
   // After recent fighting, a sanctioned rival can spend an order to retaliate.
@@ -934,7 +936,7 @@ export function endTurn(s) {
   record(s, 'system', 'End turn · Rival orders begin.', { actor: s.player })
   const before = supply(s)
   s.history.push(owned(s).length)
-  const enemies = powers.filter((p) => p !== s.player && capital(s, p))
+  const enemies = majorIds.filter((p) => p !== s.player && capital(s, p))
   // Rotate initiative, preserving deterministic replays across save/load.
   const n = s.turn % Math.max(1, enemies.length)
   for (const p of [...enemies.slice(n), ...enemies.slice(0, n)]) {
@@ -974,7 +976,7 @@ export function endTurn(s) {
       completed.push({ id, text: facility + ' completed in ' + name(id) + '.' })
   }
   const incomePlayer = income(s)
-  for (const p of powers) {
+  for (const p of activePowers(s.player)) {
     if (!capital(s, p)) continue
     const f = s.factions[p],
       delta = income(s, p)

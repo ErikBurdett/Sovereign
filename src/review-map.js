@@ -6,7 +6,7 @@ import night from '../assets/night.jpg'
 // The whole political atlas stays in view while turns change. Reuse fixed
 // geographic paths so history never needs its own simulation or WebGL context.
 let land
-function paths() {
+export function worldShapes() {
   return feature(topo, topo.objects.land).features.map((f) => {
     const g = f.geometry
     const path = new Path2D()
@@ -33,7 +33,7 @@ export function reviewMap(canvas) {
     hits = []
   lights.onload = draw
   lights.src = night
-  const hue = (p) => modern.powers[p] || '#91aabd'
+  const hue = (p) => modern.colors[p] || '#91aabd'
   const point = (id) => {
     const [lon, lat] = regions[id].anchor
     const x = x0 + scale * lon
@@ -46,7 +46,7 @@ export function reviewMap(canvas) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!frame || !w || !h) return
-    land ??= paths()
+    land ??= worldShapes()
     const { owners, changes, fights } = frame
     const dpr = Math.min(2, devicePixelRatio)
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -83,10 +83,10 @@ export function reviewMap(canvas) {
       ctx.translate(off, 0)
       for (const [id, path] of land) {
         const owner = owners[id],
-          color = hue(owner)
-        ctx.fillStyle = owner ? color + (owner === focus ? 'ce' : '77') : '#1b3345'
+          color = hue(owner || id)
+        ctx.fillStyle = owner ? color + (owner === focus ? 'ce' : '77') : color + '44'
         ctx.fill(path, 'evenodd')
-        ctx.strokeStyle = owner ? color : '#476379'
+        ctx.strokeStyle = owner ? color : color + 'a8'
         ctx.lineWidth = (owner ? 0.85 : 0.55) / scale
         ctx.stroke(path)
       }

@@ -33,7 +33,7 @@ function standings(frame, key, focus, player) {
         (
           r,
           i,
-        ) => `<button data-history="nation:${r.p}" aria-pressed="${focus === r.p}" class="ladder-row ${r.land ? '' : 'fallen'}" style="--tint:${modern.powers[r.p]};--pct:${pct((r[key] || 0) / max)}">
+        ) => `<button data-history="nation:${r.p}" aria-pressed="${focus === r.p}" class="ladder-row ${r.land ? '' : 'fallen'}" style="--tint:${modern.colors[r.p]};--pct:${pct((r[key] || 0) / max)}">
  <small>${i + 1}</small><span>${flag(r.p)}<span>${name(r.p)}${r.p === player ? ' · You' : ''}</span>${r.p === frame.winner ? icon('Trophy', 13) : ''}</span>
  ${columns.map(([id]) => `<b class="${id === key ? 'highest' : ''}">${show(r[id])}</b>`).join('')}</button>`,
       )
@@ -220,7 +220,7 @@ export function campaignReview(archive, state) {
     if (!frame) return
     const side = frame.board.find((r) => r.p === focus),
       live = current.id === archive.active && at === frames.length - 1
-    root.style.setProperty('--focus', modern.powers[focus])
+    root.style.setProperty('--focus', modern.colors[focus])
     root.dataset.turn = frame.turn
     const label = frame.opening ? 'Opening' : 'Turn ' + pad(frame.turn)
     $('#review-date').innerHTML =

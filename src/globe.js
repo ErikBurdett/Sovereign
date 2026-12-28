@@ -399,7 +399,7 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
               : '#526678'
             : mode === 'Economy'
               ? ['#788a97', '#35977d', '#64ca8b', '#d5ee69'][t.buildings.length]
-              : color(t.owner)
+              : color(t.owner || id)
     }
     ctx.lineJoin = 'round'
     for (const { id, path } of paths) {
@@ -407,7 +407,7 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
         highlight = id === selected || id === hover,
         own = t.owner === s.player
       const col = tones[id],
-        painted = overlay || !!t.owner || mode !== 'Political'
+        independent = !overlay && !t.owner && mode === 'Political'
       ctx.globalAlpha = highlight
         ? 0.49
         : relations
@@ -424,13 +424,13 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
               ? 0
               : own
                 ? 0.39
-                : painted
-                  ? 0.28
-                  : 0.036
+                : independent
+                  ? 0.21
+                  : 0.29
       ctx.fillStyle = col
       ctx.fill(path, 'evenodd')
-      ctx.globalAlpha = !overlay && mode === 'Terrain' ? 0.24 : t.owner ? 0.9 : 0.55
-      ctx.strokeStyle = painted ? col : '#c0d1df'
+      ctx.globalAlpha = !overlay && mode === 'Terrain' ? 0.24 : t.owner ? 0.9 : 0.72
+      ctx.strokeStyle = col
       ctx.lineWidth = t.owner ? 1.36 : 0.72
       ctx.stroke(path)
     }

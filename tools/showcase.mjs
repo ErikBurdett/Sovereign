@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 })
-  const out = 'evidence/showcase'
+  const out = process.argv[2] || 'evidence/nations'
   mkdirSync(out, { recursive: true })
   const views = []
   await page.goto(pathToFileURL('dist/index.html').href + '?view=eu01')

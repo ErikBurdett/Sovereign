@@ -1,0 +1,18 @@
+{
+  "renderer": "Chromium headless, software WebGL",
+  "cameras": [
+    "eu01",
+    "eu02",
+    "eu03"
+  ],
+  "samples": 31,
+  "frameMs": {
+    "median": 33.30000000000018,
+    "p95": 216.5999999999999
+  },
+  "inputToNextFrameMs": {
+    "median": 29.69999998807907,
+    "p95": 206.80000001192093
+  },
+  "final": "48.86°N  2.35°E"
+}
