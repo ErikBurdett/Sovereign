@@ -1,7 +1,7 @@
 import { offlineHTML } from './html.mjs'
 import './symbols.mjs'
 import './positions.mjs'
-import { build } from 'esbuild'
+import { build, embeddedNotices, writeLicenses } from './licenses.mjs'
 import fs from 'node:fs'
 const read = (path) => fs.readFileSync(path, 'utf8')
 const bundle = async (file) =>
@@ -17,6 +17,7 @@ const bundle = async (file) =>
     })
   ).outputFiles[0].text
 fs.mkdirSync('dist', { recursive: true })
+writeLicenses()
 const js = await bundle('main.js'),
   css = await bundle('style.css')
 fs.writeFileSync(
@@ -24,7 +25,8 @@ fs.writeFileSync(
   offlineHTML(
     read('src/index.html')
       .replace('/*STYLES*/', () => css)
-      .replace('/*BUNDLE*/', () => js),
+      .replace('/*BUNDLE*/', () => js)
+      .replace('</body>', () => embeddedNotices + '</body>'),
   ),
 )
 console.log('Built offline campaign')

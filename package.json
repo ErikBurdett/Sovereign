@@ -4,19 +4,19 @@
     "@fontsource/jetbrains-mono": "6.0.1",
     "flag-icons": "7.10.0",
     "lucide": "1.96.0",
-    "three": "0.188.0"
+    "milsymbol": "3.0.7",
+    "three": "0.188.0",
+    "topojson-client": "3.1.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "milsymbol": "3.0.7",
     "playwright": "1.61.1",
     "prettier": "3.10.3",
     "sharp": "0.35.6",
-    "topojson-client": "3.1.0",
     "topojson-server": "3.0.1"
   },
   "name": "sovereign",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -26,7 +26,10 @@
     "maps": "node tools/maps.mjs",
     "start": "python3 -m http.server --bind 127.0.0.1 --directory dist 4197",
     "balance": "node tools/balance.mjs",
-    "site": "npm run build && node tools/pages.mjs"
+    "site": "npm run build && node tools/pages.mjs",
+    "notices": "node tools/licenses.mjs --write",
+    "check:licenses": "node tools/licenses.mjs --check",
+    "package": "npm run build && python3 tools/package.py"
   },
   "license": "MIT",
   "author": "Erik Burdett",

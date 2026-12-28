@@ -1,3 +1,4 @@
+import project from '../package.json' with { type: 'json' }
 import { picker, filterNations, selectNation } from './nation-picker.js'
 import { instructions, credit, showUpdates, dismissUpdates } from './releases.js'
 import { campaignReview } from './review.js'
@@ -907,7 +908,12 @@ function settings() {
           : 'Autosaves after each action in this browser. Your manual checkpoint stays separate.',
       ) +
       btn('updates', icon('Radio') + 'Get release updates', 'order') +
-      '<small>Sovereign · v0.11 · Modern era<br>' +
+      '<a class="order" href="licenses.html" target="_blank" rel="noopener">' +
+      icon('BookOpen') +
+      'MIT license and credits' +
+      icon('ExternalLink', 16) +
+      '</a>' +
+      `<small>Sovereign · v${project.version} · Modern era<br>` +
       credit +
       '<br>Map data by Natural Earth · Imagery NASA Earth Observatory</small>',
   )

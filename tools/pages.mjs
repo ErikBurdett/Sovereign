@@ -16,7 +16,15 @@ const readHTML = (p) =>
 const output = (file, contents) => fs.writeFileSync('site/' + file, contents)
 fs.mkdirSync('site/media', { recursive: true })
 output('.nojekyll', '')
-output('credits.txt', read('dist/credits.txt'))
+for (const name of ['credits.txt', 'THIRD_PARTY_NOTICES.txt']) output(name, read('dist/' + name))
+output('license.txt', read('dist/LICENSE'))
+output(
+  'licenses.html',
+  read('dist/licenses.html')
+    .replace('href="journal.html"', 'href="./"')
+    .replace('href="index.html"', 'href="play.html"')
+    .replace('href="LICENSE"', 'href="license.txt"'),
+)
 const url = JSON.parse(read('package.json')).homepage
 output(
   'play.html',
@@ -35,6 +43,7 @@ output(
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
  <url><loc>${url}</loc></url>
  <url><loc>${url}play.html</loc></url>
+ <url><loc>${url}licenses.html</loc></url>
 </urlset>
 `,
 )

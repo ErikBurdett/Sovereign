@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import project from '../package.json' with { type: 'json' }
 import results from '../evidence/beacons/openings.json' with { type: 'json' }
 
 export async function checkJournal(p, screen) {
@@ -122,6 +123,22 @@ export async function checkJournal(p, screen) {
   assert.ok(await journal.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await journal.click('#hide-news')
   assert.ok(await journal.isHidden('#news'))
+  const release = `v${project.version}/Sovereign-v${project.version}.zip`
+  assert.equal(
+    await journal.getAttribute('.cta a[download], .cta a[href$=".zip"]', 'href'),
+    `https://github.com/ErikBurdett/Sovereign/releases/download/${release}`,
+  )
+  await journal.click('footer a[href="licenses.html"]')
+  assert.match(await journal.innerText('#mit'), /Copyright \(c\) 2026 Erik Burdett/)
+  assert.equal(await journal.locator('details').count(), Object.keys(project.dependencies).length)
+  for (const [name, version] of Object.entries(project.dependencies)) {
+    const row = journal.locator('details').filter({ hasText: name + ' ' + version + ' ·' })
+    await row.locator('summary').click()
+    assert.match(await row.locator('pre').innerText(), /copyright/i)
+  }
+  assert.ok(await journal.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.equal(await journal.getAttribute('nav a', 'href'), 'journal.html')
+  assert.equal(await journal.getAttribute('footer a', 'href'), 'LICENSE')
   await journal.close()
   console.log('Journal opened from the game. Images and navigation passed.')
 }

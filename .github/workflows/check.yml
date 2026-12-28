@@ -15,8 +15,11 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: npm run check:licenses
       - run: npm test
-      - run: npm run site
+      - run: npm run package
+      - run: sha256sum -c dist/SHA256SUMS
+      - run: node tools/pages.mjs
       - run: git diff --exit-code -- assets atelier
       - run: npm exec -- playwright install --with-deps chromium
       - run: npm run check

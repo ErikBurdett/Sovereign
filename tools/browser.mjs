@@ -302,6 +302,7 @@ try {
     await p.waitForSelector('#notification.show', { state: 'detached', timeout: 5500 })
     await screen(p, 'frontier')
     await click('settings')
+    assert.equal(await p.getAttribute('dialog a[href="licenses.html"]', 'target'), '_blank')
     await click('save')
     const before = await state()
     await click('end')

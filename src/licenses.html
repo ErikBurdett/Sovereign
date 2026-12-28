@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Licenses and credits · Sovereign</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #071119;
+        color: #d7e5ed;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      body {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 1.5rem clamp(1rem, 5vw, 3rem) 5rem;
+        overflow-wrap: anywhere;
+      }
+      nav,
+      footer {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.5rem;
+        padding: 1rem 0;
+      }
+      nav {
+        border-bottom: 1px solid #294453;
+        font-weight: 650;
+      }
+      a {
+        color: #80deee;
+        text-underline-offset: 0.24em;
+      }
+      a:hover,
+      summary:hover {
+        color: #fff;
+      }
+      h1,
+      h2 {
+        line-height: 1.12;
+        color: #f1f8ff;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 7vw, 3.6rem);
+        margin: 0.7rem 0 1.2rem;
+      }
+      h2 {
+        margin: 2.5rem 0 1rem;
+      }
+      header {
+        margin-top: 3rem;
+      }
+      small {
+        letter-spacing: 0.15em;
+        color: #86ccdb;
+        text-transform: uppercase;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          0.86rem/1.65 ui-monospace,
+          monospace;
+        background: #0e1f2b;
+        border: 1px solid #294453;
+        padding: clamp(0.8rem, 3vw, 1.4rem);
+        border-radius: 0.65rem;
+      }
+      summary {
+        padding: 1rem 0;
+        font-weight: 600;
+        color: #aedbe6;
+        cursor: pointer;
+      }
+      details,
+      footer {
+        border-top: 1px solid #294453;
+      }
+      details p {
+        margin: 0 0 0.5rem;
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      li {
+        margin-bottom: 0.85rem;
+      }
+      footer {
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav><a href="journal.html">← Sovereign</a><a href="index.html">Play game →</a></nav>
+    <main>
+      <header>
+        <small>Sovereign · v<!--version--></small>
+        <h1>Licenses and credits</h1>
+        <p>
+          Developed by <strong>Dharma Web Solutions</strong> with <strong>Erik Burdett</strong> as lead
+          developer.
+        </p>
+        <p>
+          You can use, modify and share Sovereign’s original code under MIT. Keep the copyright and
+          permission notice with copies or substantial portions. The maps, imagery, fonts and other
+          third-party materials have their own terms below.
+        </p>
+        <a href="credits.txt">All notices in plain text</a>
+      </header>
+      <h2>Original code</h2>
+      <pre id="mit"><!--license--></pre>
+      <h2>Game and journal packages</h2>
+      <p>
+        Open a package to read its full notice. The fonts use the SIL Open Font License. The icon set
+        includes work from the Feather project.
+      </p>
+      <!--packages-->
+      <h2>Map, imagery and design</h2>
+      <ul>
+        <!--sources-->
+      </ul>
+      <h2>Development tools</h2>
+      <p>Contributors install these direct dependencies separately to build and test the project.</p>
+      <ul>
+        <!--tools-->
+      </ul>
+    </main>
+    <footer>
+      <a href="LICENSE">MIT license</a><a href="THIRD_PARTY_NOTICES.txt">Package notices</a
+      ><a href="https://github.com/ErikBurdett/Sovereign">Source on GitHub</a>
+    </footer>
+  </body>
+</html>

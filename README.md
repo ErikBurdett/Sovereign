@@ -2,13 +2,13 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/latest/download/Sovereign-v0.11.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.11.1/Sovereign-v0.11.1.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
-Developed by **Dharma Web Solutions**. **Erik Burdett** is the lead developer. The original code is available under the [MIT license](LICENSE). Keep its copyright and license notice when redistributing it. See [credits and third-party terms](CREDITS.md).
+Developed by **Dharma Web Solutions**. **Erik Burdett** is the lead developer. The original code is available under the [MIT license](LICENSE). Keep its copyright and license notice when redistributing it. See [map and imagery credits](CREDITS.md), [third-party notices](THIRD_PARTY_NOTICES.txt) and the [online license page](https://erikburdett.github.io/Sovereign/licenses.html).
 
-Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/latest), extract the ZIP and open `index.html`. Keep `journal.html` and `credits.txt` beside it. No server, sign-in, API key or environment variables are required to play. To receive updates, sign in on GitHub and select **Watch → Custom → Releases → Apply** on this repository. Change your choices there at any time.
+Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/latest), extract the ZIP and open `index.html`. Keep all six files together. Open `licenses.html` or choose **Campaign menu → MIT license and credits** to see the terms offline. No server, sign-in, API key or environment variables are required to play. To receive updates, sign in on GitHub and select **Watch → Custom → Releases → Apply** on this repository. Change your choices there at any time.
 
 ## First campaign
 
@@ -220,6 +220,14 @@ The browser test uses Playwright Chromium in a disposable profile. If the browse
 - `tools/sources.sh` is the optional importer. It checks the original downloads against `art/manifest.sha256` before rebuilding geography and textures. Normal builds need no map downloads. See [credits](CREDITS.md) and [camera review](art/README.md).
 - `tests/playthrough.js` supplies a reproducible policy. `node tools/balance.mjs` prints results across all starts and difficulties. The initial results are in `evidence/balance.json` and the v0.2 comparison is in `evidence/construction/balance.json`. The initial policy and seed serve as a baseline. Human win rates are unknown.
 - `node tools/openings.mjs evidence/<new-directory>` compares six strategies on three seeds. The industrial plan has two variants with the same project sequence. One accepts affordable invitations and the other ignores them. The v0.3 through v0.9 results are in `evidence/naval/`, `evidence/air/`, `evidence/politics/`, `evidence/log/`, `evidence/signals/`, `evidence/flows/` and `evidence/beacons/`. The scripted games leave regional objectives unselected. The 348 Standard games include the 20 research starts also used in the difficulty comparison. The other 40 runs use Relaxed and Veteran.
+
+## Licenses and offline releases
+
+The [MIT license](LICENSE) covers the original game code. Keep it and the [third-party notices](THIRD_PARTY_NOTICES.txt) with distributions. See [CREDITS.md](CREDITS.md) for the data sources and reuse guidance. GitHub hosts the source and playable ZIP. The package is marked private to prevent accidental npm publication.
+
+The seven direct dependencies supply the game and journal with JavaScript, fonts, flags and unit symbols. Development tools install separately. Run `npm run check:licenses` to compare the installed versions, lockfile and checked-in notices. After reviewing a dependency change, update the inventory in `tools/licenses.mjs` as needed and run `npm run notices`. Commit the reviewed notices with the package changes.
+
+Run `npm run package` with Python 3.8+ to build a versioned ZIP and `dist/SHA256SUMS`. The archive contains only the offline game, journal, license page, credits and two license files. Verify it from the project root with `sha256sum -c dist/SHA256SUMS`. The public release pairs the ZIP with its checksum and separate copies of both license files.
 
 ## Hosted site
 

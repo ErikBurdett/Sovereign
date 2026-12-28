@@ -1,7 +1,7 @@
 import { repository, instructions, credit } from '../src/releases.js'
 import { offlineHTML } from './html.mjs'
 import fs from 'node:fs'
-import { build } from 'esbuild'
+import { build, embeddedNotices } from './licenses.mjs'
 import sharp from 'sharp'
 import { logo, icon } from '../src/icons.js'
 const read = (p) => fs.readFileSync(p, 'utf8')
@@ -20,7 +20,7 @@ const entries = fs
   .map((f) => JSON.parse(read(folder + f)))
 const plans = JSON.parse(read('atelier/plans.json'))
 const { rows } = JSON.parse(read('evidence/beacons/balance.json'))
-const version = JSON.parse(read('package.json')).version.split('.').slice(0, 2).join('.')
+const version = JSON.parse(read('package.json')).version
 const css = (
   await build({
     entryPoints: ['src/journal.css'],
@@ -179,7 +179,7 @@ const page =
 <div class="hero-copy"><small>Modern era <i></i> Turn-based 4X</small>
 <h1>Sovereign</h1>
 <p>Lead any of 177 nations. Build an economy, broker alliances and move your front lines across a living globe.</p>
-<div class="cta"><a class="launch" href="${game}">${icon('Play', 19)} Play in browser</a><a href="${repository}/releases/download/v${JSON.parse(read('package.json')).version}/Sovereign-v${version}.zip">${icon('Download', 17)} Download ZIP</a></div>
+<div class="cta"><a class="launch" href="${game}">${icon('Play', 19)} Play in browser</a><a href="${repository}/releases/download/v${version}/Sovereign-v${version}.zip">${icon('Download', 17)} Download ZIP</a></div>
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
@@ -213,9 +213,9 @@ const page =
     )
     .join('') +
   '</section>' +
-  `<footer><div><a href="${game}">${logo} Sovereign</a><p>${credit}</p></div><div><button data-updates>Release updates</button><a href="${repository}">Source code</a><a href="credits.txt">Credits and licenses</a></div></footer>
+  `<footer><div><a href="${game}">${logo} Sovereign</a><p>${credit}</p></div><div><button data-updates>Release updates</button><a href="${repository}">Source code</a><a href="licenses.html">MIT license and credits</a></div></footer>
 <dialog id="subscribe"><button aria-label="Close">${icon('X')}</button><small>Stay informed</small><h2>Release updates</h2>${instructions}</dialog>
-<dialog id="zoom" aria-label="Expanded screenshot"><img alt="Expanded review"></dialog><script>${homeScript}</script></body></html>`
+<dialog id="zoom" aria-label="Expanded screenshot"><img alt="Expanded review"></dialog><script>${homeScript}</script>${embeddedNotices}</body></html>`
 fs.writeFileSync('dist/journal.html', offlineHTML(page))
 const space = {
   title: 'Sovereign',
@@ -226,14 +226,4 @@ const space = {
   models: [],
 }
 fs.writeFileSync('atelier/space.json', JSON.stringify(space, null, 2) + '\n')
-const licenses = [
-  'three',
-  'milsymbol',
-  'topojson-client',
-  'flag-icons',
-  'lucide',
-  '@fontsource-variable/host-grotesk',
-  '@fontsource/jetbrains-mono',
-].map((p) => p + '\n' + read('node_modules/' + p + '/LICENSE'))
-fs.writeFileSync('dist/credits.txt', [read('CREDITS.md'), read('LICENSE'), ...licenses].join('\n\n'))
 console.log('Built journal and Atelier summary')
