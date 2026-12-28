@@ -1,3 +1,4 @@
+import { strikeName } from './strikes.js'
 import { ordered, timeline } from './review-data.js'
 import { reviewMap } from './review-map.js'
 import { modern, name, calendar } from './modern.js'
@@ -52,7 +53,7 @@ function engagements(frame, focus, selected, mine) {
   const filters = `<div class="review-filter">${button('filter', mine ? flag(focus) + name(focus) + ' only · Show all' : 'All powers · Filter to ' + name(focus))}</div>`
   return (
     filters +
-    `<div class="fight-totals">${metric('Battles', events.length) + metric('Sent', total) + metric('Lost', casualties)}</div>` +
+    `<div class="fight-totals">${metric('Engagements', events.length) + metric('Sent', total) + metric('Lost', casualties)}</div>` +
     (events
       .map(
         ({
@@ -66,9 +67,16 @@ function engagements(frame, focus, selected, mine) {
           attackLoss,
           defenseLoss,
           forecast,
+          strike,
+          impact,
           i,
         }) =>
-          `<button class="battle-row" data-history="fight:${i}" aria-pressed="${selected === i}">
+          strike
+            ? `<button class="battle-row" data-history="fight:${i}" aria-pressed="${selected === i}">
+ <span>${flag(actor)}${name(actor)} ${icon('ArrowRight', 14)} ${flag(defender || to)}${name(to)}</span>
+ <span><strong class="held">${strikeName(strike)}</strong> from ${name(columns[0].from)}</span>
+ <span>Defender lost ${defenseLoss}${impact.recon ? ' · Recon active' : ''}${impact.suppression ? ' · Defense −' + impact.suppression + '%' : ''}</span></button>`
+            : `<button class="battle-row" data-history="fight:${i}" aria-pressed="${selected === i}">
  <span>${flag(actor)}${name(actor)} ${icon('ArrowRight', 14)} ${flag(defender || to)}${name(to)}</span>
  <span><strong class="${won ? 'taken' : 'held'}">${won ? 'Captured' : 'Repelled'}</strong> ${columns.map((col) => col.from + ' × ' + col.units).join(' + ')}</span>
  <span>${name(defender)} defending · ${committed} sent${defenders != null ? ' vs ' + defenders : ''}</span>
@@ -245,7 +253,7 @@ export function campaignReview(archive, state) {
       metric('Won / fought', side.wins + ' / ' + side.engaged) +
       metric('Win rate', ratio(side)) +
       metric('Lost', loss(side)) +
-      `<div class="review-world"><span>World to date</span><span>${frame.total.engaged} battles · ${frame.total.captures} captures · ${loss(frame.total)} divisions lost</span></div>`
+      `<div class="review-world"><span>World to date</span><span>${frame.total.engaged} battles · ${frame.total.strikes} strikes · ${frame.total.captures} captures · ${loss(frame.total)} divisions lost</span></div>`
     cursor.value = at
     cursor.setAttribute('aria-valuetext', label)
     $('#review-index').textContent = label + ' / ' + frames.at(-1).turn

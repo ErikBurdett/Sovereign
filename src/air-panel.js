@@ -1,3 +1,4 @@
+import { strikeLink } from './strike-panel.js'
 import { airStrength } from './technology.js'
 import { name, regions, modern } from './modern.js'
 import { owned, capital } from './world.js'
@@ -264,6 +265,7 @@ export function airCommand(s, id, draft) {
  </div>
  <h3>Supply route${ok ? '<small class="connected">Connected</small>' : ''}</h3>
  ${status}${orders}
+ ${strikeLink(s, '', id)}
  ${overview.length ? '<h3>Other territories</h3>' + overview.map(row).join('') : ''}
  <p class="air-help">Supply starts at the capital. Each border or sea crossing counts as one hop. Friendly land connects automatically. Cross water with an escort or use an airlift. Isolated wings stay grounded until supply returns.</p>`
 }

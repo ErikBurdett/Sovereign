@@ -39,6 +39,8 @@ export function readFilters(raw) {
 }
 const orders = {
   attack: ['attack', 'Attack'],
+  drone: ['attack', 'Drone strike'],
+  bomb: ['attack', 'Bombing run'],
   sanction: ['sanctions', 'Sanctions imposed'],
   lift: ['sanctions', 'Sanctions lifted'],
   trade: ['trade', 'Trade pact'],
@@ -66,7 +68,7 @@ const orders = {
 const bilateral = ['trade', 'alliance']
 const fromCapital = [...bilateral, 'sanction', 'lift', 'decline', 'join', 'scan']
 const sorties = ['cover', 'airlift', 'deploy']
-const recent = ['attack', 'join', 'move', 'recruit', 'decline', 'lift']
+const recent = ['attack', 'bomb', 'drone', 'join', 'move', 'recruit', 'decline', 'lift']
 const ongoing = (n) => n + (n === 1 ? ' turn left' : ' turns left')
 function link(type, label, actor, other, from, to, detail, both = false) {
   return {
@@ -113,6 +115,7 @@ function orderLink(row, index) {
     turn,
     index,
     key: 'order/' + index,
+    strike: row.impact ? a.kind : undefined,
     replay: !!row.contact,
     sent: row.contact?.sent,
     roles: row.contact?.roles,
@@ -298,7 +301,7 @@ export function activityView(s, rows, settings) {
     if (live && row.turn < s.turn - 5) break
     const age = s.turn - row.turn
     if (live) {
-      const horizon = period === 'now' ? 0 : row.action.kind === 'attack' ? 5 : 1
+      const horizon = period === 'now' ? 0 : orders[row.action.kind]?.[0] === 'attack' ? 5 : 1
       if (!recent.includes(row.action.kind) || age > horizon || age < 0) continue
     } else if (period !== 'all' && row.turn !== Number(period)) continue
     const item = orderLink(row, index)

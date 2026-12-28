@@ -16,7 +16,7 @@ export function orderEvent(s, p, a, result, old) {
   const own = p === s.player
   const hidden = !(
     own ||
-    ['attack', 'join', 'alliance', 'trade', 'sanction', 'lift'].includes(kind) ||
+    ['attack', 'bomb', 'drone', 'join', 'alliance', 'trade', 'sanction', 'lift'].includes(kind) ||
     old === s.player ||
     (['deploy', 'cover'].includes(kind) && s.map[key]?.owner === s.player)
   )
@@ -43,6 +43,7 @@ export function orderEvent(s, p, a, result, old) {
     counterpart: ['deploy', 'cover', 'airlift'].includes(kind) ? s.map[key]?.owner : old,
     contact: own || old === s.player ? result.contact : undefined,
     battle,
+    impact: result.impact,
     cost: result.ok ? result.cost : undefined,
     failed: !result.ok,
     hidden,

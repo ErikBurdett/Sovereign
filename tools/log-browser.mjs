@@ -164,7 +164,7 @@ export async function checkFullArchive(page) {
   const p = await page(1280, 800)
   await p.evaluate(
     (game) => localStorage.setItem('sovereign-modern-01auto', JSON.stringify(game)),
-    fresh('ZAF', 'Standard', 2028),
+    fresh('ZAF', 'Standard', 2036),
   )
   await p.reload()
   await p.waitForSelector('body[data-ready]')

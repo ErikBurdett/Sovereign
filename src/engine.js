@@ -1,3 +1,11 @@
+import {
+  priceStrike,
+  resolveStrike,
+  strikeOrders,
+  reserves,
+  suppression,
+  validStrikes,
+} from './strikes.js'
 import { record, recording, orderEvent, amounts } from './activity.js'
 import {
   composition,
@@ -99,7 +107,8 @@ function rand(s) {
 export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
   if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
-    version: 9,
+    version: 10,
+    strikes: [],
     roles: {},
     objective: null,
     sandbox: false,
@@ -125,6 +134,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
   activePowers(player).forEach(
     (p) =>
       (s.factions[p] = {
+        ...era.strikes.start,
         credits: 120,
         industry: 48,
         science: 24,
@@ -159,7 +169,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
 export function restore(v) {
   const powers = activePowers(v?.player)
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(v?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(v?.version) ||
     v.era !== era.id ||
     !ids.includes(v.player) ||
     Object.keys(v.factions ?? {}).length !== powers.length ||
@@ -249,7 +259,12 @@ export function restore(v) {
     for (const id of ids) raiseInitial(v, id)
   }
   if (!validRosters(v)) return
-  v.version = 9
+  if (v.version < 10) {
+    v.strikes = []
+    for (const p of powers) Object.assign(v.factions[p], era.strikes.start)
+  }
+  if (!validStrikes(v, powers)) return
+  v.version = 10
   return v
 }
 
@@ -310,6 +325,7 @@ export function power(s, id, p, units, from, divisions) {
   const supplied = !from || routes.has(from)
   const modifiers = {
     guards,
+    suppression: suppression(s, id, p),
     armor: supplied && !route ? group.armor || 0 : 0,
     artillery: t.owner === id || fort ? (group.artillery || 0) * (f.tech.includes('siege') ? 2 : 1) : 0,
     engineers: fort ? (group.engineers || 0) * 1.5 : 0,
@@ -343,11 +359,12 @@ export function power(s, id, p, units, from, divisions) {
         modifiers.recon)) /
     100
   const defense =
-    ((t.units + guards) *
+    (1 - modifiers.suppression / 100) *
+    (((t.units + guards) *
       (100 + modifiers.shields + modifiers.blockade + modifiers.intercept + modifiers.alliance)) /
       100 +
-    modifiers.fort +
-    modifiers.capital
+      modifiers.fort +
+      modifiers.capital)
   return { attack, defense, modifiers, route, ...outcomeStats(attack, defense, units, f) }
 }
 // Movement and invasion quotes use the same individual crossing prices.
@@ -389,6 +406,7 @@ export function quote(s, a, p = s.player) {
     f = s.factions[p],
     t = s.map[id]
   const cost = { orders: 1 }
+  let impact
   const no = (reason) => ({ ok: false, reason, cost })
   if (s.outcome || !f || !capital(s, p)) return no('Campaign over')
   if (s.event !== null && p === s.player) return no('Resolve the cabinet decision')
@@ -409,7 +427,11 @@ export function quote(s, a, p = s.player) {
   } else {
     if (!t) return no('Unknown territory')
     const ally = t.owner === p
-    if (politicalOrders.has(kind)) {
+    if (strikeOrders.has(kind)) {
+      if (typeof id !== 'string' || !Object.hasOwn(regions, id)) return no('Unknown territory')
+      impact = priceStrike(s, a, p, cost, visible)
+      if (typeof impact === 'string') return no(impact)
+    } else if (politicalOrders.has(kind)) {
       const reason = pricePolitics(s, a, p, cost)
       if (reason) return no(reason)
     } else if (airOrders.has(kind)) {
@@ -479,7 +501,7 @@ export function quote(s, a, p = s.player) {
   }
   for (const [k, v] of Object.entries(cost))
     if (f[k] < v) return no(k === 'orders' ? 'Need more orders' : 'Need ' + (v - f[k]) + ' more ' + k)
-  return { ok: true, cost }
+  return impact ? { ok: true, cost, impact } : { ok: true, cost }
 }
 // Preview a deliberate loss of supply with the same order resolver used to commit it.
 export function supplyRisk(s, a) {
@@ -517,7 +539,9 @@ export function execute(s, a, p = s.player) {
   const invitation = s.proposal
   for (const [k, v] of Object.entries(q.cost)) f[k] -= v
   let text, won, contact
-  if (politicalOrders.has(kind)) {
+  if (strikeOrders.has(kind)) {
+    text = resolveStrike(s, a, p, q.impact)
+  } else if (politicalOrders.has(kind)) {
     text = sign(s, a, p, q.cost)
     if (kind === 'alliance' && p !== s.player) ticker(s, text, id, p)
   } else if (airOrders.has(kind)) {
@@ -618,9 +642,15 @@ export function execute(s, a, p = s.player) {
         break
       }
     }
-  if (p === s.player || old === s.player || kind === 'attack' || kind === 'join')
+  if (
+    p === s.player ||
+    old === s.player ||
+    kind === 'attack' ||
+    strikeOrders.has(kind) ||
+    kind === 'join'
+  )
     ticker(s, text, id || capital(s, p), p, old === s.player && p !== s.player)
-  orderEvent(s, p, a, { text, ok: true, cost: q.cost, contact }, old)
+  orderEvent(s, p, a, { text, ok: true, cost: q.cost, contact, impact: q.impact }, old)
   if (invitation && !s.proposal && !['decline', 'alliance'].includes(kind))
     record(s, 'report', name(invitation.from) + ' withdrew its offer.', { actor: invitation.from })
   if (priorCapital === id && won && capital(s, old)) {
@@ -648,7 +678,7 @@ export function execute(s, a, p = s.player) {
   }
   if (kind !== 'objective') reportProgress(s, objectiveBefore, log)
   if (kind === 'join' || kind === 'attack') check(s, p)
-  return { ok: true, text, won, contact, cost: q.cost }
+  return { ok: true, text, won, contact, cost: q.cost, impact: q.impact }
 }
 function check(s, p, deadline = false) {
   const victory = (!s.extended && owned(s, p).length >= era.target) || owned(s, p).length === ids.length
@@ -734,7 +764,11 @@ function ai(s, p) {
       'shields',
     ],
   ]
-  const key = [...priorities[mode], ...Object.keys(era.tech)].find(
+  const airResearch =
+    mode === 1
+      ? ['bunkers', 'jamming', 'shelters']
+      : ['magazines', mode === 0 ? 'range' : 'fabrication']
+  const key = [...priorities[mode], ...airResearch, ...Object.keys(era.tech)].find(
     (k) => !f.tech.includes(k) && prerequisites(k).every((req) => f.tech.includes(req)),
   )
   if (key && f.science >= era.tech[key][2]) execute(s, { kind: 'research', key }, p)
@@ -797,6 +831,19 @@ function ai(s, p) {
           quote(s, specialist, p).ok
         offer(train ? specialist : { kind: 'recruit', id: from }, score)
         if (threat) offer({ kind: 'build', key: 'fort', id: from }, 6.5)
+      }
+      // Rivals can soften a defended front, but only during an existing war.
+      if (invasion && i === 0 && routes.has(from) && !s.strikes.some((a) => a.from === from)) {
+        for (const id of front) {
+          const target = s.map[id]
+          if (!target.owner || target.units < 3) continue
+          const conflict = embargo(s, p, target.owner)
+          if (conflict < 2) continue
+          const kind = airfield(src) && f.munitions >= 3 ? 'bomb' : 'drone'
+          const strike = { kind, from, id }
+          if (quote(s, strike, p).impact?.loss)
+            choices.push({ a: strike, score: target.units >= src.units ? 8.5 : 6.5 })
+        }
       }
       if (airfield(src)) {
         const plan = flightPlan(s, from, routes)
@@ -980,8 +1027,8 @@ export function endTurn(s) {
   for (const p of activePowers(s.player)) {
     if (!capital(s, p)) continue
     const f = s.factions[p],
-      delta = income(s, p)
-    for (const r of resources) {
+      delta = { ...income(s, p), ...reserves(f, s.turn) }
+    for (const r of Object.keys(delta)) {
       delta[r] = Math.max(-f[r], delta[r])
       f[r] += delta[r]
     }
@@ -992,6 +1039,7 @@ export function endTurn(s) {
   }
   reportProgress(s, objectiveBefore, log)
   rewardObjective(s, log)
+  s.strikes = []
   s.turn++
   record(
     s,

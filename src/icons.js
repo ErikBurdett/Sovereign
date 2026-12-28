@@ -122,6 +122,8 @@ const glyphs = {
   Zap,
   ChevronsUp,
   ListChecks,
+  munitions: Boxes,
+  kits: ScanLine,
   credits: Coins,
   industry: Factory,
   science: FlaskConical,

@@ -75,7 +75,7 @@ export async function checkBeacons(page, screen) {
     await act('flat')
     await p.keyboard.press('r')
     assert.equal(await p.locator('.tech').count(), Object.keys(modern.tech).length)
-    assert.equal(await p.locator('.branch').count(), 4)
+    assert.equal(await p.locator('.branch').count(), 6)
     assert.equal(await p.locator('.tech.ready').count(), 1)
     await act('pin:mobility')
     assert.equal(await p.locator('.tech.planned').count(), 5)

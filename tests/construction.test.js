@@ -241,7 +241,7 @@ test('legacy saves retain their operating sites and v7 rejects impossible queues
   }
   legacy.map.FRA.buildings = ['lab', 'bank']
   const s = restore(legacy)
-  assert.equal(s.version, 9)
+  assert.equal(s.version, 10)
   assert.equal(income(s).science, 13)
   order(s, 'build', 'factory')
   const copy = restore(JSON.parse(JSON.stringify(s)))
@@ -262,7 +262,7 @@ test('legacy saves retain their operating sites and v7 rejects impossible queues
 })
 
 test('rivals construct and improve facilities while respecting local capacity', () => {
-  const s = fresh()
+  const s = fresh('FRA', 'Standard', 2028)
   let started = false,
     improved = false
   for (let i = 0; i < 18 && !s.outcome; i++) {

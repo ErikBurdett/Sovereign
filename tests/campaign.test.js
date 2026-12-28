@@ -148,15 +148,21 @@ test('save and resume produce identical AI decisions with event required', () =>
   endTurn(a)
   assert.equal(a.turn, 6)
 })
+test('Spain’s research opening can also lose on standings to Nigeria at the deadline', () => {
+  const s = play('ESP', 'Standard', 2027)
+  assert.equal(s.turn, modern.turns)
+  assert.equal(s.outcome.winner, 'NGA')
+  assert.equal(ranking(s)[0].p, 'NGA')
+})
 test('the Spanish research opening takes the objective against coordinated rivals', () => {
-  const s = play('ESP')
+  const s = play('ESP', 'Standard', 2030)
   assert.equal(s.turn, 35)
   assert.equal(s.outcome.winner, 'ESP')
   assert.equal(owned(s).length, modern.target)
 })
 test('complete legal standard campaign and optional continued play', () => {
   const s = play('ESP', 'Standard', 2027, 'air')
-  assert.equal(s.turn, 24)
+  assert.equal(s.turn, 25)
   assert.equal(s.outcome.winner, 'ESP')
   assert.equal(owned(s).length, modern.target)
   const snapshot = structuredClone(s)

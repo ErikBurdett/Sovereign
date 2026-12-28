@@ -1,0 +1,53 @@
+{
+  "id": "fronts",
+  "date": "2026-12-27",
+  "category": "Combat and research",
+  "title": "Armies gather at the border",
+  "summary": "Declare war and watch the scattered lights of a garrison form ranks. Spend a drone kit to scout a neighbor or send bombers ahead of a ground attack. Two new research branches give both sides more choices.",
+  "request": "Show how armies move and form up on a contested border. Add air strikes, resources and new research paths.",
+  "changes": [
+    "Divisions keep their track numbers and troop colors as they face a shared frontier. A garrison can divide its ranks between several enemies. Attack and transfer markers travel in groups of three.",
+    "Military → Air strikes compares drone and bombing missions. Check supply, range, ammunition, treaty restrictions and predicted losses before spending an order. AI rivals can launch strikes during a war.",
+    "Drones provide reconnaissance for two turns. Bombing reduces defense against the attacking power for the rest of the turn. Leave orders for the ground force that takes the territory.",
+    "Press R to explore Air strike and Protection. Ten new technologies bring the tree to 30. Press H to compare strike losses with the results of the invasion."
+  ],
+  "checks": [
+    "Started as France and launched a drone strike against Germany. Twelve French tracks moved into formation opposite eleven German survivors. Reloading preserved the launch limit and spent stores.",
+    "Built an airfield, launched a bombing run and checked the March history. Tested the mission controls at 320 and 390 pixels wide and the route icons with reduced motion enabled.",
+    "Checked research upgrades, defenses, supply, treaties, the final defender and older saves. Followed a 60-turn campaign with both kinds of AI strike in the archive."
+  ],
+  "limits": [
+    "The position of a light illustrates deployment within a territory. Orders still use the whole territory. Small or crowded regions may show only some lights. The garrison count and SIGINT roster give the full strength.",
+    "Each territory can launch once and receive one strike per turn. A strike leaves at least one defender. The campaign tracks munitions and drone kits at national level."
+  ],
+  "next": [
+    "Compare short campaigns with longer wars to see how often players choose air defense over industry. Try crowded fronts on physical phones."
+  ],
+  "views": [
+    [
+      "evidence/fronts/front.jpg",
+      "Front line",
+      "France and Germany face each other after the first drone strike. The route and active war are visible together."
+    ],
+    [
+      "evidence/fronts/forecast.jpg",
+      "Strike forecast",
+      "The French airfield opens in March. Five munitions and two kits remain before the next order."
+    ],
+    [
+      "evidence/fronts/phone.jpg",
+      "Mobile orders",
+      "The same forecast on a 390 × 844 phone. Scroll to compare costs and launch a mission."
+    ],
+    [
+      "evidence/fronts/aviation.jpg",
+      "New research",
+      "Drone swarms is the research goal. The Air strike and Protection branches sit beside Forces."
+    ],
+    [
+      "evidence/fronts/phone-front.jpg",
+      "Mobile front",
+      "After a bombing run the mobile camera keeps both sides of the border in view. The French division lights face Germany and the flight path carries the turn number."
+    ]
+  ]
+}

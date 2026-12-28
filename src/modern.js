@@ -122,6 +122,12 @@ export const modern = {
     },
   },
   initialRoles: ['armor', 'armor', 'artillery', 'marines'],
+  strikes: {
+    start: { munitions: 4, kits: 2 },
+    capacity: { munitions: 8, kits: 3 },
+    drone: { munitions: 1, kits: 1, credits: 6 },
+    bomb: { munitions: 3, credits: 14 },
+  },
   branches: [
     [
       'Operations',
@@ -132,8 +138,45 @@ export const modern = {
     ['Intelligence', 'Radar', '#b6a0ff', ['sensors', 'precision', 'drones', 'shields', 'fusion']],
     ['Industry', 'Factory', '#ffc379', ['grid', 'networks', 'finance', 'exchange', 'materials']],
     ['Forces', 'Shield', '#69e5bd', ['training', 'combined', 'landing', 'siege', 'mobility']],
+    ['Air strike', 'Plane', '#ff9884', ['magazines', 'range', 'fabrication', 'payload', 'swarm']],
+    ['Protection', 'ShieldPlus', '#96beff', ['bunkers', 'jamming', 'shelters', 'blackout', 'aegis']],
   ],
   tech: {
+    magazines: ['Munitions plants', 'Produce two munitions per turn instead of one.', 28, null],
+    range: ['Long-range aviation', 'Bombers can reach one additional territory away.', 48, 'magazines'],
+    fabrication: [
+      'Drone fabrication',
+      'Replace one drone kit every turn instead of every other turn.',
+      36,
+      'magazines',
+    ],
+    payload: [
+      'Heavy payloads',
+      'Bombing runs inflict up to three division losses instead of two.',
+      72,
+      'range',
+    ],
+    swarm: [
+      'Drone swarms',
+      'Drone strikes inflict up to two division losses instead of one.',
+      92,
+      ['payload', 'fabrication'],
+    ],
+    bunkers: ['Bunkers', 'A fort prevents one division loss from each bombing run.', 26, null],
+    jamming: ['Signal jamming', 'Prevent one division loss from each drone strike.', 46, 'bunkers'],
+    shelters: [
+      'Dispersal shelters',
+      'Cut the defense penalty after a bombing run from 25% to 10%.',
+      42,
+      'bunkers',
+    ],
+    blackout: ['Signal blackout', 'Deny the recon bonus from incoming drone strikes.', 62, 'jamming'],
+    aegis: [
+      'Air defense network',
+      'Territories with an airfield prevent one extra loss from either strike.',
+      90,
+      ['blackout', 'shelters'],
+    ],
     sensors: [
       'Orbital imaging',
       'Reveal every garrison and improve battlefield intelligence.',

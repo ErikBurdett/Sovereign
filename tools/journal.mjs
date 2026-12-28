@@ -112,7 +112,7 @@ const comparison = (
 ).outputFiles[0].text
 const experiment = `<div class="experiment" id="openings">
 <h2>Which opening held up?</h2>
-<p class="intro">We tried six strategies on Standard difficulty. These campaigns leave the optional regional objective unselected. Each row shows the first three projects in order and the number of wins. Pick a nation and a seed to see who won and how much territory the player held at the end.</p>
+<p class="intro">In v0.9 we tried six strategies on Standard difficulty. These campaigns leave the optional regional objective unselected. Each row shows the first three projects in order and the number of wins. Pick a nation and a seed to see who won and how much territory the player held at the end.</p>
 <div class="filters"><label>Starting power<select id="trial-nation"><option value="maritime">All 16 maritime starts</option></select></label>
 <label>Map seed<select id="trial-seed"><option value="">All seeds</option></select></label></div>
 <div id="trials" aria-live="polite"></div>
@@ -137,11 +137,11 @@ const photos = views
   .join('')
 const features = [
   [
-    'flows',
+    'fronts',
     1,
     'Military',
-    'Attack from two fronts',
-    'Send armor from France and infantry from Belgium. Each front costs an order. Both columns fight in the same battle.',
+    'Watch the front form',
+    'Divisions gather along a contested border. Scout with drones or send bombers ahead of an invasion from several directions.',
   ],
   [
     'flows',
@@ -151,11 +151,11 @@ const features = [
     'Impose sanctions, offer a trade pact or negotiate a defensive alliance. Trace the consequences across the map.',
   ],
   [
-    'beacons',
-    7,
+    'fronts',
+    4,
     'Research',
     'Plan your research',
-    'Follow four branches of technology. Invest in reconnaissance, reinforce your industry or train specialists for the next crossing.',
+    'Explore 30 technologies in six branches. Choose between longer bombing range, faster drone production and stronger air defenses.',
   ],
   [
     'chronicle',
@@ -183,10 +183,10 @@ const page =
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
-<div class="facts"><div><b>177</b> playable nations</div><div><b>20</b> technologies</div><div><b>60</b> monthly turns</div><div><b>1</b> victor</div></div>
+<div class="facts"><div><b>177</b> playable nations</div><div><b>30</b> technologies</div><div><b>60</b> monthly turns</div><div><b>1</b> victor</div></div>
 <section id="gameplay"><div><small>Inside the campaign</small><h2>How will you expand?</h2>
 <div class="features">${features.map(([id, figure, glyph, label, text]) => `<button data-source="#${id}" data-figure="${figure}">${icon(glyph, 21)}<span>${label}<span>${text}</span></span>${icon('ChevronRight', 16)}</button>`).join('')}</div></div>
-<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#flows">Read the field notes ${icon('ArrowRight', 16)}</a></div>
+<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#fronts">Read the field notes ${icon('ArrowRight', 16)}</a></div>
 </section>
 <section id="journal"><div class="journal-title"><div><small>Build ${version} &nbsp; / &nbsp; ${entries.length} entries</small><h2>Development journal</h2></div>
 <select aria-label="Jump to journal entry" id="entry-select">${entries.map((e, i) => `<option value="${esc(e.id)}">${String(entries.length - i).padStart(2, '0')} · ${esc(e.title)}</option>`).join('')}</select></div>
@@ -194,7 +194,7 @@ const page =
 <div class="resources"><a href="#checks">Balance tests ${icon('ArrowRight', 16)}</a><a href="#roadmap">Roadmap ${icon('ArrowRight', 16)}</a><a href="${repository}/blob/main/CONTRIBUTING.md">Contribute ${icon('ArrowUpRight', 16)}</a></div>
 </section>
 </main>` +
-  '<section id="checks"><h2>One strategy, twenty starts</h2><p class="intro">A scripted player opened with a research campus and tried each original major power once on each difficulty with seed 2027. It invested in research and expansion. A human player can negotiate pacts and defend exposed borders more carefully.</p><div class="grid">' +
+  '<section id="checks"><h2>One strategy, twenty starts</h2><p class="intro">These results use the earlier rules from v0.9, before air strikes. A scripted player opened with a research campus and tried each original major power once on each difficulty with seed 2027. It invested in research and expansion. A human player can negotiate pacts and defend exposed borders more carefully.</p><div class="grid">' +
   results +
   '</div>' +
   experiment +

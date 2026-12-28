@@ -2,7 +2,7 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.12.0/Sovereign-v0.12.0.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.13.0/Sovereign-v0.13.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -52,6 +52,8 @@ A new power starts with eight infantry, two armor, one artillery and one marine 
 
 The light’s center identifies the troop type. Smaller lights mark other visible forces, with the owner’s color around the edge. Moving lights trace the divisions involved in a recorded attack or transfer. Disabling **Divisions** under **F** hides standing lights and transfer routes. **Base map → Division lights** hides only the standing lights. Zoom in or use SIGINT for crowded and small territories. Locations are illustrative within each territory. The garrison counter gives the full strength.
 
+During a war, [divisions form ranks](evidence/fronts/front.jpg) facing the enemy side of the border. A garrison facing several hostile neighbors splits its lights between them. At sea, formations face the crossing. The marks show which way each unit faces. The divisions still defend their whole territory. Movement between ranks costs no orders and stops animating when your device requests reduced motion.
+
 Select a friendly territory or use **Military → Garrisons** to recruit. Each batch costs one order. The following prices assume supply and no upgrades.
 
 | Troop type | Light | Batch | Credits | Industry | Benefit |
@@ -63,14 +65,29 @@ Select a friendly territory or use **Military → Garrisons** to recruit. Each b
 | Guards | Violet | 2 | 24 | 16 | +1 defense per division. |
 | Engineers | Lime | 2 | 24 | 15 | +1.5 attack per division against forts. A garrison with engineers restores 15 more stability per turn. |
 
+## Air strikes
+
+Open **Military → Air strikes** or select a foreign territory. The [forecast](evidence/fronts/forecast.jpg) shows the launch site, target, stores, costs, expected losses and any protection. Both missions require supply at the origin and a visible target. Scout distant positions first. Treaties block strikes. An attack on another power starts or renews three turns of hostilities.
+
+| Mission | Cost | Origin and reach | Base effect |
+| --- | --- | --- | --- |
+| Drone strike | 1 order, 6 credits, 1 munition, 1 drone kit | Any supplied neighbor | Up to one division lost and two turns of reconnaissance. |
+| Bombing run | 1 order, 14 credits, 3 munitions | A supplied airfield within two hops. Airfield II adds one hop. | Up to two divisions lost. Your follow-up attacks against this garrison face 25% less defense this turn. |
+
+Each territory can launch once and receive one strike per turn. A strike leaves at least one division in place. To take the territory, keep enough orders for an invasion. Air cover prevents one loss. The airfield can keep its ongoing cover or airlift assignment.
+
+Each power starts with four munitions and two drone kits. Stores refill by one munition each turn and one kit at the end of even turns, up to eight munitions and three kits. Older campaigns receive the starting stores on upgrade. Review costs and results in the log, trace the routes in **Wars & attacks**, or press **H** and select **Battles** to see each strike alongside the ground fighting.
+
 ## Technology tree
 
-Press **R** to open four branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
+Press **R** to open six branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
 
 - **Operations** improves recruitment, orders, casualty care and resupply. Field medicine saves one division when a victory would cost three or more.
 - **Intelligence** reveals forces, improves recon and unlocks precision guidance, integrated defense and stronger air cover.
 - **Industry** improves industrial parks, trade hubs, influence and income from agreements.
 - **Forces** cuts specialist batch costs by five industry, rewards mixed columns and improves amphibious and siege attacks. Rapid deployment removes the order cost of friendly transfers. Attacks still cost one order per origin.
+- **[Air strike](evidence/fronts/aviation.jpg)** doubles munitions production, extends bombing range, replenishes drone kits every turn and raises the maximum losses from bombs and drones to three and two respectively.
+- **Protection** lets forts absorb a bombing loss, jams drones, reduces the bombing penalty to 10%, blocks drone reconnaissance and adds interception at airfields.
 
 ## Map filters and war history
 
@@ -125,6 +142,8 @@ Use **Commands** or `/help` for editable examples. Press Enter to submit and ↑
 | `/recruit FRA engineers` | Raise engineers. Omit the type to recruit infantry. |
 | `/research specialist training` | Spend 20 science to reduce specialist costs. |
 | `/attack FRA BEL 8` | Send eight divisions from France to Belgium. |
+| `/drone FRA DEU` | Launch a drone strike from France against Germany. |
+| `/bomb FRA DEU` | Launch a bombing run from a completed airfield in France. |
 | `/attack FRA LUX 3 BEL 4` | Send three divisions from France and four from French-held Belgium to Luxembourg in one battle for two orders. |
 | `/filters` | Inspect routes and the current map selection. |
 | `/sanction DEU` and `/lift DEU` | Impose or lift sanctions on the power holding Germany. |
@@ -245,8 +264,8 @@ The [host-level crawl rules](https://erikburdett.github.io/robots.txt) allow Goo
 
 ## Keep the journal current
 
-Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=first` for the opening screen and save recovery, or `--group=nations`, `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.10 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all ten versions in a disposable browser.
+Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=fronts` for formations, missions and research, `--group=first` for the opening screen and save recovery, or `--group=nations`, `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.10 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all ten versions in a disposable browser.
 
 ## Scope and next work
 
-The first campaign covers the modern era. Space is abstracted to countries and selected sea links. Intelligence hides forces, while borders stay visible. A division is the unit of combat. Fleets patrol routes from bases. Air wings fly cover or supply missions. Alliances use a fixed menu of terms. Local stability affects recovery costs. There are no revolts or shared command of armies. Individual vessels and aircraft, cargo limits, tactical battles, multiplayer, historical maps and cloud saves are outside this build. Before adding another era, separate the remaining modern rules and language in the engine and interface, register period-specific borders and data, and test migration and save isolation. The live roadmap is in the journal.
+The first campaign covers the modern era. Space is abstracted to countries and selected sea links. Intelligence hides forces, while borders stay visible. A division is the unit of combat. Fleets patrol routes from bases. Air wings fly cover or supply missions. Air strikes use shared national stocks. Alliances use a fixed menu of terms. Local stability affects recovery costs. There are no revolts or shared command of armies. Individual vessels and aircraft, cargo limits, tactical battles, multiplayer, historical maps and cloud saves are outside this build. Before adding another era, separate the remaining modern rules and language in the engine and interface, register period-specific borders and data, and test migration and save isolation. The live roadmap is in the journal.

@@ -1,3 +1,4 @@
+import { checkFronts } from './fronts-browser.mjs'
 import { checkFirstVisit } from './first-browser.mjs'
 import { checkNations } from './nations-browser.mjs'
 import { checkReview } from './review-browser.mjs'
@@ -38,6 +39,7 @@ if (
     'review',
     'nations',
     'first',
+    'fronts',
   ].includes(group)
 )
   throw Error('Unknown browser group')
@@ -101,7 +103,7 @@ async function checkLegacy(version) {
     assert.match(await p.innerText('.installed'), /Research campus/)
     await p.locator('.catalog').filter({ hasText: 'Industrial park' }).click()
     const next = await state()
-    assert.equal(next.version, 9)
+    assert.equal(next.version, 10)
     assert.deepEqual(next.sanctions, {})
     assert.equal(next.seed, previous.seed)
     assert.equal(next.turn, previous.turn)
@@ -131,7 +133,7 @@ async function checkLegacy(version) {
       () => JSON.parse(localStorage.getItem('sovereign-modern-01auto')).turn === 1,
     )
     const checkpoint = await state()
-    assert.equal(checkpoint.version, 9)
+    assert.equal(checkpoint.version, 10)
     assert.equal(checkpoint.turn, 1)
     assert.deepEqual(checkpoint.map.FRA.buildings, version >= 2 ? [] : ['lab'])
     assert.deepEqual(
@@ -220,6 +222,11 @@ async function checkConstruction() {
   )
 }
 try {
+  if (!group || group === 'fronts') {
+    await checkFronts(page, screen)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
   if (!group || group === 'first') {
     await checkFirstVisit(page, screen)
     assert.deepEqual(errors, [])

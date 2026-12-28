@@ -5,6 +5,16 @@ import { orderCommand, number, btn } from './controls.js'
 import { quote } from './engine.js'
 
 const glyphs = {
+  magazines: 'Boxes',
+  range: 'Plane',
+  fabrication: 'Factory',
+  payload: 'Target',
+  swarm: 'ScanLine',
+  bunkers: 'Shield',
+  jamming: 'RadioTower',
+  shelters: 'Warehouse',
+  blackout: 'Lock',
+  aegis: 'ShieldPlus',
   robotics: 'Cpu',
   logistics: 'Truck',
   medicine: 'HeartPulse',
@@ -76,7 +86,7 @@ export function researchPanel(s, target, rate) {
   const branches = modern.branches
     .map(
       ([name, glyph, color, keys]) => `<section class="branch" style="--branch:${color}">
-    <div>${icon(glyph, 18)} ${name}<b>${keys.filter((k) => known.includes(k)).length} / 5</b></div>
+    <div>${icon(glyph, 18)} ${name}<b>${keys.filter((k) => known.includes(k)).length} / ${keys.length}</b></div>
     <div class="nodes">${keys.map(node).join('')}</div>
  </section>`,
     )

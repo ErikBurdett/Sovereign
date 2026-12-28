@@ -5,11 +5,11 @@ import { lineage } from './flows.js'
 export function snapshot(s) {
   const owners = {}
   for (const id of ids) if (s.map[id].owner) owners[id] = s.map[id].owner
-  const { credits, industry, science, influence } = s.factions[s.player]
+  const { credits, industry, science, influence, munitions, kits } = s.factions[s.player]
   return {
     owners,
     board: ranking(s),
-    wallet: { credits, industry, science, influence },
+    wallet: { credits, industry, science, influence, munitions, kits },
     winner: s.outcome?.winner,
   }
 }
@@ -35,7 +35,16 @@ function battle(row) {
   }
 }
 function blank() {
-  return { engaged: 0, wins: 0, losses: 0, unknown: false, committed: 0, captures: 0, joins: 0 }
+  return {
+    strikes: 0,
+    engaged: 0,
+    wins: 0,
+    losses: 0,
+    unknown: false,
+    committed: 0,
+    captures: 0,
+    joins: 0,
+  }
 }
 function score(owners, powers) {
   const totals = Object.values(owners)
@@ -77,6 +86,18 @@ export function timeline(rows, live) {
         const fight = battle(e)
         f.fights.push(fight)
         if (fight.won) f.changes.push({ id: a.id, owner: e.actor, method: 'attack' })
+      } else if ((a.kind === 'drone' || a.kind === 'bomb') && e.impact) {
+        f.fights.push({
+          actor: e.actor,
+          defender: e.counterpart,
+          to: a.id,
+          columns: [{ from: a.from, units: 0 }],
+          strike: a.kind,
+          committed: 0,
+          attackLoss: 0,
+          defenseLoss: e.impact.loss,
+          impact: e.impact,
+        })
       } else if (a.kind === 'join') {
         f.changes.push({ id: a.id, owner: e.actor, method: 'join' })
       }
@@ -140,6 +161,13 @@ export function timeline(rows, live) {
         defense = counts[defender]
       offense.committed += committed
       total.committed += committed
+      if (fight.strike) {
+        total.strikes++
+        offense.strikes++
+        total.losses += defenseLoss
+        if (defense) defense.losses += defenseLoss
+        continue
+      }
       total.engaged++
       offense.engaged++
       if (defense) defense.engaged++

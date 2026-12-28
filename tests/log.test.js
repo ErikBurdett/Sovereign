@@ -97,7 +97,7 @@ test('recording is outside the save and follows completed actions only, includin
   assert.equal(rows.length, count + 1)
 })
 test('history beyond 250 reports keeps rival actions, decisions, project completions, income and outcomes', () => {
-  const { s, rows } = observeCampaign(fresh('ZAF', 'Standard', 2028))
+  const { s, rows } = observeCampaign(fresh('ZAF', 'Standard', 2036))
   const replay = structuredClone(s)
   for (const game of [s, replay]) {
     send(game, 'build ZAF lab')

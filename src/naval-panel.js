@@ -216,6 +216,7 @@ export function battleDetails(b, resolved = false) {
     list(m.support, 'fleet'),
   ].filter(Boolean)
   const defense = [
+    m.suppression ? '−' + m.suppression + '% bombed' : '',
     list(m.guards, 'guards', false),
     list(m.alliance, 'allied defense'),
     list(m.intercept, 'air cover'),

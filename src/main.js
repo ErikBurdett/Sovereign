@@ -22,6 +22,8 @@ import {
   foreignLink,
 } from './politics-panel.js'
 import { politicalOrders, embargo, restricted, sanctionCost } from './politics.js'
+import { strikeLink, strikePanel } from './strike-panel.js'
+import { strikeOrders } from './strikes.js'
 import { airCommand, airLink, chooseBase, flightOptions } from './air-panel.js'
 import { airOrders, supply } from './logistics.js'
 import { navalCommand, navyLink, choosePort, battleDetails } from './naval-panel.js'
@@ -434,6 +436,7 @@ function territory() {
             icon('Satellite') + 'Scout · +' + scanBonus(f()) + '% attack for 3 turns',
           )
   }
+  if (!ally) html += strikeLink(s, id)
   if (neighbors.length && !pact(s, player, t.owner)) {
     if (!neighbors.includes(origin))
       origin = neighbors.sort((a, b) => s.map[b].units - s.map[a].units)[0]
@@ -576,6 +579,7 @@ function panelBody() {
       )
     case 'Economy':
       return (
+        strikeLink(s) +
         note(
           'Forecast includes projects due next turn if you hold their territories. Upkeep costs one credit for every three divisions, rounded up.' +
             (sanctionCost(s, player)
@@ -606,6 +610,7 @@ function panelBody() {
           'order strong',
         ) +
         (last >= 0 ? reviewLink(archive.current()[last].contact, last) : '') +
+        strikeLink(s) +
         airLink(s) +
         navyLink(s) +
         note(
@@ -617,7 +622,7 @@ function panelBody() {
           list.flatMap((id) => s.map[id].roster),
         ) +
         note(
-          'Map lights identify visible divisions. Select a light to plan with that unit. Zoom in or open SIGINT for crowded formations.',
+          'Visible divisions form ranks and gather at active borders. Select a light to plan with that unit. Zoom in or open SIGINT for crowded formations.',
         ) +
         subhead('Garrisons') +
         list
@@ -1035,7 +1040,7 @@ function guide() {
         'Press A to trace routes from the capital. Supply crosses friendly land and escorted sea routes. Without Rapid resupply, isolated troops lose 20% attack strength and cost 10 more credits and 4 more industry to recruit. Reconnect them by land, escort or airlift.',
       ) +
       note(
-        'A supplied airfield can cover one territory within one hop or fly supplies up to two hops. Cover strengthens attacks and defense there by 25%. Airfield II adds one hop to each mission and increases cover to 40%. Sensor fusion adds 15 percentage points. Reassigning the wing ends the previous mission.',
+        'Military → Air strikes shows drone kits, munitions and a forecast. Launch drones from a supplied neighboring territory, or bomb from a supplied airfield to reduce defense this turn. Each launch uses one order. Strikes cannot capture territory. Air cover prevents one loss. A supplied airfield can cover one territory within one hop or fly supplies up to two hops. Cover strengthens attacks and defense there by 25%. Airfield II adds one hop to each mission and increases cover to 40%. Sensor fusion adds 15 percentage points. Reassigning the wing ends the previous mission.',
       ) +
       subhead('End turn') +
       note(
@@ -1107,6 +1112,9 @@ function act(command) {
   if (switching) return
   const [op, k, item] = command.split(':')
   switch (op) {
+    case 'strike':
+      modal('Air strikes', strikePanel(s, k, item))
+      break
     case 'history':
       return review.open(k || archive.active)
     case 'mapLog':
@@ -1401,6 +1409,10 @@ function act(command) {
         }
         const prev = $('#panel .scroll')?.scrollTop
         if (airOrders.has(a.kind) || politicalOrders.has(a.kind)) draft = {}
+        if (strikeOrders.has(a.kind)) {
+          openPanel()
+          globe.frameFlow({ from: a.from, to: a.id })
+        }
         changed()
         if (airOrders.has(a.kind) && a.key && a.key !== a.id) globe.focusLane(a.id, a.key)
         if (a.kind === 'deploy') globe.focusLane(a.id, a.key)
@@ -1673,6 +1685,11 @@ async function boot() {
     if (!control.id.startsWith('log-') && control.id !== 'console-input' && control.id !== 'search') {
       const label = control.getAttribute('aria-label') || control.id
       record(s, 'ui', label + ' · ' + (control.selectedOptions?.[0]?.textContent || control.value))
+    }
+    if (control.id === 'strike-from' || control.id === 'strike-to') {
+      const selector = control.id
+      modal('Air strikes', strikePanel(s, $('#strike-to').value, $('#strike-from').value))
+      $('#' + selector).focus()
     }
     if (control.id === 'flow-power') changeFilters({ nation: control.value })
     if (control.id === 'flow-period') changeFilters({ period: control.value })

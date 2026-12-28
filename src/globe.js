@@ -685,6 +685,8 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
       space,
       filters.nation,
       view.alt,
+      paths,
+      ctx,
     )
     ctx.letterSpacing = '0px'
     if (!document.body.dataset.ready) document.body.dataset.ready = 'true'

@@ -20,7 +20,12 @@ export function signalArea(w, h) {
   const left = w <= 700 ? 10 : rect.right + 15
   const right = w - (w <= 700 ? 10 : w < 880 ? 15 : 98)
   const top = w <= 700 ? 153 : 115
-  const bottom = (w <= 700 ? rect.top : bar.top) - 12
+  // After a strike the order panel closes. Its empty rectangle cannot
+  // supply the bottom edge of the mobile map.
+  const bottom =
+    (w <= 700
+      ? rect.top || document.querySelector('#overview').getBoundingClientRect().top || bar.top
+      : bar.top) - 12
   return { left, right, top, bottom, width: right - left, height: bottom - top, narrow }
 }
 const wrap = (x) => ((x + 540) % 360) - 180
@@ -228,8 +233,8 @@ function route(c, a, b, color, other, boxes, skipTarget = false) {
         .slice(0, 24)
         .map(
           (id, i) =>
-            `<g class="marcher" style="offset-path:path('${curve + (i < c.attackLoss ? '' : suffix)}');animation-delay:${i * Math.min(0.15, 1.6 / c.sent.length)}s"><title>${id} · ${modern.troops[roleOf(c.roles, id)].name}</title>
-    <g transform="translate(0 ${((i % 3) - 1) * 14})" fill="${modern.troops[roleOf(c.roles, id)].tone}">
+            `<g class="marcher" style="offset-path:path('${curve + (i < c.attackLoss ? '' : suffix)}');animation-delay:${Math.floor(i / 3) * Math.min(0.22, 1.6 / Math.ceil(c.sent.length / 3)) + (i % 3 ? 0.055 : 0)}s"><title>${id} · ${modern.troops[roleOf(c.roles, id)].name}</title>
+    <g transform="translate(0 ${[0, -16, 16][i % 3]})" fill="${modern.troops[roleOf(c.roles, id)].tone}">
       <circle r="14" opacity=".2"/><circle r="9" opacity=".45"/><circle r="5.5" stroke="#061121" stroke-width="1.4"/><circle r="2.5" fill="white"/>
     </g>
     </g>`,

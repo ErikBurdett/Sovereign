@@ -66,7 +66,7 @@ test('Checkpoint rewind discards abandoned maps, battles and resources on the pl
   assert.ok(archive.current().some((r) => r.contact))
 })
 test('Every monthly frame uses that month’s final standings. Preview never exposes hidden enemy rosters', async () => {
-  const { s, archive, frames } = await fixture(fresh('ZAF', 'Standard', 2028))
+  const { s, archive, frames } = await fixture(fresh('ZAF', 'Standard', 2036))
   execute(s, { kind: 'build', id: 'ZAF', key: 'lab' })
   const byTurn = []
   while (!s.outcome) {
@@ -90,6 +90,11 @@ test('Every monthly frame uses that month’s final standings. Preview never exp
     assert.ok(!JSON.stringify(f).includes('roster'))
     assert.equal(f.board.length, Object.keys(modern.powers).length)
   }
+  const strikes = rows.filter((r) => r.impact)
+  assert.ok(strikes.some((r) => r.action.kind === 'bomb'))
+  assert.ok(strikes.some((r) => r.action.kind === 'drone'))
+  assert.ok(strikes.every((r) => r.kind === 'ai' && r.cost.orders === 1))
+  assert.equal(album.at(-1).total.strikes, strikes.length)
   assert.equal(album.at(-1).total.engaged, rows.filter((r) => r.battle).length)
   assert.deepEqual(timeline(rows).at(-1).board, album.at(-1).board)
   assert.ok(rows.some((e) => e.battle && !e.contact))

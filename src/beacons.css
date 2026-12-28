@@ -264,23 +264,18 @@ main:has(.research:not([hidden])) :is(#controls, #readout, #compass) {
   padding: 3px 5px;
 }
 .jump-tech {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0;
 }
-@media (max-width: 1120px) {
-  .jump-tech {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    margin: 10px 0;
-  }
-  .jump-tech button {
-    flex-direction: column;
-    gap: 3px;
-    border-radius: 5px;
-    padding: 6px 0;
-    font-size: 11px;
-    background: #79d0ff0d;
-  }
+.jump-tech button {
+  flex-direction: column;
+  gap: 3px;
+  border-radius: 5px;
+  padding: 6px 0;
+  font-size: 11px;
+  background: #79d0ff0d;
 }
 @media (max-width: 700px), (max-height: 650px) {
   #overview .goal-chip {
@@ -290,7 +285,7 @@ main:has(.research:not([hidden])) :is(#controls, #readout, #compass) {
 .branches {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .branch {
   display: flex;
@@ -481,6 +476,9 @@ main:has(.research:not([hidden])) :is(#controls, #readout, #compass) {
     bottom: calc(var(--bar) + 8px);
     max-height: calc(100dvh - var(--bar) - 151px);
   }
+  .jump-tech {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .branches {
     grid-template-columns: 1fr;
     gap: 25px;
@@ -504,4 +502,138 @@ main:has(.research:not([hidden])) :is(#controls, #readout, #compass) {
     bottom: auto;
     max-height: calc(100dvh - var(--bar) - 74px);
   }
+}
+
+/* Directional ticks face the opposing formation. */
+.point.deployed::before {
+  border-width: 1px 3px 1px 1px;
+  border-color: var(--nation);
+  border-right-color: white;
+  border-radius: 4px 70% 70% 4px;
+  inset: -3px;
+  transform: rotate(var(--facing));
+  box-shadow: 0 0 5px var(--nation);
+}
+.point.deployed.ours::after {
+  border-color: var(--nation);
+  animation-duration: 2.6s;
+}
+.sortie {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  color: white;
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 6px var(--side));
+  offset-rotate: auto 45deg;
+  animation: advance 3s ease-in-out infinite;
+}
+.sortie.drone {
+  offset-rotate: auto;
+  animation-duration: 2.4s;
+  color: #8ffff3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sortie {
+    animation: none;
+    offset-distance: 55%;
+  }
+}
+.strike-inputs,
+.strike-stores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.strike-stores div,
+.strike-card {
+  background: linear-gradient(115deg, #132738, #0b1723);
+  border-radius: 12px;
+  padding: 13px;
+  border: 1px solid #48637b80;
+}
+.strike-stores div {
+  font-size: 13px;
+  color: #95e1ff;
+}
+.strike-stores strong,
+.strike-stores small {
+  display: block;
+  margin: 4px 0 0;
+}
+.strike-stores strong {
+  font: 500 21px Mono;
+  color: white;
+}
+.strike-stores svg {
+  vertical-align: middle;
+}
+.strike-inputs label {
+  display: block;
+  margin: 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+.strike-inputs select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 6px;
+  border-radius: 8px;
+  background: #132637;
+  border: 1px solid var(--line);
+  margin-top: 5px;
+  color: white;
+}
+.strike-console p,
+.strike-notice {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.strike-console .flag {
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.strike-notice {
+  color: #ffd29f;
+}
+.strike-card {
+  margin: 12px 0;
+}
+.strike-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+}
+.strike-effect {
+  color: #97f2df;
+  font-size: 14px;
+}
+.strike-cost {
+  font: 12px/1.5 Mono;
+  color: #c5def2;
+  margin: 9px 0;
+}
+.strike-card .order {
+  justify-content: center;
+  text-align: center;
+  background: #f6bd7d;
+  color: #201400;
+  font-size: 15px;
+  font-weight: 650;
+  margin: 0;
+}
+.strike-card .order:disabled {
+  color: #d5e3ef;
+  background: #152330;
+  opacity: 0.7;
+}
+.strike-card .order:hover:not(:disabled) {
+  background: #ffda99;
+  color: #331d02;
 }

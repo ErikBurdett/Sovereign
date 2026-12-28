@@ -46,7 +46,7 @@ export function plotFlows(s, items, focus) {
     borders = []
   for (const [index, item] of items.entries()) {
     const { from, to, type, actor, other } = item
-    const key = [from, to, type, actor].join('-')
+    const key = [from, to, item.strike || type, actor].join('-')
     const prev = routes.get(key)
     if (prev && focus !== item.key) {
       prev.count++
@@ -226,16 +226,22 @@ export function drawFlows(ctx, plot, xy, period, space, show) {
       const local = pixels.length === 1
       if (
         !local &&
-        item.sent?.length &&
+        (item.sent?.length || item.strike) &&
         (!item.age || selected) &&
         pixels.every((pt, i) => !i || continuous(pt, pixels[i - 1], period))
       ) {
         const line = 'M' + pixels.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L')
-        const dots = item.sent.slice(0, 12)
+        if (item.strike)
+          html.push(
+            `<i class="sortie ${item.strike}" aria-hidden="true" style="offset-path:path('${line}');--side:${color}">${icon(item.strike === 'bomb' ? 'Plane' : 'ScanLine', 19)}</i>`,
+          )
+        const dots = item.sent?.slice(0, 12) || []
         for (const [i, key] of dots.entries()) {
           const color = modern.troops[roleOf(item.roles, key)].tone
+          const file = [0, -1, 1][i % 3]
+          const delay = (Math.floor(i / 3) * 3) / Math.ceil(dots.length / 3)
           html.push(
-            `<i aria-hidden="true" class="moving-point" data-track="${key}" style="offset-path:path('${line}');--role:${color};animation-delay:-${((i * 3) / dots.length).toFixed(2)}s"></i>`,
+            `<i aria-hidden="true" class="moving-point" data-track="${key}" style="offset-path:path('${line}');--role:${color};transform:translate(${file ? -8 : 0}px,${file * 9}px);animation-delay:-${delay.toFixed(2)}s"></i>`,
           )
         }
       }
@@ -278,7 +284,7 @@ export function drawFlows(ctx, plot, xy, period, space, show) {
       if (!pos) continue
       const text = item.label + ' · ' + routeLabel(item) + (item.turn ? ' · Turn ' + item.turn : '')
       html.push(
-        `<button data-act="flow:${index}" data-flow="${item.type}" class="flow-pin ${plot.focus && !selected ? 'dim' : ''} ${selected ? 'focused' : ''}" style="left:${pos[0]}px;top:${pos[1]}px;--a:${color};--b:${item.both ? target : color}" title="${text}" aria-label="${text}">${icon(categories[item.type][1], 16)}${label}</button>`,
+        `<button data-act="flow:${index}" data-flow="${item.type}" class="flow-pin ${plot.focus && !selected ? 'dim' : ''} ${selected ? 'focused' : ''}" style="left:${pos[0]}px;top:${pos[1]}px;--a:${color};--b:${item.both ? target : color}" title="${text}" aria-label="${text}">${icon(item.strike === 'bomb' ? 'Plane' : item.strike ? 'ScanLine' : categories[item.type][1], 16)}${label}</button>`,
       )
     }
     const current = html.join('')

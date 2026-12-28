@@ -10,10 +10,11 @@
   ["Playable","Map filters and wars","Press F to trace active wars, attacks, sanctions, treaties and missions in each power’s colors. Inspect the previous five turns or choose a recorded turn. Search the same activity in the log."],
   ["Playable","Joint invasions","Select a target and commit divisions from several neighboring regions. Each origin spends one order. The campaign resolves one battle and records casualties for each column."],
   ["Playable","Division lights and troop types","Recruit six troop types. Select a light to start a plan with that division. Match forces to the approach, check each combat bonus and review the outcome by track number."],
-  ["Playable","Technology tree","Press R to follow 20 technologies across Operations, Intelligence, Industry and Forces. Track a goal, check the science required and decide when to invest."],
+  ["Playable","Technology tree","Press R to follow 30 technologies across Operations, Intelligence, Industry, Forces, Air strike and Protection. Track a goal, check the science required and decide when to invest."],
   ["Playable","Campaign review and leaderboard","Press H to scroll through a campaign. Compare 20 powers, trace each attack, follow territorial changes and revisit local records."],
   ["Tested","Opening strategies","The journal compares six opening strategies across three seeds. Physical phone tests and feedback from new players are still open."],
   ["Playable","Campaign setup","Pick a nation, AI difficulty and world seed before the first save. Reuse a seed to compare opening strategies. Returning players resume their campaign automatically."],
+  ["Playable","Front lines and air strikes","Divisions form ranks along hostile borders. Spend munitions and drone kits on reconnaissance strikes or launch a bombing run from a supplied airfield. Review losses, air defenses and the next ground attack."],
   ["Next","Campaign management","Choose a turn limit, name campaigns and keep several checkpoints."],
   ["Later","A second era","Choose a period, source its boundaries and give it its own calendar, powers, routes, economy and research. Test the same campaign rules against both eras and keep their saves separate."]
 ]

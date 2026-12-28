@@ -2,61 +2,135 @@ import positions from '../assets/positions.json' with { type: 'json' }
 import { modern, name } from './modern.js'
 import { visible } from './engine.js'
 import { roleOf } from './divisions.js'
+import { fronts, ranks, slots } from './formations.js'
 
-// One slot per track. Reserve alternate locations when labels cover the first
-// choice. A map point is a roster shortcut, never a second simulation position.
+// Preserve track identity across changes of front. Camera motion alone must
+// never make armies lag behind the map or alter the simulation.
 export function divisionLights() {
   const layer = document.querySelector('#map-lights')
-  let points = [],
-    last = ''
-  function draw(s, list, xy, space, nation, alt) {
-    points = []
-    let html = ''
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let points = new Map()
+  function draw(s, list, xy, space, nation, alt, paths, ctx) {
+    const previous = points
+    points = new Map()
+    const shapes = new Map(paths.map(({ id, path }) => [id, path]))
+    const scale = ctx.getTransform().a
     for (const id of list) {
       const { owner, roster } = s.map[id]
-      if ((nation && owner !== nation) || !visible(s, id)) continue
+      const path = shapes.get(id)
+      if (!path || (nation && owner !== nation) || !visible(s, id)) continue
       const own = owner === s.player
       if (!own && alt > 0.68) continue
-      const sites = positions[id]
+      const enemies = fronts(s, id)
+      const sites = positions[id].map(xy)
       const count = Math.min(roster.length, sites.length, alt > 0.68 ? 10 : 32)
-      let spare = count
-      const slot = (i) => {
-        const [x, y, z] = xy(sites[i])
-        if (
-          z <= 0.018 ||
-          y < 100 ||
-          y > innerHeight - (innerWidth > 700 ? 114 : 92) ||
-          !space(x, y, 14, 14)
-        )
-          return
-        return [x, y]
-      }
+      const inside = (x, y) => ctx.isPointInPath(path, x * scale, y * scale, 'evenodd')
+      const usable = (x, y) =>
+        x > 9 &&
+        x < innerWidth - 9 &&
+        y >= 100 &&
+        y <= innerHeight - (innerWidth > 700 ? 114 : 92) &&
+        inside(x, y) &&
+        space(x, y, 15, 15)
+      const groups = (enemies.length ? enemies : [null]).map((enemy) => ({
+        enemy,
+        seats: slots(ranks(id, enemy, xy, inside, sites), enemy),
+      }))
+      let spare = 0
       for (let i = 0; i < count; i++) {
-        let pt = slot(i)
-        while (!pt && spare < sites.length) pt = slot(spare++)
-        if (!pt) continue
-        const [x, y] = pt,
+        let pt, front
+        for (let offset = 0; offset < groups.length && !pt; offset++) {
+          const group = groups[(i + offset) % groups.length]
+          let next
+          while (!(next = group.seats.next()).done) {
+            const [x, y] = next.value
+            if (usable(x, y)) {
+              pt = next.value
+              front = group.enemy
+              break
+            }
+          }
+        }
+        // Tiny territories, labels and coastlines can break a rank. Preserve
+        // selectable divisions at the remaining free positions within the polygon.
+        while (!pt && spare < sites.length) {
+          const [x, y, z] = sites[spare++]
+          if (z > 0.018 && usable(x, y)) pt = [x, y, 0]
+        }
+        if (!pt) break
+        const [x, y, angle] = pt,
           code = roster[i],
           role = roleOf(s.roles, code),
-          t = modern.troops[role]
-        points.push({
+          troop = modern.troops[role]
+        const old = previous.get(code)
+        const node = old?.node || document.createElement('i')
+        if (!old) {
+          node.dataset.unit = code
+          node.dataset.role = role
+          layer.append(node)
+        }
+        const line = front || ''
+        if (
+          !old ||
+          old.x !== x ||
+          old.y !== y ||
+          old.id !== id ||
+          old.front !== line ||
+          old.owner !== owner
+        ) {
+          node.className = 'point' + (own ? ' ours' : '') + (line ? ' deployed' : '')
+          node.dataset.site = id
+          node.dataset.front = line
+          node.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--role:${troop.tone};--nation:${modern.colors[owner || id]};--facing:${angle}rad`
+          if (
+            old &&
+            !reduced.matches &&
+            (old.id !== id || old.front !== line) &&
+            Math.hypot(old.x - x, old.y - y) < innerWidth * 0.7
+          ) {
+            node.animate([{ translate: `${old.x - x}px ${old.y - y}px` }, { translate: '0 0' }], {
+              duration: 740,
+              delay: (i % 5) * 54,
+              easing: 'ease-in-out',
+              fill: 'backwards',
+            })
+          } else if (old && (old.x !== x || old.y !== y)) {
+            for (const animation of node.getAnimations()) animation.cancel()
+          }
+        }
+        points.set(code, {
+          node,
           x,
           y,
           id,
           code,
+          owner,
+          front: line,
           text:
             code +
             ' · ' +
-            t.name +
+            troop.name +
             ' · ' +
             name(owner || id) +
+            (line ? ' · Front facing ' + name(line) : '') +
             '\n' +
             (own ? 'Select to plan a mission' : 'Inspect garrison'),
         })
-        html += `<i data-unit="${code}" data-role="${role}" data-site="${id}" class="point ${own ? 'ours' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--role:${t.tone};--nation:${modern.colors[owner || id] || '#e1c488'}"></i>`
       }
     }
-    if (last !== html) layer.innerHTML = last = html
+    for (const [code, p] of previous) if (!points.has(code)) p.node.remove()
   }
-  return { draw, hit: (x, y) => points.find((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 64) }
+  function hit(x, y) {
+    for (const p of points.values()) {
+      let px = p.x,
+        py = p.y
+      if (p.node.getAnimations().length) {
+        const box = p.node.getBoundingClientRect()
+        px = box.left + box.width / 2
+        py = box.top + box.height / 2
+      }
+      if ((px - x) ** 2 + (py - y) ** 2 < 64) return p
+    }
+  }
+  return { draw, hit }
 }

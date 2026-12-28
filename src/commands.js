@@ -23,6 +23,8 @@ export const examples = [
   ['join CHE', 'Integrate an independent neighbor'],
   ['scan BEL', 'Scout for three turns'],
   ['attack FRA DEU 5 BEL 3', 'Joint attack. Append origin and divisions for each additional order.'],
+  ['drone FRA BEL', 'Drone strike from an adjacent supplied territory'],
+  ['bomb FRA BEL', 'Bombing run from a supplied airfield'],
   ['attack FRA BEL 8', 'Origin, destination, divisions'],
   ['move FRA BEL 3', 'Transfer between friendly neighbors'],
   ['deploy FRA GBR', 'Patrol a crossing'],
@@ -85,7 +87,7 @@ export function status(s) {
     ' · ' +
     owned(s).length +
     ' held · ' +
-    ['orders', ...resources].map((k) => f[k] + ' ' + k).join(' · ')
+    ['orders', ...resources, 'munitions', 'kits'].map((k) => f[k] + ' ' + k).join(' · ')
   )
 }
 export function inspect(s, id, admin = false) {
@@ -147,6 +149,9 @@ export function parseCommand(input) {
   } else if (['build', 'upgrade', 'demolish', 'prioritize', 'cancel', 'rush'].includes(op)) {
     count(2, 5)
     action = { kind: op, id: place(a), key: keyOf(modern.buildings, words.slice(1).join(' ')) }
+  } else if (['drone', 'bomb'].includes(op)) {
+    count(2)
+    action = { kind: op, from: place(a), id: place(b) }
   } else if (['cover', 'airlift', 'deploy'].includes(op)) {
     count(2)
     action = { kind: op, id: place(a), key: place(b) }

@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-27",
-  "summary": "A first visit opens New campaign. Search for a country or capital, set the difficulty and choose a world seed. The first save and campaign history begin when you press Play.",
+  "summary": "Declare war and watch the scattered lights of a garrison form ranks. Spend a drone kit to scout a neighbor or send bombers ahead of a ground attack. Two new research branches give both sides more choices.",
   "status": [
+    [
+      "Armies gather at the border",
+      "Declare war and watch the scattered lights of a garrison form ranks. Spend a drone kit to scout a neighbor or send bombers ahead of a ground attack. Two new research branches give both sides more choices."
+    ],
     [
       "Choose a nation before the first turn",
       "A first visit opens New campaign. Search for a country or capital, set the difficulty and choose a world seed. The first save and campaign history begin when you press Play."

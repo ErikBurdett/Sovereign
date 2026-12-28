@@ -262,9 +262,9 @@ test('Spain can take the objective earlier by accepting invitations with the sam
   const solo = play('ESP', 'Standard', 2027, 'industry')
   const partner = play('ESP', 'Standard', 2027, 'cooperation')
   assert.equal(solo.outcome.winner, 'ESP')
-  assert.equal(solo.turn, 38)
+  assert.equal(solo.turn, 47)
   assert.equal(partner.outcome.winner, 'ESP')
-  assert.equal(partner.turn, 30)
+  assert.equal(partner.turn, 28)
   assert.equal(owned(partner).length, modern.target)
 })
 
