@@ -447,8 +447,7 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
                   : 0.29
       ctx.fillStyle = col
       ctx.fill(path, 'evenodd')
-      if (s.local && !overlay && ['Political', 'Economy', 'Strength', 'Terrain'].includes(mode))
-        paintDistricts(ctx, s, id, path, xy, selected, w, h, view.alt, mode === 'Economy')
+      if (s.local) paintDistricts(ctx, s, id, path, xy, selected, w, h, view.alt, overlay ? '' : mode)
       ctx.globalAlpha = !overlay && mode === 'Terrain' ? 0.24 : t.owner ? 0.9 : 0.72
       ctx.strokeStyle = col
       ctx.lineWidth = t.owner ? 1.36 : 0.72

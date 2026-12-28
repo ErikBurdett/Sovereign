@@ -75,7 +75,7 @@ export function priceStrike(s, { kind, from, id }, p, cost, visible, cache) {
   if (bomb && !airfield(src)) return 'Complete an airfield first'
   if (!supply(s, p, cache).has(from)) return 'Restore supply at the origin'
   if (!reach(from, strikeRange(f, src, kind)).has(id)) return 'Target out of range'
-  if (!visible(s, id, p)) return 'Scout this territory first'
+  if (!visible(s, id, p) && !(s.local && f.scans[id] > s.turn)) return 'Scout this territory first'
   if (s.strikes.some((a) => a.id === id)) return 'Target already struck this turn'
   if (s.strikes.some((a) => a.from === from)) return 'Origin already launched this turn'
   const tech = s.factions[t.owner]?.tech || []

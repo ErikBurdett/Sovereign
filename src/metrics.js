@@ -1,8 +1,33 @@
-// Included exclusively on the hosted homepage when a public web stream is configured.
-const id = document.getElementById('privacy').dataset.stream
-const container = document.getElementById('privacy').dataset.container
+// Included only by the hosted build. Journal consent never authorizes game measurement.
 const banner = document.getElementById('analytics-choice')
-const key = 'sovereign-site-analytics'
+const game = banner.tagName === 'DIALOG'
+const preferences = game ? banner : document.getElementById('privacy')
+const { stream: id, container } = preferences.dataset
+const key = game ? 'sovereign-play-analytics' : 'sovereign-site-analytics'
+const prefix = game ? 'sovereignplay' : 'sovereign'
+const path = location.pathname.replace(/(?:index|play)\.html$/, '')
+const playClicks = new Map([
+  ['start', 'game_start_click'],
+  ['end', 'game_end_turn_click'],
+  ['atlas', 'game_provinces_click'],
+  ['panel:Research', 'game_research_click'],
+  ['panel:Build', 'game_build_click'],
+  ['panel:Military', 'game_military_click'],
+  ['panel:Diplomacy', 'game_diplomacy_click'],
+  ['panel:Economy', 'game_economy_click'],
+  ['history', 'game_review_click'],
+  ['gameUpdate', 'game_update_click'],
+])
+function show() {
+  if (game) {
+    if (!banner.open) banner.showModal()
+  } else banner.hidden = false
+}
+function hide() {
+  if (game) banner.close()
+  else banner.hidden = true
+}
+if (game) banner.oncancel = (e) => e.preventDefault()
 const lifetime = 180 * 24 * 60 * 60
 const readChoice = () => {
   try {
@@ -29,6 +54,20 @@ function start() {
     window.dataLayer.push(arguments)
   }
   window.gtag = tag
+  // Scope cookies before the Google tag initializes on this shared hostname.
+  const config = {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    cookie_domain: 'none',
+    cookie_prefix: prefix,
+    cookie_expires: lifetime,
+    cookie_update: false,
+    cookie_flags: 'SameSite=Lax;Secure',
+    cookie_path: path,
+    page_location: location.origin + location.pathname,
+    page_referrer: '',
+  }
+  tag('set', config)
   tag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
@@ -36,19 +75,6 @@ function start() {
     ad_personalization: 'denied',
   })
   tag('js', new Date())
-  const config = {
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    cookie_domain: 'none',
-    cookie_prefix: 'sovereign',
-    cookie_expires: lifetime,
-    cookie_update: false,
-    cookie_flags: 'SameSite=Lax;Secure',
-    cookie_path: location.pathname.replace(/index\.html$/, ''),
-    page_location: location.origin + location.pathname,
-    page_referrer: '',
-  }
-  tag('set', config)
   tag('config', id, config)
   const script = document.createElement('script')
   script.async = true
@@ -56,13 +82,26 @@ function start() {
     ? 'https://www.googletagmanager.com/gtm.js?id=' + container
     : 'https://www.googletagmanager.com/gtag/js?id=' + id
   document.head.append(script)
-  document.addEventListener('click', (e) => {
-    if (window[disable]) return
-    const link = e.target.closest('a')
-    if (!link) return
-    if (link.getAttribute('href') === 'play.html') tag('event', 'play_click')
-    if (link.pathname.endsWith('.zip')) tag('event', 'offline_download')
-  })
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (window[disable] || !e.isTrusted) return
+      if (game) {
+        // Only fixed event names. Never send a DOM label, action payload, typed input or save.
+        const b = e.target.closest('button')
+        if (!b || b.disabled || banner.open) return
+        const action = b.dataset.act || (b.dataset.local === 'end' ? 'end' : '')
+        const event = playClicks.get(action.startsWith('atlas:') ? 'atlas' : action)
+        if (event) tag('event', event)
+        return
+      }
+      const link = e.target.closest('a')
+      if (!link) return
+      if (link.getAttribute('href') === 'play.html') tag('event', 'play_click')
+      if (link.pathname.endsWith('.zip')) tag('event', 'offline_download')
+    },
+    true,
+  )
 }
 const accept = banner.querySelector('[data-value=allow]')
 const disable = 'ga-disable-' + id
@@ -72,7 +111,8 @@ function apply(value) {
   if (!enabled && window.dataLayer && !window[disable]) {
     const policy = document.createElement('meta')
     policy.httpEquiv = 'Content-Security-Policy'
-    policy.content = "connect-src 'none'; img-src 'self' blob: data:"
+    policy.content =
+      (game ? "connect-src 'self'" : "connect-src 'none'") + "; img-src 'self' blob: data:"
     policy.id = 'metrics-off'
     document.head.append(policy)
   }
@@ -91,17 +131,15 @@ function apply(value) {
         const suffix = id.slice(2)
         if (
           ![
-            '_ga',
-            '_ga_' + suffix,
-            'sovereign_ga',
-            'sovereign_ga_' + suffix,
-            'sovereign_ga_' + id,
+            ...(game ? [] : ['_ga', '_ga_' + suffix]),
+            prefix + '_ga',
+            prefix + '_ga_' + suffix,
+            prefix + '_ga_' + id,
           ].includes(name)
         )
           continue
         if (name === '_ga' && !window.dataLayer && !document.cookie.includes('_ga_' + suffix + '='))
           continue
-        const path = location.pathname.replace(/index\.html$/, '')
         // Project sites share this hostname. Never remove another project's root _ga cookie.
         const scopes = new Set([path, path.replace(/\/$/, '')])
         if (name !== '_ga') scopes.add('/')
@@ -119,12 +157,15 @@ function apply(value) {
     ? 'Close'
     : enabled
       ? 'Turn off analytics'
-      : 'Decline'
+      : game
+        ? 'Play without analytics'
+        : 'Decline'
 }
 function sync() {
   const value = readChoice()
   apply(value)
-  banner.hidden = !!value || restricted
+  if (value || restricted) hide()
+  else show()
 }
 sync()
 function openPreferences() {
@@ -133,10 +174,14 @@ function openPreferences() {
       'Your browser privacy signal is on. Site analytics are disabled.'
     accept.hidden = true
   }
-  banner.hidden = false
+  show()
   banner.querySelector('button').focus()
 }
-document.getElementById('privacy').onclick = openPreferences
+if (game)
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-play-preferences]')) openPreferences()
+  })
+else preferences.onclick = openPreferences
 if (location.hash === '#analytics') openPreferences()
 window.addEventListener('hashchange', () => {
   if (location.hash === '#analytics') openPreferences()
@@ -145,17 +190,21 @@ banner.querySelectorAll('button').forEach(
   (b) =>
     (b.onclick = () => {
       if (restricted) {
-        banner.hidden = true
+        hide()
         return
       }
       const value = b.dataset.value
       try {
         localStorage.setItem(key, JSON.stringify({ value, until: Date.now() + lifetime * 1000 }))
       } catch {}
-      banner.hidden = true
       apply(value)
+      hide()
     }),
 )
+// Expire a remembered grant in long-running active tabs as well as on reload.
+setInterval(() => {
+  if (window.dataLayer && !window[disable] && readChoice() !== 'allow') apply(null)
+}, 60000)
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) sync()
 })

@@ -20,14 +20,19 @@ footer{border-top:1px solid var(--line);padding-bottom:56px}
 @media(max-width:520px){:root{font-size:16px}nav,footer{column-gap:16px}nav a:first-child{width:100%}}
 `
 const hash = createHash('sha256').update(style).digest('base64')
-export function policies(output, hosted = false, metrics = false) {
+export function policies(output, hosted = false, metrics = false, gameplay = false) {
   const journal = hosted ? './' : 'journal.html'
   const game = hosted ? 'play.html' : 'index.html'
   for (const [id, title] of [
     ['privacy', 'Privacy policy'],
     ['terms', 'Terms of use'],
   ]) {
-    const preferences = metrics ? '<p><a href="./#analytics">Open analytics preferences</a></p>' : ''
+    const preferences = metrics
+      ? '<p><a href="./#analytics">Open journal analytics preferences</a></p>' +
+        (gameplay
+          ? '<p>On the hosted play screen, choose <strong>Play without analytics</strong> or <strong>Allow analytics</strong> before playing. Your choice is separate from the journal. With permission, we use Google Analytics cookies for time on the play screen and counts of selected game controls. We exclude typed commands and saved games from these events. Change this setting under <strong>Campaign menu → Analytics preferences</strong>. Refusing or withdrawing keeps the full game available. The same browser signals and 180-day limits apply. <a href="play.html#analytics">Open game analytics preferences</a></p>'
+          : '')
+      : ''
     const body = fs
       .readFileSync('src/' + id + '.html', 'utf8')
       .replace('<!-- preferences -->', preferences)
@@ -36,7 +41,7 @@ export function policies(output, hosted = false, metrics = false) {
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Sovereign</title><style>${style}</style></head><body>
 <nav><a href="${journal}">Sovereign</a><a href="${journal}#journal">Dev journal</a><a href="${game}">Play game →</a></nav>
-<main><small>UPDATED <time datetime="2026-12-27">27 DEC 2026</time></small>${body}</main>
+<main><small>UPDATED <time datetime="2026-12-28">28 DEC 2026</time></small>${body}</main>
 <footer><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="licenses.html">MIT license and credits</a></footer>
 </body></html>`
     fs.writeFileSync(output + '/' + id + '.html', html)

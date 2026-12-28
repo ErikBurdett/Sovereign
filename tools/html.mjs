@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 
 // Both documents must run from file://. Authorize exactly the inline scripts
 // in each generated file, with no remote code, API connections or forms.
-export function offlineHTML(html, { hosted = false, metrics = false, topLevel = false } = {}) {
+export function offlineHTML(
+  html,
+  { hosted = false, metrics = false, topLevel = false, updates = false } = {},
+) {
   if (metrics && !hosted) throw Error('Offline documents must not include metrics')
   // GitHub Pages cannot supply a frame-ancestors header on individual pages.
   // Keep every interactive bundle dormant when the site is embedded.
@@ -30,7 +33,11 @@ export function offlineHTML(html, { hosted = false, metrics = false, topLevel = 
     "style-src 'unsafe-inline'",
     'img-src data: blob:' + (hosted ? " 'self'" : '') + remote,
     'font-src data:',
-    metrics ? 'connect-src' + remote : "connect-src 'none'",
+    updates && hosted
+      ? "connect-src 'self'" + remote
+      : metrics
+        ? 'connect-src' + remote
+        : "connect-src 'none'",
     "form-action 'none'",
     "base-uri 'none'",
     "object-src 'none'",

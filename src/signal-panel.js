@@ -1,3 +1,4 @@
+import { hint } from './intel.js'
 import { invasionControls, columnsLabel, withSupport } from './invasion.js'
 import { mix } from './force-panel.js'
 import { scanBonus } from './technology.js'
@@ -13,7 +14,7 @@ const options = (s, list, current) =>
   list
     .map(
       (id) =>
-        `<option value="${id}" ${id === current ? 'selected' : ''}>${name(id)} · ${s.map[id].units}</option>`,
+        `<option value="${id}" ${id === current ? 'selected' : ''}>${name(id)} · ${intelligence(s, id) ? s.map[id].units : '?'}</option>`,
     )
     .join('')
 export function plan(s, to, from, picked) {
@@ -58,6 +59,11 @@ export function plan(s, to, from, picked) {
     units: n,
     divisions: picked,
   })
+  if (c.kind === 'attack' && !intelligence(s, to)) {
+    c.target = null
+    c.roles = snapshotRoles(s, c.origin)
+    return c
+  }
   if (c.kind === 'attack' && c.sent.length)
     c.forecast = power(s, c.to, s.player, c.sent.length, c.from, c.sent)
   return c
@@ -118,12 +124,12 @@ export function signals(s, c, rows, page = 0, support = []) {
     const check = quote(s, action)
     const left = s.factions[s.player].scans[to] - s.turn
     const title =
-      left > 0
+      left > 0 && c.source
         ? 'Recon · ' + left + (left === 1 ? ' turn left' : ' turns left')
         : c.source || 'No signal'
     return `<div class="signal-note"><i></i> Contact · ${title}</div>
     <h3 class="outcome">${flag(c.defender || to)} ${name(to)}</h3>
-    <p>${target ? target.length + ' divisions identified.' : 'Unknown strength. Scout to identify the garrison for three turns.'} No adjacent friendly territory.</p>
+    <p>${target ? target.length + ' divisions identified.' : s.local ? hint(s, to) : 'Unknown strength. Scout to identify the garrison for three turns.'} No adjacent friendly territory.</p>
     ${left > 0 ? '' : btn(orderCommand(action), icon('Satellite') + 'Scout' + number('orders', 1) + number('credits', check.cost.credits || 0), 'order strong', check.reason, !check.ok)}
     ${target ? mix(c.roles, target) + '<div class="roll">Identified divisions<b>' + unitList(target) + '</b></div>' : ''}
     ${btn('signals:' + capital(s), icon('Radar') + 'Return to friendly lines', 'order', '', !capital(s))}
@@ -159,7 +165,7 @@ export function signals(s, c, rows, page = 0, support = []) {
   }
   const action = withSupport(c, support)
   const check = quote(s, action)
-  const attack = action.support ? battlePower(s, action) : c.forecast
+  const attack = !target ? null : action.support ? battlePower(s, action) : c.forecast
   const selected = sent.concat(
     support.flatMap((col) => col.divisions || s.map[col.from].roster.slice(0, col.units)),
   )
@@ -170,7 +176,13 @@ export function signals(s, c, rows, page = 0, support = []) {
   const obs = intelligence(s, to)
   const latest = recentContact(rows)
   const route = regions[from].sea.includes(to) ? 'Sea crossing' : 'Land border'
-  const odds = move ? 'Transfer' : attack ? Math.round(attack.odds * 100) + '% victory' : 'No force'
+  const odds = move
+    ? 'Transfer'
+    : !target
+      ? 'Odds unknown'
+      : attack
+        ? Math.round(attack.odds * 100) + '% victory'
+        : 'No force'
   const chosen = new Set(sent)
   const size = 36
   const pages = Math.ceil(origin.length / size)
@@ -194,7 +206,7 @@ export function signals(s, c, rows, page = 0, support = []) {
    ${!move && sent.length ? invasionControls(s, to, from, support) : ''}
    ${btn(orderCommand(action), icon(move ? 'Waypoints' : 'Military') + (move ? 'Transfer divisions' : support.length ? 'Invade · ' + total + ' DIV' : 'Launch attack') + `<span class="cost">${number('orders', check.cost.orders)} ${number('credits', check.cost.credits || 0)}</span>`, 'order ' + (move ? 'strong' : 'warn'), check.reason, !check.ok)}
    ${check.ok ? '' : '<p class="signal-error">' + (origin.length === 1 ? 'Recruit at the origin first. One division must stay behind.' : check.reason) + '</p>'}
-   <div class="signal-intel">${flag(c.defender || to)}<span>${name(to)} · ${target.length} DIV<small>${obs} · ${scanned ? scan + ' turns left' : c.defender ? name(c.defender) : 'Independent'}</small></span>
+   <div class="signal-intel">${flag(c.defender || to)}<span>${name(to)} · ${target?.length ?? '?'} DIV<small>${obs || hint(s, to)} · ${scanned ? scan + ' turns left' : c.defender ? name(c.defender) : 'Independent'}</small></span>
    ${move || scanned ? '' : btn(orderCommand(scout), icon('Satellite', 15) + 'Scout', 'order', scouting.reason || scouting.cost.credits + ' credits · 1 order · +' + scanBonus(s.factions[s.player]) + '% attack', !scouting.ok)}</div>
    ${attack ? battleDetails(attack) : ''}
    <div class="march-mix">${mix(s.roles, selected)}${!move && sent.length ? btn('recommend', icon('Waypoints', 15) + ' Match troops to target', 'order', 'Keep the size of each column and select troops for the approach') : ''}</div>

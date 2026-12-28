@@ -1,7 +1,9 @@
 import { deposit, deposits } from './resources.js'
 import { districts, provinces, seats, posts, governor } from './provinces.js'
 import { modern, regions, name } from './modern.js'
-import { visible } from './engine.js'
+import { picture } from './intel.js'
+const shade = (view, i) =>
+  view.blind ? '#576e85' : view.masked.has(i) ? '#b398ff' : view.own ? '#429fc9' : '#40d8b1'
 
 // Longitude is relative to the selected country so the Pacific stays continuous.
 const relative = (lon, base) => ((lon - base + 540) % 360) - 180
@@ -70,12 +72,13 @@ export function geometry(id, center = seats[id]) {
 
 const point = (x, y, r, color) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#091822" stroke-width="1.8"/>`
-export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter = '') {
+export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter = '', intel = false) {
   const { shapes, pt, sizes, surround } = geo,
     local = districts[id],
     own = s.map[id].owner === s.player
-  const known = visible(s, id)
-  const counts = known ? posts(s, id) : new Map()
+  const view = picture(s, id)
+  const counts = view.blind ? new Map() : posts(s, id)
+  for (const i of counts.keys()) if (!view.known(i)) counts.delete(i)
   const color = modern.colors[s.map[id].owner || id]
   const shapesHtml = local
     .map((i) => {
@@ -85,19 +88,29 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter
         active = pick === i
       const resource = deposit(i)
       const mine = filter === 'all' || deposits[i] === filter
-      const tint = filter ? resource.color : occupied ? col : front ? '#f6a458' : col
-      const opacity = filter
-        ? mine
-          ? 0.7
-          : 0.085
-        : occupied
-          ? 0.74
-          : front
-            ? 0.55
-            : known && s.local.sites[i]
-              ? 0.46
-              : 0.23 + (i % 5) * 0.029
-      return `<path data-area="${i}" d="${shapes[i]}" class="region${front ? ' border-zone' : ''}${active ? ' marked' : ''}" data-good="${deposits[i]}" fill="${tint}" fill-opacity="${opacity}"><title>${provinces[i].name} · ${resource.name}</title></path>`
+      const tint = intel
+        ? shade(view, i)
+        : filter
+          ? resource.color
+          : occupied
+            ? col
+            : front
+              ? '#f6a458'
+              : col
+      const opacity = intel
+        ? 0.65
+        : filter
+          ? mine
+            ? 0.7
+            : 0.085
+          : occupied
+            ? 0.74
+            : front
+              ? 0.55
+              : view.known(i) && s.local.sites[i]
+                ? 0.46
+                : 0.23 + (i % 5) * 0.029
+      return `<path data-area="${i}" data-coverage="${view.blind ? 'unknown' : view.masked.has(i) ? 'screened' : 'clear'}" d="${shapes[i]}" class="region${front ? ' border-zone' : ''}${active ? ' marked' : ''}" data-good="${deposits[i]}" fill="${tint}" fill-opacity="${opacity}"><title>${provinces[i].name} · ${resource.name}</title></path>`
     })
     .join('')
   const small = matchMedia('(max-width:760px)').matches
@@ -130,7 +143,7 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter
     ) {
       taken.push([x, y, width])
       labels.push(
-        `<g transform="translate(${x} ${y}) scale(${unit})">${n ? `<rect x="-27" y="-13" width="54" height="26" rx="6" stroke="${color}" fill="#031321"/><path d="M-19 4l5-8 5 8" stroke="${color}" stroke-width="3" fill="none"/><text x="6" y="6">${n}</text>` : point(0, 0, i === pick ? 6 : 4, i === pick ? '#fff' : known && s.local.jobs[i] ? '#ffb149' : known && s.local.sites[i] ? '#72f8ce' : '#9dc6d3')}<text y="${n ? 35 : 24}" class="place">${title}</text></g>`,
+        `<g transform="translate(${x} ${y}) scale(${unit})">${n ? `<rect x="-27" y="-13" width="54" height="26" rx="6" stroke="${color}" fill="#031321"/><path d="M-19 4l5-8 5 8" stroke="${color}" stroke-width="3" fill="none"/><text x="6" y="6">${n}</text>` : point(0, 0, i === pick ? 6 : 4, i === pick ? '#fff' : view.known(i) && s.local.jobs[i] ? '#ffb149' : view.known(i) && s.local.sites[i] ? '#72f8ce' : '#9dc6d3')}<text y="${n ? 35 : 24}" class="place">${title}</text></g>`,
       )
     } else if (n) labels.push(point(x, y, 6 * unit, color))
     else if (own && (s.local.sites[i] || s.local.jobs[i]))
@@ -176,28 +189,27 @@ export function districtPath(i, path, xy, w) {
   }
   return cache.get(i)
 }
-export function paintDistricts(ctx, s, id, path, xy, selected, w, h, alt, resourceMode) {
+export function paintDistricts(ctx, s, id, path, xy, selected, w, h, alt, mode) {
   const lit = selected === id || s.map[id].owner === s.player
-  const detail = lit || alt < 0.68
-  if (!detail && !districts[id].some((i) => s.local.held[i])) return
+  const view = mode === 'Intel' ? picture(s, id) : null
+  const resourceMode = mode === 'Economy'
   ctx.save()
   ctx.clip(path, 'evenodd')
   ctx.lineWidth = lit ? 1.08 : 0.7
   ctx.strokeStyle = lit ? '#cdf0ff' : '#cee5f3'
   for (const i of districts[id]) {
     const held = s.local.held[i]
-    if (!detail && !held) continue
     if (!held && !lit) {
       const [x, y, z] = xy(provinces[i].at)
       if (z < 0 || x < -240 || x > w + 240 || y < -240 || y > h + 240) continue
     }
     const line = districtPath(i, path, xy, w)
-    if (held || resourceMode) {
+    if (held || resourceMode || view) {
       ctx.globalAlpha = held ? 0.76 : 0.49
-      ctx.fillStyle = held ? modern.colors[held] : deposit(i).color
+      ctx.fillStyle = held ? modern.colors[held] : view ? shade(view, i) : deposit(i).color
       ctx.fill(line, 'evenodd')
     }
-    ctx.globalAlpha = held ? 0.95 : lit ? 0.56 : alt < 0.4 ? 0.29 : 0.17
+    ctx.globalAlpha = held ? 0.95 : lit ? 0.62 : alt < 0.4 ? 0.45 : 0.32
     ctx.stroke(line)
   }
   ctx.restore()

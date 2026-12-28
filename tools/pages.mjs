@@ -5,9 +5,10 @@ import { offlineHTML } from './html.mjs'
 
 const stream = process.argv[2] || ''
 if (stream && !/^G-[A-Z0-9]{6,14}$/.test(stream)) throw Error('Expected a public web measurement ID')
-const container = process.argv[3] || ''
+const container = process.argv[3] === '--play-analytics' ? '' : process.argv[3] || ''
 if (container && (!stream || !/^GTM-[A-Z0-9]{5,14}$/.test(container)))
   throw Error('Expected a public tag container and measurement ID')
+const playMetrics = !!stream && process.argv.includes('--play-analytics')
 const read = (p) => fs.readFileSync(p, 'utf8')
 const readHTML = (p) =>
   read('dist/' + p + '.html').replace(
@@ -17,7 +18,7 @@ const readHTML = (p) =>
 const output = (file, contents) => fs.writeFileSync('site/' + file, contents)
 fs.mkdirSync('site/media', { recursive: true })
 output('.nojekyll', '')
-policies('site', true, !!stream)
+policies('site', true, !!stream, playMetrics)
 for (const name of ['credits.txt', 'THIRD_PARTY_NOTICES.txt']) output(name, read('dist/' + name))
 output('license.txt', read('dist/LICENSE'))
 output(
@@ -28,16 +29,36 @@ output(
     .replace('href="LICENSE"', 'href="license.txt"'),
 )
 const url = JSON.parse(read('package.json')).homepage
+output('version.json', JSON.stringify({ version: JSON.parse(read('package.json')).version }))
+const consent = playMetrics
+  ? `<style>
+#analytics-choice{width:min(440px,94vw);padding:24px;border:1px solid #49758c;border-radius:16px;background:linear-gradient(150deg,#122b3c,#08141f);color:#edf8ff;box-shadow:0 18px 65px #0008}
+#analytics-choice::backdrop{background:#030910c9;backdrop-filter:blur(9px)}
+#analytics-choice small{font:12px Mono;letter-spacing:.08em;color:#78dcff}
+#analytics-choice h2{margin:14px 0 10px;font-size:25px}
+#analytics-choice p{color:#c0d1de;line-height:1.55;margin-bottom:20px}
+#analytics-choice a{color:#95def9;text-decoration:underline}
+#analytics-choice button{width:100%;padding:13px 8px;background:#153648;color:#effaff;border:1px solid #70d3ff80;border-radius:9px;margin-top:8px}
+#analytics-choice button:hover{background:#215675}
+</style>
+<dialog id="analytics-choice" data-stream="${stream}" aria-labelledby="analytics-title" aria-describedby="play-info">
+<small>SOVEREIGN / PRIVACY</small>
+<h2 id="analytics-title">Share play statistics?</h2>
+<p id="play-info">Dharma Web Solutions uses optional Google Analytics cookies to measure time on this screen and clicks on selected controls. Both choices give you the full game. You can change your choice in the Campaign menu. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+<button data-value="deny">Play without analytics</button><button data-value="allow">Allow analytics</button>
+</dialog><script>${read('src/metrics.js')}</script>`
+  : ''
 output(
   'play.html',
   offlineHTML(
     readHTML('index')
+      .replace('</main>', () => '</main>' + consent)
       .replaceAll('journal.html', './#journal')
       .replace(
         '</head>',
-        `<meta name="description" content="Play Sovereign in your browser. Choose any of 177 nations, build an economy and lead a modern turn-based campaign."><link rel="canonical" href="${url}play.html"><link rel="icon" href="data:,"></head>`,
+        `<meta name="game-updates" content="enabled"><meta name="description" content="Play Sovereign in your browser. Choose any of 177 nations, build an economy and lead a modern turn-based campaign."><link rel="canonical" href="${url}play.html"><link rel="icon" href="data:,"></head>`,
       ),
-    { topLevel: true },
+    { topLevel: true, hosted: true, updates: true, metrics: playMetrics },
   ),
 )
 output(
@@ -75,4 +96,8 @@ if (stream) {
   if (!home.includes('id="privacy"')) throw Error('Missing analytics preferences')
 }
 output('index.html', offlineHTML(home, { hosted: true, topLevel: true, metrics: !!stream }))
-console.log('Pages site ready. Analytics ' + (stream ? 'configured on the home page' : 'off') + '.')
+console.log(
+  'Pages site ready. Analytics ' +
+    (playMetrics ? 'opt-in for the game and journal' : stream ? 'configured on the home page' : 'off') +
+    '.',
+)

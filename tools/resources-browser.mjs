@@ -104,7 +104,7 @@ export async function checkResources(page, screen) {
     await press('close')
     await p.waitForSelector('#province-atlas', { state: 'detached' })
     await p.keyboard.press('r')
-    assert.equal(await p.locator('.tech').count(), 60)
+    assert.equal(await p.locator('.tech').count(), 65)
     assert.equal(await p.locator('.foundation').count(), 3)
     assert.match(await p.innerText('[data-tech=logistics]'), /\+2 orders/)
     assert.match(await p.innerText('[data-tech=autonomy]'), /\+1 order/)

@@ -1,7 +1,7 @@
 import { regions, name, modern } from './modern.js'
 import { owned, pact } from './world.js'
 import { blockaders, ports, hasPort, mission, seaIncome, escortIncome } from './navy.js'
-import { quote } from './engine.js'
+import { visible, quote } from './engine.js'
 import { btn, flag, number, orderCommand } from './controls.js'
 import { icon } from './icons.js'
 
@@ -195,7 +195,7 @@ function laneCard(s, id, to) {
   )
   return `<section class="lane-card ${tone}" data-lane="${to}">
  <div class="lane-name">${flag(to)}<strong>${name(to)}</strong><b>${label}</b></div>
- <small>${state} · ${target.units} divisions</small>
+ <small>${state} · ${visible(s, to) ? target.units + ' divisions' : 'Unknown strength'}</small>
  ${warning}<p>${effect}${benefit}</p>
  ${control}
  <div class="lane-links">${btn('locate:' + to, icon('Crosshair', 15) + 'Locate', 'crossing-link')}${plan}</div>
@@ -228,6 +228,7 @@ export function battleDetails(b, resolved = false) {
     list(m.guards, 'guards', false),
     list(m.coastal, 'coastal', false),
     list(m.field, 'province', false),
+    list(m.screen, 'concealment'),
     list(m.alliance, 'allied defense'),
     list(m.intercept, 'air cover'),
     list(m.shields, 'shields'),

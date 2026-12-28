@@ -1,3 +1,4 @@
+import { picture, hint as intelHint, hasOrbit } from './intel.js'
 import { reference } from './strength.js'
 import { deposits, deposit, goods, produces } from './resources.js'
 import { resourceCard } from './resource-panel.js'
@@ -16,7 +17,7 @@ import {
   headquarters,
   threshold,
 } from './provinces.js'
-import { regions, name, ids, calendar } from './modern.js'
+import { modern, regions, name, ids, calendar } from './modern.js'
 import { orders, quote, battlePower, recommend, visible, capital } from './engine.js'
 import { flag } from './controls.js'
 import { icon } from './icons.js'
@@ -40,7 +41,17 @@ const industryGlyphs = {
   council: 'influence',
 }
 const title = (i) => provinces[i].name
-export function provinceAtlas(s, start, source, issue, end, leave, initialFilter = '') {
+export function provinceAtlas(
+  s,
+  start,
+  source,
+  issue,
+  end,
+  leave,
+  initialFilter = '',
+  research,
+  intel = false,
+) {
   const root = document.createElement('dialog')
   root.id = 'province-atlas'
   root.setAttribute('aria-label', 'Provincial command')
@@ -94,7 +105,7 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
   }
   function draw() {
     const svg = $('#local-map')
-    svg.innerHTML = mapContent(s, geo, id, pick, line, moving, from, zoom, filter)
+    svg.innerHTML = mapContent(s, geo, id, pick, line, moving, from, zoom, filter, intel)
     frame()
   }
   function target(i, focus = false) {
@@ -258,7 +269,7 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
     $('#local-amount').textContent = units + ' / ' + $('#local-units').max
     let preview = ''
     if (!move) {
-      const forecast = battlePower(s, pending)
+      const forecast = visible(s, id) ? battlePower(s, pending) : null
       const plan = advancePlan(s, pending)
       const hint =
         tactic === 'breach'
@@ -268,7 +279,10 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
               ? 'Up to 2 extra provinces' + (f.tech.includes('command') ? '' : ' · −15% attack')
               : 'Research Combined arms for deeper advances'
             : 'Standard advance · no extra cost'
-      preview = `<p class="tactic-detail">${hint}</p><div class="local-odds"><strong>${Math.round(forecast.odds * 100)}%</strong> victory chance</div>
+      preview = !forecast
+        ? `<p class="tactic-detail">${hint}</p><p>Odds unknown · ${intelHint(s, id)}</p>
+        <p>On victory · ${plan.takes ? 'Take ' + name(id) : 'Secure ' + plan.gains.map(title).join(', ')}</p>`
+        : `<p class="tactic-detail">${hint}</p><div class="local-odds"><strong>${Math.round(forecast.odds * 100)}%</strong> victory chance</div>
       <p>Attack ${forecast.attack.toFixed(1)} · Defense ${forecast.defense.toFixed(1)}${forecast.modifiers.motor ? ' · Motor pool +15%' : ''}</p>
       <p>On victory · ${plan.takes ? 'Take ' + name(id) : 'Secure ' + plan.gains.map(title).join(', ') + '. Survivors regroup at the origin.'}</p>
       ${forecast.modifiers.field || forecast.modifiers.flank ? `<p>Local defense +${forecast.modifiers.field} · Flanking +${forecast.modifiers.flank}%</p>` : ''}`
@@ -285,23 +299,76 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
       .map((k) => option(k, goods[k].name + ' · ' + counts[k], filter))
       .join('')}</select>`
   }
+  function briefing(view) {
+    const n = districts[id].filter((i) => !l.held[i]).length
+    const covered = view.masked.size
+    const count = view.own ? covered : view.blind ? 0 : n - covered
+    const status = view.blind
+      ? 'No satellite imagery'
+      : view.masked.has(pick)
+        ? 'Screened'
+        : view.own
+          ? 'Open to imaging'
+          : (view.source || 'Orbital') + ' coverage'
+    const next = !hasOrbit(s)
+      ? 'sensors'
+      : !view.tier && view.own
+        ? 'camouflage'
+        : view.own
+          ? view.tier === 1
+            ? 'silence'
+            : view.tier === 2
+              ? 'adaptive'
+              : null
+          : !f.tech.includes('multispectral')
+            ? 'multispectral'
+            : !f.tech.includes('radar')
+              ? 'radar'
+              : null
+    let text = view.own
+      ? 'Purple provinces are protected against basic satellites. Priorities fill first, followed by headquarters, garrisons and facilities.'
+      : 'Green provinces show units. Purple hides garrisons and buildings.'
+    if (view.blind) text = 'The map stays public. Research Orbital imaging for foreign troop locations.'
+    if (view.own && !view.tier)
+      text = 'Research Field camouflage to screen provinces from rival satellites.'
+    const pinned = l.priority?.[pick]
+    const q = quote(s, view.own ? { kind: 'priority', province: pick, id } : { kind: 'scan', id })
+    const scan = f.scans[id] - s.turn
+    const action = view.own
+      ? !view.tier || l.held[pick]
+        ? ''
+        : button(
+            'priority',
+            icon(pinned ? 'Check' : 'Pin', 15) +
+              (pinned ? 'Release priority' : q.ok ? 'Prioritize ' + title(pick) : q.reason),
+            '',
+            !q.ok,
+          )
+      : scan > 0
+        ? '<small>Scout bonus · ' + scan + ' turns left</small>'
+        : button('scan', icon('Radar', 15) + (q.ok ? 'Scout · ' + cost(q) : q.reason), '', !q.ok)
+    return `<section class="intel-card"><b>${icon('Satellite', 17)}${status}</b><span>${count} / ${n} ${view.own ? 'protected' : 'observed'}</span><progress value="${count}" max="${n}"></progress>
+    <p>${text}</p>${action}${next ? button('study:' + next, icon('Research', 15) + modern.tech[next][0] + icon('ChevronRight', 15), 'study-intel') : ''}</section>`
+  }
   function render() {
     const d = provinces[pick],
       list = districts[id]
     const controls = operations()
     const neighbors = sorted(regions[id].near)
     const country = sorted(ids)
-    const garrisons = visible(s, id) ? posts(s, id) : new Map()
+    const view = picture(s, id)
+    const garrisons = view.blind ? new Map() : posts(s, id)
+    for (const i of garrisons.keys()) if (!view.known(i)) garrisons.delete(i)
     const sites = list.filter((i) => l.sites[i]).length
     const lost = list.filter((i) => l.held[i]).length
     root.innerHTML = `<div class="atlas-title">${flag(id)}<div><small>Provincial command</small><select id="local-country" aria-label="Country">${country.map((n) => option(n, name(n), id)).join('')}</select></div>
       <div class="atlas-wallet">${['credits', 'industry', 'orders'].map((k) => `<span title="${k === 'orders' ? 'Orders remaining / forecast for next turn' : k}">${icon(k, 16)}${f[k]}${k === 'orders' ? '/' + orders(s) : ''}</span>`).join('')}</div>
       ${button('close', icon('X'), 'exit-atlas')}</div>
       <div class="atlas-body"><div class="atlas-stage">
-      <div class="atlas-key"><span>${list.length} provinces</span><span>${own() ? sites + ' developed' : visible(s, id) ? s.map[id].units + ' divisions' : 'Unscouted'}</span>${lost ? ' <b>' + lost + ' occupied</b>' : ''}</div>
+      <div class="atlas-key"><span>${list.length} provinces</span><span>${own() ? sites + ' developed' : visible(s, id) ? s.map[id].units + ' divisions' : view.blind ? 'No imagery' : 'Partial coverage'}</span>${lost ? ' <b>' + lost + ' occupied</b>' : ''}</div>
       <svg id="local-map" role="img" aria-label="Map of ${name(id)}" viewBox="0 0 960 688"></svg>
       <div class="atlas-zoom">${button('in', icon('Plus')) + button('out', icon('Minus')) + button('fit', icon('Crosshair'))}</div>
-      <div class="atlas-layers">${locator()}${!filter ? button('goods', icon('Layers', 15) + 'Resources') : button('goods', icon('Military', 15) + 'Troops')}</div>
+      <div class="atlas-layers">${filter ? locator() : ''}${filter || intel ? button(filter ? 'goods' : 'troops', icon('Military', 15) + 'Troops') : button('goods', icon('Layers', 15) + 'Resources')}${filter ? '' : button('intel', icon('Satellite', 15) + (intel ? 'Intel on' : 'Intel'), intel ? 'show-intel' : '')}</div>
       <div class="atlas-caption">${moving != null ? 'Select a destination' : from && !own() ? 'Amber · reachable front' : 'Select a province'} · Drag to pan</div>
       </div>
       <div class="local-desk">
@@ -331,7 +398,7 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
               (garrisons.has(i) ? ' · ' + garrisons.get(i) + ' DIV' : '') +
               (l.held[i]
                 ? ' · ' + name(l.held[i])
-                : !visible(s, id)
+                : !view.known(i)
                   ? ''
                   : l.jobs[i]
                     ? ' · Building'
@@ -342,10 +409,11 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
           ),
         )
         .join('')}</select></label>
+      ${intel ? briefing(view) : ''}
       ${feedback ? `<div role="status">${feedback}</div>` : ''}
-      ${moving == null && (!from || filter) ? resourceCard(s, pick, visible(s, id)) : ''}
+      ${moving == null && (!from || filter) ? resourceCard(s, pick, view.known(pick)) : ''}
       ${controls}
-      ${from && !filter ? resourceCard(s, pick, visible(s, id)) : ''}
+      ${from && !filter ? resourceCard(s, pick, view.known(pick)) : ''}
       <div class="force-source"><b>National reference · Factbook</b><p>${reference(id)}<br>Game formations and locations are simulated.</p></div>
       <div class="line-count"><b>Neighboring countries</b></div>
       <div class="local-routes">${neighbors.map((n) => button('neighbor:' + n, flag(n) + name(n) + icon('ChevronRight', 14))).join('')}</div>
@@ -457,7 +525,21 @@ export function provinceAtlas(s, start, source, issue, end, leave, initialFilter
       $('.local-desk').scrollTop = saved
       return
     }
-    if (op === 'goods') return locate(filter ? '' : 'all')
+    if (op === 'study') {
+      root.close()
+      research?.(key)
+      return
+    }
+    if (op === 'priority') return dispatch({ kind: 'priority', id, province: pick })
+    if (op === 'scan') return dispatch({ kind: 'scan', id })
+    if (op === 'intel' || op === 'troops') {
+      intel = op === 'intel' && !intel
+      return locate('')
+    }
+    if (op === 'goods') {
+      intel = false
+      return locate(filter ? '' : 'all')
+    }
     if (op === 'find') return locate(key)
     if (op === 'home') return open(capital(s))
     if (op === 'neighbor') return open(key, own() ? id : null)

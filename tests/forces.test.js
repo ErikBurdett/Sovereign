@@ -83,9 +83,9 @@ test('Specialist recruitment uses the same quotes for commands, training and bar
     assert.equal(execute(s, recruit(key)).ok, false)
   assert.deepEqual(s, before)
 })
-test('All twelve research branches gate the final project on both routes and charge each project once', () => {
+test('All thirteen research branches gate the final project on both routes and charge each project once', () => {
   const keys = modern.branches.flatMap((b) => b[3])
-  assert.equal(keys.length, 60)
+  assert.equal(keys.length, 65)
   assert.deepEqual(keys.slice().sort(), Object.keys(modern.tech).sort())
   const s = fresh(),
     f = s.factions.FRA
@@ -107,7 +107,7 @@ test('All twelve research branches gate the final project on both routes and cha
     assert.equal(quote(s, research(last)).ok, false)
     assert.equal(f.orders, 3)
   }
-  assert.equal(restore(structuredClone(s)).factions.FRA.tech.length, 60)
+  assert.equal(restore(structuredClone(s)).factions.FRA.tech.length, 65)
   assert.equal(parseCommand('research rapid deployment').action.key, 'mobility')
 })
 test('Armor needs supplied land, marines need sea and combined arms checks actual tracks', () => {

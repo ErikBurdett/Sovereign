@@ -102,3 +102,9 @@ Compared the existing camera set at [EU01](../evidence/provinces/eu01.jpg), [EU0
 The [global view](../evidence/resources/globe.jpg) reuses the existing terrain, materials, camera and division symbols. Provincial outlines and garrison lights follow the same atlas as the [resource layer](../evidence/resources/materials.jpg). Compare the full [orders forecast](../evidence/resources/orders.jpg) and the compact [phone controls](../evidence/resources/production-phone.jpg). Site locations and army posts are simulated.
 
 The three existing views at [EU01](../evidence/resources/eu01.jpg), [EU02](../evidence/resources/eu02.jpg) and [EU03](../evidence/resources/eu03.jpg) kept division lights clear of the instruments. The [pan test](../evidence/resources/route.json) returned to Paris with a 33.4 ms median frame time and 50.1 ms at the 95th percentile in software WebGL. Cached polygon vertices reduce repeat work. The globe hides crowded lights, so use the provincial list to inspect every post.
+
+## Provincial intelligence and campaign updates · v0.17.0
+
+Compare the [public map](../evidence/intel/no-imagery.jpg), [screened provinces](../evidence/intel/screen.jpg), [phone controls](../evidence/intel/phone.jpg) and [priority selection](../evidence/intel/priorities.jpg). The Intel layer reuses the provincial paths, garrison symbols and cameras. The [new banner](../evidence/intel/update.jpg) shifts the instruments down while leaving the globe in place.
+
+The existing [EU01](../evidence/intel/eu01.jpg), [EU02](../evidence/intel/eu02.jpg) and [EU03](../evidence/intel/eu03.jpg) cameras kept friendly lights clear of the instruments. The [software WebGL pan](../evidence/intel/route.json) returned to Paris with a 33.4 ms median and 83.3 ms at the 95th percentile. Distant provincial lines can merge at world scale. Use the atlas to select small areas precisely.

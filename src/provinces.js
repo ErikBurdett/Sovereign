@@ -125,6 +125,8 @@ export function validDistricts(s, powers) {
     !valid(l.held, (v, i) => powers.includes(v) && v !== s.map[atlas[i].country].owner) ||
     !valid(l.jobs, (v, i) => site(v?.key) && [1, 2].includes(v.remaining) && !!governor(s, i)) ||
     !valid(l.sites, site) ||
+    (l.priority !== undefined &&
+      !valid(l.priority, (v, i) => v === true && !l.held[i] && !!s.map[atlas[i].country].owner)) ||
     !valid(l.manual, (v) => v === true) ||
     !valid(
       l.posts,
@@ -231,6 +233,7 @@ function transfer(l, i) {
   delete l.jobs[i]
   delete l.posts[i]
   delete l.manual[i]
+  if (l.priority) delete l.priority[i]
 }
 export function occupy(s, plan, p) {
   for (const i of plan.gains) {

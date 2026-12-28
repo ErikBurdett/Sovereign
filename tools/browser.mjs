@@ -1,3 +1,4 @@
+import { checkIntel } from './intel-browser.mjs'
 import { checkResources } from './resources-browser.mjs'
 import { checkProvinces } from './province-browser.mjs'
 import { checkLength, checkDistance } from './duration-browser.mjs'
@@ -47,6 +48,7 @@ if (
     'privacy',
     'duration',
     'provinces',
+    'intel',
     'resources',
     'provincial-duration',
   ].includes(group)
@@ -238,6 +240,11 @@ async function checkConstruction() {
 try {
   if (group === 'provincial-duration') {
     await checkDistance(page, screen, true)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
+  if (!group || group === 'intel') {
+    await checkIntel(page, screen)
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
   }

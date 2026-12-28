@@ -155,7 +155,10 @@ export async function openArchive(onError, onAppend) {
     const deletion = indexedDB.deleteDatabase(database)
     deletion.onblocked = onBlocked
     await request(deletion)
-    for (const key of ['manual', 'filters', 'auto']) storage.removeItem(prefix + key)
+    try {
+      sessionStorage.removeItem(prefix + 'upgrade')
+    } catch {}
+    for (const key of ['manual', 'filters', 'recovery', 'auto']) storage.removeItem(prefix + key)
   }
   return {
     erase,

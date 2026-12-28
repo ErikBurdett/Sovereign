@@ -2,7 +2,7 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. Campaigns start in January 2027. Public data informs the opening forces and research advantages. Campaign events, unit locations and economic effects are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.16.0/Sovereign-v0.16.0.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.17.0/Sovereign-v0.17.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -12,11 +12,19 @@ Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/
 
 [Privacy policy](https://erikburdett.github.io/Sovereign/privacy.html) · [Terms of use](https://erikburdett.github.io/Sovereign/terms.html) · [Security and private reporting](SECURITY.md)
 
-You can read both policies before your first game, in the campaign menu or at the foot of the development journal. Offline, open `privacy.html` and `terms.html` in the same directory as the game. Use **Campaign menu → Manage saved data** to remove the local autosave, checkpoint, filters and campaign archive. Close other game tabs first. Removal requires typing **DELETE** and confirming. Keep private details out of commands. Exported logs may include your commands and cannot restore a campaign.
+You can read both policies before your first game, in the campaign menu or at the foot of the development journal. Offline, open `privacy.html` and `terms.html` in the same directory as the game. Use **Campaign menu → Manage saved data** to remove the local autosave, checkpoint, update recovery copy, filters and campaign archive. Close other game tabs first. Removal requires typing **DELETE** and confirming. Keep private details out of commands. Exported logs may include your commands and cannot restore a campaign.
+
+## Updating an existing campaign
+
+On the [hosted play screen](https://erikburdett.github.io/Sovereign/play.html), refresh an older tab once to get the updater. Open the [top banner](evidence/intel/update.jpg) or **Campaign menu → Game updates**. Choose **Update my save** to keep your position and research, or **New game (recommended)** for the current opening balance. You can cancel the new game before confirming a nation. You do not need to download a ZIP or upload your save.
+
+Keep the same browser profile and site address. Close other game tabs first. The game checks a small version file at launch, every 15 minutes while visible and on return if due. A newer build reloads in place. The game validates and migrates compatible data when opening a save. The updater records the current release and keeps a separate local recovery copy of that campaign. Choose **Recover** in Game updates to restore it. Each update replaces that recovery copy. Your manual checkpoint stays separate. Offline files use the bundled game version.
 
 ## First campaign
 
-On your first visit, [New campaign](evidence/resources/reality.jpg) opens automatically. Choose any of 177 nations, set **Difficulty** to Relaxed, Standard, Veteran or Close(r) to Reality, choose a **Turn limit**, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
+The official play screen asks about optional Google Analytics. Choose **Play without analytics** or **Allow analytics** to access the full game. A browser privacy signal automatically keeps analytics off. The offline ZIP skips this choice.
+
+On your first game, [New campaign](evidence/resources/reality.jpg) opens automatically. Choose any of 177 nations, set **Difficulty** to Relaxed, Standard, Veteran or Close(r) to Reality, choose a **Turn limit**, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
 
 Use the same mode, difficulty, nation and **World seed** to repeat the starting garrisons. Enter a number from 0 to 4294967295 or select the circular arrows to roll a seed. The gear menu shows the original seed for games created in v0.12 and later.
 
@@ -41,6 +49,16 @@ Open [Issue orders](evidence/resources/orders.jpg) to see the forecast and jump 
 - Relaxed rivals use half the additional capacity above three, rounded down, on top of their usual one action. Standard rivals plan one fewer than the full allowance. Veteran rivals can spend it all. Classic keeps three base orders and one per discovery.
 
 Open [Provinces](evidence/provinces/france.jpg) or press **P**. The map holds 4,271 states, prefectures, departments and other regions across all 177 playable countries. Pick a province directly or use the list to center a small island. Drag to pan, use the wheel or zoom buttons and select the crosshair to reset.
+
+### Satellites and provincial intelligence
+
+All borders, province names and territorial control stay public. Your own stationed divisions are visible immediately. Other armies remain hidden in provincial campaigns, including neighbors, until you learn **Orbital imaging**. Press **P → Intel** for a country's coverage or choose **Intel** under map layers. Gray means no imagery. Green shows observed areas. Purple indicates screened garrisons and local facilities. A masked country has no exact national count or battle forecast. Historical combat reports still describe the engagement. Local admin inspection remains available for testing.
+
+- Field camouflage, Emission control and Adaptive camouflage screen 25%, 50% and 75% of each country's unoccupied provinces, rounded up. Choose **Prioritize** on a friendly province for free. Remaining slots favor headquarters, garrisons and facilities. A screened front gains 15% defense against an attacker unable to penetrate it.
+- Multispectral imaging removes one tier and Radar imaging removes two. Once you have satellites, allied intelligence or a temporary Scout mission reveals the rest. Until then, scouting helps attacks and targeting without exposing the roster. Classic retains frontier and allied sight rules.
+- [View the research branch](evidence/intel/research.jpg) for a coverage forecast across your territories.
+
+### Managing your provinces
 
 - **Develop** a single local site in each province. A market adds 3 credits per turn, a workshop adds 2 industry, an academy adds 2 science, a council adds 1 influence and a redoubt adds 3 defense when attacked there. These sites supplement the three national building slots.
 - **Auto** lets governors fund one project per power every three turns. They fill only vacant sites and use no player orders or resources. Set a province or every province in one country to **Manual** to opt out. You can still choose a project on an automatic site. It switches to manual, costs 16 credits, 6 industry and one order, and takes two turns. A replacement operates the old facility until completion.
@@ -125,7 +143,7 @@ Select a friendly territory or use **Military → Garrisons** to recruit. Each b
 
 ## Air strikes
 
-Open **Military → Air strikes** or select a foreign territory. The [forecast](evidence/fronts/forecast.jpg) shows the launch site, target, stores, costs, expected losses and any protection. Both missions require supply at the origin and a visible target. Scout distant positions first. Treaties block strikes. An attack on another power starts or renews three turns of hostilities.
+Open **Military → Air strikes** or select a foreign territory. The [forecast](evidence/fronts/forecast.jpg) shows the launch site, target, stores, costs, expected losses and any protection. Both missions require supply at the origin and a visible or scouted target. Scout before attempting a strike without satellite imagery. Treaties block strikes. An attack on another power starts or renews three turns of hostilities.
 
 | Mission | Cost | Origin and reach | Base effect |
 | --- | --- | --- | --- |
@@ -138,10 +156,11 @@ Each power starts with four munitions and two drone kits. Stores refill by one m
 
 ## Technology tree
 
-Press **R** to open 12 branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
+Press **R** to open 13 branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
 
 - **Operations** improves recruitment, orders, casualty care and resupply. Field medicine saves one division when a victory would cost three or more.
 - **Intelligence** reveals forces, improves recon and unlocks precision guidance, integrated defense and stronger air cover.
+- **Counterintelligence** screens a growing share of your provinces and improves satellite coverage of opponents. These effects require provincial play.
 - **Industry** improves industrial parks, trade hubs, influence and income from agreements.
 - **Forces** cuts specialist batch costs by five industry, rewards mixed columns and improves amphibious and siege attacks. Rapid deployment removes the order cost of friendly transfers. Attacks still cost one order per origin.
 - **[Air strike](evidence/fronts/aviation.jpg)** doubles munitions production, extends bombing range, replenishes drone kits every turn and raises the maximum losses from bombs and drones to three and two respectively.
@@ -184,9 +203,9 @@ Each expanded symbol represents a division. The two small crosses above the fram
 - The first divisions selected take losses first. The default order follows the roster. To protect a unit, deselect it or add it back at the end. The map shows up to 24 symbols per formation, or 12 on compact screens. The paged roster lets you choose from the full force.
 - Red slashes mark losses. Surviving attackers enter the captured territory or return to their origin if repelled. **Final positions** shows both garrisons after the action. Reduced motion skips the animation.
 - When an AI attacks you, the radar highlights the latest incoming action. Press **S** from the map to review it. **Campaign log → SIGINT replays** lists your battles and transfers. Search by location or division ID. Replay uses the recorded formations and current borders. It costs nothing and does not repeat the combat roll.
-- To inspect a distant territory, select it and open **SIGINT** or try `/sigint JPN`. Scouting costs one order and eight credits. Recon drones halve the credit cost and raise the attack bonus from 25% to 40%. It reveals the force and boosts attacks for three turns. Frontier, allied and orbital intelligence can also identify divisions.
+- To inspect a distant territory, select it and open **SIGINT** or try `/sigint JPN`. Scouting costs one order and eight credits. Recon drones halve the credit cost and raise the attack bonus from 25% to 40%. It boosts attacks for three turns and counters concealment if you have satellites. Classic games also reveal troops through scouting, frontier and allied intelligence.
 
-On the opening France map press **S**, deselect 02 and add 10. Launch the attack on Belgium. Review the three losses, then switch to the final positions to see which five divisions crossed the border. Look for `FRA-10` in the log.
+On the Classic opening France map press **S**, deselect 02 and add 10. Launch the attack on Belgium. Review the three losses, then switch to the final positions to see which five divisions crossed the border. Look for `FRA-10` in the log.
 
 ## Campaign log and commands
 
@@ -320,9 +339,13 @@ Run `npm run package` with Python 3.8+ to build a versioned ZIP and `dist/SHA256
 
 ## Hosted site
 
-Run `npm run site` to build the showcase and web game under `site/`. The generated home page loads journal images on demand. `play.html` runs the game. The public site serves this folder from the root of the `gh-pages` branch. Deploy only the generated pages, media, notices, `sitemap.xml` and `.nojekyll`. Never publish a checkout or working directory as a static site.
+Run `npm run site` to build the showcase and web game under `site/`. The generated home page loads journal images on demand. `play.html` runs the game. The public site serves this folder from the root of the `gh-pages` branch. Deploy only the generated pages, media, notices, `version.json`, `sitemap.xml` and `.nojekyll`. Never publish a checkout or working directory as a static site.
 
-The default build disables measurement. For an authorized GA4 web stream, the maintainer can run `node tools/pages.mjs G-XXXXXXXXXX` after the build, substituting the stream's public measurement ID. An optional second argument, `GTM-XXXXXXXX`, selects the public Google Tag Manager loader when it already points to that stream. Use only one loader. This enables measurement on the hosted home page for visits, launch clicks and offline downloads. Everyone must opt in before the loader runs. Analytics preferences in the footer allow withdrawal. Global Privacy Control and Do Not Track take priority. The game stores a choice for up to 180 days. See [the privacy policy](https://erikburdett.github.io/Sovereign/privacy.html). The tag is absent from the playable game and offline ZIP. No Google account credential belongs in source or in a build.
+The default build disables measurement. For an authorized GA4 web stream, the maintainer can run `node tools/pages.mjs G-XXXXXXXXXX` after the build, substituting the stream's public measurement ID. An optional second argument, `GTM-XXXXXXXX`, selects the public Google Tag Manager loader when it already points to that stream. Use only one loader. This enables measurement on the hosted home page for visits, launch clicks and offline downloads. Everyone must opt in before the loader runs. Analytics preferences in the footer allow withdrawal. Global Privacy Control and Do Not Track take priority. The game stores a choice for up to 180 days. See [the privacy policy](https://erikburdett.github.io/Sovereign/privacy.html). The offline ZIP never includes a Google tag. No Google account credential belongs in source or in a build.
+
+The official site uses the hosted build flag `--play-analytics`. It adds a choice before the campaign opens. Both options give access to the full game. A journal grant cannot enable game measurement. The game uses the stream's direct Google tag after a separate opt-in and requests no ad personalization. Review the web stream's enhanced measurement settings before enabling this option. To change a game choice, open **Campaign menu → Analytics preferences**.
+
+With game measurement enabled, use the GA4 **Pages and screens** report filtered to `/Sovereign/play.html` for focused engagement time. This can include reading and planning. **Events** counts activations of named controls, including `game_start_click`, `game_end_turn_click`, `game_research_click`, `game_provinces_click` and `game_update_click`. These are clicks, so a canceled action may still count. The custom events include no command text, save data, coordinates or raw button labels. Test with `npm run check -- --group=privacy` using intercepted requests.
 
 The [host-level crawl rules](https://erikburdett.github.io/robots.txt) allow Google Search, its image crawler and Search Console inspection on the Sovereign path. Other crawlers are asked to stay out of this path. The [sitemap](https://erikburdett.github.io/Sovereign/sitemap.xml) lists the showcase and game. Crawlers may ignore these rules. GitHub Pages serves public files, so never use the crawler policy to protect private information.
 

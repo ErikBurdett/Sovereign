@@ -2,7 +2,7 @@ import { assignments, provinces } from './provinces.js'
 import { districtPath } from './province-map.js'
 import positions from '../assets/positions.json' with { type: 'json' }
 import { modern, name, regions } from './modern.js'
-import { visible } from './engine.js'
+import { picture } from './intel.js'
 import { roleOf } from './divisions.js'
 import { fronts, ranks, slots } from './formations.js'
 
@@ -20,7 +20,9 @@ export function divisionLights() {
     for (const id of list) {
       const { owner, roster } = s.map[id]
       const path = shapes.get(id)
-      if (!path || (nation && owner !== nation) || !visible(s, id)) continue
+      if (!path || (nation && owner !== nation)) continue
+      const view = picture(s, id)
+      if (view.blind) continue
       const own = owner === s.player
       if (!own && alt > 0.68) continue
       const enemies = fronts(s, id)
@@ -44,6 +46,7 @@ export function divisionLights() {
       for (let i = 0; i < count; i++) {
         let pt, front
         const post = stations[i]
+        if (post != null && !view.known(post)) continue
         if (post != null) {
           const d = provinces[post]
           const [a, b, z] = xy(d.at)

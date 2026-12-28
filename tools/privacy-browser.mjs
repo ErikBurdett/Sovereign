@@ -65,17 +65,27 @@ export async function checkPrivacy(browser, page, screen) {
       'evidence/nations/FRA.jpg',
     ])
       fs.cpSync(path, join(dir, path), { recursive: true })
-    execFileSync(process.execPath, [resolve('tools/pages.mjs'), 'G-XXXXXXXXXX', 'GTM-XXXXXXXX'], {
-      cwd: dir,
-    })
+    execFileSync(
+      process.execPath,
+      [resolve('tools/pages.mjs'), 'G-XXXXXXXXXX', 'GTM-XXXXXXXX', '--play-analytics'],
+      {
+        cwd: dir,
+      },
+    )
+    const version = JSON.parse(fs.readFileSync('package.json')).version
+    let offered = version
     await context.route('**/*', (route) => {
       const url = route.request().url()
       if (url.startsWith(base)) {
         const file = new URL(url).pathname.slice('/Sovereign/'.length) || 'index.html'
+        if (file === 'version.json') return route.fulfill({ json: { version: offered } })
         if (!/^(media\/[a-z0-9]+\.jpg|[a-z-]+\.html)$/.test(file)) return route.abort()
         return route.fulfill({ path: join(dir, 'site', file) })
       }
-      if (url.startsWith('https://www.googletagmanager.com/gtm.js?')) {
+      if (
+        url.startsWith('https://www.googletagmanager.com/gtm.js?') ||
+        url.startsWith('https://www.googletagmanager.com/gtag/js?')
+      ) {
         tags.push(url)
         return route.fulfill({ contentType: 'application/javascript', body: '/* test stub */' })
       }
@@ -130,6 +140,15 @@ export async function checkPrivacy(browser, page, screen) {
     await fit(p)
     await screen(p, 'terms', true)
     await p.goto(game)
+    await p.waitForSelector('#analytics-choice[open]')
+    await p.keyboard.press('Escape')
+    assert.equal(await p.locator('#picker').count(), 0)
+    assert.equal(tags.length, 1)
+    await p.setViewportSize({ width: 320, height: 740 })
+    await fit(p)
+    await screen(p, 'game-choice', true)
+    await p.click('[data-value=deny]')
+    await p.setViewportSize({ width: 1440, height: 900 })
     await p.waitForSelector(start)
     await p.click(start)
     await p.waitForSelector('body[data-ready]')
@@ -163,6 +182,109 @@ export async function checkPrivacy(browser, page, screen) {
       [null, null, false, 'keep', 'deny'],
     )
     assert.equal(tags.length, 1)
+    // Journal permission and game permission are independent.
+    await p.evaluate((key) => {
+      localStorage.setItem(key, JSON.stringify({ value: 'allow', until: Date.now() + 60000 }))
+      localStorage.removeItem('sovereign-play-analytics')
+    }, choice)
+    await p.goto(game + '?private=discard')
+    await p.waitForSelector('#analytics-choice[open]')
+    assert.equal(tags.length, 1)
+    await p.click('[data-value=allow]')
+    await p.waitForSelector(start)
+    await p.click(start)
+    await p.waitForSelector('body[data-ready]')
+    await p.click('nav [data-act="panel:Research"]')
+    await p.keyboard.press('Escape')
+    await p.click('.end')
+    const events = () =>
+      p.evaluate(() => window.dataLayer.filter((e) => e[0] === 'event').map((e) => Array.from(e)))
+    const clicked = [
+      ['event', 'game_start_click'],
+      ['event', 'game_research_click'],
+      ['event', 'game_end_turn_click'],
+    ]
+    assert.deepEqual(await events(), clicked)
+    assert.equal(tags.length, 2)
+    assert.ok(
+      await p.evaluate(() => {
+        const tags = window.dataLayer
+        const index = tags.findIndex((t) => t[0] === 'set')
+        const config = tags[index]?.[1]
+        return (
+          index >= 0 &&
+          index < tags.findIndex((t) => t[0] === 'js') &&
+          config.cookie_prefix === 'sovereignplay' &&
+          config.cookie_path === '/Sovereign/'
+        )
+      }),
+    )
+    assert.match(tags.at(-1), /gtag\/js\?id=G-XXXXXXXXXX$/)
+    assert.equal(
+      await p.evaluate(() => window.dataLayer.find((e) => e[0] === 'config')[2].page_location),
+      game,
+    )
+    await p.keyboard.press('l')
+    await p.fill('#console-input', '/inspect DEU')
+    await p.press('#console-input', 'Enter')
+    await p.keyboard.press('Escape')
+    await settings(p)
+    await p.click('[data-play-preferences]')
+    await p.evaluate(() => {
+      document.cookie = 'sovereignplay_ga=example; Path=/Sovereign/'
+    })
+    await p.click('[data-value=deny]')
+    assert.ok(await p.evaluate(() => !document.cookie.includes('sovereignplay_ga=')))
+    await p.keyboard.press('Escape')
+    await p.click('.end')
+    assert.deepEqual(await events(), clicked)
+    await p.reload()
+    await p.waitForSelector('body[data-ready]')
+    assert.equal(tags.length, 2)
+    // A fixed same-origin manifest can announce a build, never a navigation destination.
+    const act = (k) =>
+      p
+        .locator('[data-act="' + k + '"]:visible')
+        .first()
+        .click()
+    await settings(p)
+    await act('gameUpdate')
+    offered = '//invalid.example/'
+    await act('checkUpdate')
+    await p.waitForFunction(() =>
+      document.querySelector('#version-status').textContent.includes('Unable'),
+    )
+    offered = '999.99.99'
+    await act('checkUpdate')
+    await p.waitForSelector('[data-act="install:keep"]')
+    await act('install:keep')
+    await p.waitForURL(game + '?release=' + offered)
+    await p.waitForSelector('body[data-ready]')
+    await p.waitForSelector('#game-update:visible')
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage.getItem('sovereign-modern-01auto')).release),
+      version,
+    )
+    assert.equal(await p.evaluate(() => sessionStorage.getItem('sovereign-modern-01upgrade')), null)
+    offered = version
+    await p.evaluate((version) => {
+      const store = 'sovereign-modern-01'
+      const s = JSON.parse(localStorage.getItem(store + 'auto'))
+      delete s.release
+      localStorage.setItem(store + 'auto', JSON.stringify(s))
+      sessionStorage.setItem(
+        store + 'upgrade',
+        JSON.stringify({ choice: 'keep', version, id: s.archiveId, turn: s.turn }),
+      )
+    }, version)
+    await p.reload()
+    await p.waitForURL(game)
+    await p.waitForSelector('body[data-ready]')
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage.getItem('sovereign-modern-01auto')).release),
+      version,
+    )
+    assert.ok(await p.isHidden('#game-update'))
     const frame = await context.newPage()
     await frame.setContent('<iframe src="' + game + '"></iframe>')
     const embedded = frame.frames().find((f) => f.url() === game)
@@ -184,7 +306,12 @@ export async function checkPrivacy(browser, page, screen) {
     await p.click('#privacy')
     assert.match(await p.innerText('#analytics-choice'), /privacy signal/)
     assert.ok(await p.isHidden('[data-value=allow]'))
-    assert.equal(tags.length, 1)
+    assert.equal(tags.length, 2)
+    await p.evaluate(() => localStorage.removeItem('sovereign-play-analytics'))
+    await p.goto(game)
+    await p.waitForSelector('body[data-ready]')
+    assert.ok(await p.isHidden('#analytics-choice'))
+    assert.equal(tags.length, 2)
     assert.deepEqual(errors, [])
     console.log(
       'Privacy and terms, top-level play, opt-in, withdrawal, expiry, GPC and scoped campaign removal passed.',

@@ -155,7 +155,7 @@ const features = [
     8,
     'Research',
     'Plan your research',
-    'Explore 60 technologies in twelve branches. Develop orbital relays, grow living defenses and research machine command.',
+    'Explore 65 technologies in thirteen branches. Develop orbital relays, grow living defenses and research machine command.',
   ],
   [
     'chronicle',
@@ -183,7 +183,7 @@ const page =
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
-<div class="facts"><div><b>177</b> playable nations</div><div><b>60</b> technologies</div><div><b>400</b> turn limit</div><div><b>4,271</b> provinces</div></div>
+<div class="facts"><div><b>177</b> playable nations</div><div><b>65</b> technologies</div><div><b>400</b> turn limit</div><div><b>4,271</b> provinces</div></div>
 <section id="gameplay"><div><small>Inside the campaign</small><h2>How will you expand?</h2>
 <div class="features">${features.map(([id, figure, glyph, label, text]) => `<button data-source="#${id}" data-figure="${figure}">${icon(glyph, 21)}<span>${label}<span>${text}</span></span>${icon('ChevronRight', 16)}</button>`).join('')}</div></div>
 <div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#resources">Read the field notes ${icon('ArrowRight', 16)}</a></div>

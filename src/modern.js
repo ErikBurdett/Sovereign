@@ -165,6 +165,12 @@ export const modern = {
     ['Orbit', 'Orbit', '#78d9fc', ['relay', 'solar', 'lunar', 'skyhook', 'mirrors']],
     ['Biosphere', 'Leaf', '#9ee499', ['vertical', 'carbon', 'coral', 'mycelium', 'accord']],
     ['Machines', 'Cpu', '#e4a4ff', ['micro', 'print', 'medbots', 'ghost', 'command']],
+    [
+      'Counterintelligence',
+      'Eye',
+      '#77ebd3',
+      ['camouflage', 'silence', 'multispectral', 'adaptive', 'radar'],
+    ],
   ],
   tech: {
     magazines: ['Munitions plants', 'Produce two munitions per turn instead of one.', 28, null],
@@ -204,7 +210,7 @@ export const modern = {
     ],
     sensors: [
       'Orbital imaging',
-      'Reveal every garrison and improve battlefield intelligence.',
+      'Unlock satellite coverage of foreign garrisons. Scout to see through concealment.',
       28,
       null,
     ],
@@ -357,6 +363,21 @@ export const modern = {
       'print',
     ],
     command: ['Machine command', 'Breakthroughs no longer reduce attack.', 420, ['ghost', 'medbots']],
+    camouflage: [
+      'Field camouflage',
+      'Screen 25% of provinces. Screened fronts gain 15% defense. Set priorities on the Intel map.',
+      48,
+      'sensors',
+    ],
+    silence: ['Emission control', 'Screen 50% of provinces against basic imaging.', 86, 'camouflage'],
+    multispectral: ['Multispectral imaging', 'Reduce rival concealment by one tier.', 96, 'camouflage'],
+    adaptive: ['Adaptive camouflage', 'Screen 75% of provinces against basic imaging.', 172, 'silence'],
+    radar: [
+      'Radar imaging',
+      'Reduce rival concealment by two tiers. Scout to clear the last tier.',
+      235,
+      ['adaptive', 'multispectral'],
+    ],
   },
   diplomacy: {
     tradeTurns: 5,

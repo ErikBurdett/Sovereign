@@ -1,0 +1,70 @@
+{
+  "id": "intel",
+  "date": "2026-12-28",
+  "category": "Reconnaissance and saves",
+  "title": "Where are the divisions?",
+  "summary": "Every province is on the map from the opening turn. Seeing the armies inside them takes satellites. Rivals can protect the positions that matter most.",
+  "request": "Make every nation’s provinces visible, give satellite research and concealment a role in planning an invasion, and make it easy to keep playing after a release.",
+  "changes": [
+    "Press P and choose Intel. Blue shows your own territory. Gray provinces have no satellite imagery. Research Orbital imaging to see foreign garrisons in green areas. Purple marks provinces with concealed troops and local facilities.",
+    "Three technologies protect 25%, 50% and 75% of each country’s unoccupied provinces. Prioritize a border or industrial site. Automatic coverage fills the remaining slots. A screened front gains 15% defense against attackers who cannot see through the screen.",
+    "Multispectral imaging and Radar imaging each improve your ability to see through concealment. With satellites, Scout reveals an entire country for three turns, or four with Live telemetry. The new research branch brings the tree to 65 technologies.",
+    "Open the banner or Campaign menu to update an older save in the same browser. Keep your campaign or start a new one with the latest opening balance. A recovery copy and the manual checkpoint are separate.",
+    "On the official play screen, choose Play without analytics or Allow analytics for the same full game. The journal has its own preference. To change the game choice, open Campaign menu → Analytics preferences. Offline play has no analytics."
+  ],
+  "checks": [
+    "Verified all 177 country maps and 4,271 provinces, hidden frontier forces, scouting, imaging counters, defense bonuses and saved priorities. Checked desktop and narrow layouts down to 320 pixels.",
+    "Upgraded an actual v0.16 campaign while keeping every roster, posted division, queued project and remaining order. Restored the manual checkpoint independently. Tested recovery, cancellation and a conflict with a newer autosave.",
+    "Completed a 400-turn provincial campaign in Chromium with 239 orders and two reloads. Tested hosted version checks with intercepted responses, including a stale build and an invalid release string.",
+    "Tested both privacy choices, withdrawal, expiry and browser privacy signals. Intercepted Google Analytics requests to check the page address, engagement time and an End turn click without sending test events."
+  ],
+  "limits": [
+    "The satellite technology and concealment effects are game rules. Classic campaigns retain frontier visibility. Battle reports preserve what happened during a fight. Local admin commands can still inspect the simulation.",
+    "Tabs opened before this release need a refresh to see the new update controls. Updates depend on browser storage. Offline files have no hosted version check. Phone checks use a narrow browser viewport."
+  ],
+  "next": [
+    "Compare rival research choices in longer campaigns and test priorities on physical phones."
+  ],
+  "views": [
+    [
+      "evidence/intel/no-imagery.jpg",
+      "Before satellites",
+      "Germany’s state borders are public. The garrison and victory odds stay unknown."
+    ],
+    [
+      "evidence/intel/research.jpg",
+      "Research paths",
+      "The forecast shows how many positions France can screen and which imaging projects can reveal them."
+    ],
+    [
+      "evidence/intel/priorities.jpg",
+      "Protect a province",
+      "France assigns a priority in Cher and the governor chooses the remaining positions."
+    ],
+    [
+      "evidence/intel/screen.jpg",
+      "Screened positions",
+      "Adaptive camouflage hides twelve of Germany’s sixteen states from basic satellite coverage."
+    ],
+    [
+      "evidence/intel/phone.jpg",
+      "Intel on mobile",
+      "A scout costs one order and eight credits. A research shortcut leads to Multispectral imaging."
+    ],
+    [
+      "evidence/intel/update.jpg",
+      "Update notice",
+      "The update banner keeps the campaign map in view."
+    ],
+    [
+      "evidence/intel/upgrade.jpg",
+      "Update options",
+      "Keep the campaign, or open the new campaign screen. The manual checkpoint remains available."
+    ],
+    [
+      "evidence/intel/choice.jpg",
+      "Play screen privacy",
+      "Choose whether to share play statistics. Either choice unlocks the full game."
+    ]
+  ]
+}

@@ -1,3 +1,5 @@
+import { hint, hiddenPowers } from './intel.js'
+import { gameUpdates } from './game-updates.js'
 import { forecastOrders, orderResearch, orderGain } from './orders.js'
 import { resourceLedger } from './resource-panel.js'
 import { provinceAtlas } from './province-panel.js'
@@ -145,6 +147,7 @@ function changeFilters(options) {
   update()
 }
 const resumed = read('auto')
+let updater
 let s = resumed,
   archive,
   logPanel,
@@ -417,6 +420,7 @@ function territory() {
     '</div>'
   if (s.local && !s.outcome) {
     html += provinceLink(id)
+    if (!known) html += note(hint(s, id))
     if (ally) html += note('Select a neighboring country on the globe to send troops.')
   }
   if (known) html += mix(s.roles, t.roster)
@@ -432,7 +436,9 @@ function territory() {
     html += note(
       known
         ? 'Intelligence · ' + intelligence(s, id)
-        : 'Unidentified force · Scout to reveal strength.',
+        : s.local
+          ? hint(s, id)
+          : 'Unidentified force · Scout to reveal strength.',
     )
   if (t.buildings.length)
     html += note(t.buildings.map((k) => facilityName(k, t.upgrades.includes(k))).join(' · '))
@@ -555,7 +561,11 @@ function preview() {
     '<span>' +
     group.sent.length +
     ' divisions</span><span>' +
-    (move ? 'Transfer' : Math.round(battle.odds * 100) + '% chance of victory') +
+    (move
+      ? 'Transfer'
+      : !battle
+        ? 'Odds unknown'
+        : Math.round(battle.odds * 100) + '% chance of victory') +
     '</span>'
   const front = s.local && !move ? advancePlan(s, a) : null
   $('#commit').innerHTML =
@@ -575,7 +585,7 @@ function preview() {
       : '') +
     (move
       ? ''
-      : battleDetails(battle) +
+      : (battle ? battleDetails(battle) : note(hint(s, selected))) +
         mix(s.roles, group.sent, true) +
         btn(
           'match',
@@ -614,6 +624,7 @@ function panelBody() {
     (n) => s.map[n].owner !== player,
   )
   const stand = ranking(s)
+  const hidden = panel === 'Standings' ? hiddenPowers(s) : null
   switch (panel) {
     case 'Signals':
       return signals(s, draft.contact, archive.current(), draft.page, draft.support)
@@ -753,7 +764,7 @@ function panelBody() {
                 name(p) +
                 (p === player ? ' · You' : '') +
                 '<small>' +
-                (land ? units + ' divisions' : 'Eliminated') +
+                (land ? (hidden.has(p) ? 'Unknown strength' : units + ' divisions') : 'Eliminated') +
                 '</small></span><b>' +
                 land +
                 '</b>',
@@ -778,7 +789,16 @@ function panelBody() {
         filters,
         focused,
         flowLimit,
-        ['Political', 'Terrain', 'Strength', 'Economy', 'Sea lanes', 'Supply', 'Relations']
+        [
+          'Political',
+          'Terrain',
+          'Strength',
+          'Economy',
+          'Sea lanes',
+          'Supply',
+          'Relations',
+          ...(s.local ? ['Intel'] : []),
+        ]
           .map((mode) =>
             btn(
               'mode:' + mode,
@@ -789,6 +809,8 @@ function panelBody() {
           .join('') +
           note(
             {
+              Intel:
+                'Blue shows friendly provinces. Green marks foreign coverage, purple marks screened provinces and gray shows unknown territory. Open Provinces for details.',
               Relations:
                 'Your territories are blue. Amber marks recovery or a pending offer. Allies are green, trade partners purple and recent opponents red.',
               Supply:
@@ -983,6 +1005,12 @@ function settings() {
         (Number.isInteger(s.startSeed) ? ' · Seed ' + s.startSeed : ''),
     ) +
       btn('new', icon('Flag') + 'New campaign', 'order strong') +
+      btn(
+        'gameUpdate',
+        icon('RefreshCw') +
+          (updater.available() ? 'Update available · Update save' : 'Game updates · Check save'),
+        'order',
+      ) +
       (!s.outcome
         ? btn(
             s.local ? 'atlas' : 'enableProvinces',
@@ -1020,6 +1048,11 @@ function settings() {
           : 'Autosaves after each action in this browser. Your manual checkpoint stays separate.',
       ) +
       btn('updates', icon('Radio') + 'Get release updates', 'order') +
+      ($('#analytics-choice')
+        ? '<button class="order" data-play-preferences>' +
+          icon('Settings') +
+          'Analytics preferences</button>'
+        : '') +
       btn('manageData', icon('Trash2') + 'Manage saved data', 'order') +
       '<a class="order" href="licenses.html" target="_blank" rel="noopener">' +
       icon('BookOpen') +
@@ -1081,7 +1114,7 @@ function guide() {
       ) +
       subhead('Explore') +
       note(
-        'Drag to turn the globe, scroll or pinch to zoom. Select a country or search with /. Scout unknown garrisons to reveal them and gain +25% attack for three turns (+40% with Recon drones). Select a glowing point to inspect a division. The lights show troop types within each territory. Press R to plan research.',
+        'Drag to turn the globe, scroll or pinch to zoom. Select a country or search with /. In provincial play, research Orbital imaging to see foreign garrisons. Open P → Intel to manage concealment. Scout to pierce screening with satellites and gain +25% attack for three turns (+40% with Recon drones). Select a glowing point to inspect a division. The lights show troop types within each territory. Press R to plan research.',
       ) +
       subhead('Map filters') +
       note(
@@ -1202,6 +1235,7 @@ async function reset(next, checkpoint = false) {
   try {
     await archive.attach(next, openingLabel(next, checkpoint), checkpoint)
     s = next
+    updater.refresh()
     filters = {
       ...filters,
       period: 'live',
@@ -1220,6 +1254,7 @@ async function reset(next, checkpoint = false) {
 function act(command) {
   if (switching) return
   const [op, k, item] = command.split(':')
+  if (updater?.handle(op, k)) return
   switch (op) {
     case 'manageData': {
       modal(
@@ -1363,8 +1398,9 @@ function act(command) {
       $('#panel .scroll').scrollTop = op === 'pin' ? 0 : top
       break
     }
+    case 'intelStudy':
     case 'orderStudy':
-      if (Object.hasOwn(orderResearch, k)) {
+      if (Object.hasOwn(era.tech, k)) {
         openPanel('Research')
         const card = document.querySelector('[data-tech="' + k + '"] .discovery')
         card?.focus()
@@ -1653,6 +1689,7 @@ function act(command) {
       changed()
       act('atlas')
       break
+    case 'intelAtlas':
     case 'resources':
     case 'atlas': {
       if (!s.local || s.outcome || s.event !== null || $('#province-atlas[open]')) break
@@ -1675,6 +1712,8 @@ function act(command) {
           if (s.outcome) checkDialogs()
         },
         op === 'resources' ? item || 'all' : '',
+        (key) => act('intelStudy:' + key),
+        op === 'intelAtlas' || (globe.camera().mode === 'Intel' && op !== 'resources'),
       )
       break
     }
@@ -1783,6 +1822,16 @@ async function boot() {
   await archive.attach(s, resumed ? 'Campaign resumed' : openingLabel(s, checkpoint), checkpoint)
   if (missing && checkpoint) save('manual')
   if (missing || checkpoint || upgradedAuto) save()
+  updater = gameUpdates({
+    store: STORE,
+    state: () => s,
+    archive,
+    read,
+    modal,
+    toast,
+    start: () => setup(s.player, reset),
+    resume: reset,
+  })
   review = campaignReview(archive, () => s)
   logPanel = createLogPanel({
     archive,
@@ -1850,7 +1899,7 @@ async function boot() {
       const b = e.target.closest('button,a')
       if (
         !b ||
-        b.closest('#review,#console-form') ||
+        b.closest('#review,#console-form,#analytics-choice,[data-play-preferences]') ||
         b.dataset.act?.startsWith('do:') ||
         b.dataset.act?.startsWith('acceptLoss:')
       )
@@ -1961,7 +2010,7 @@ async function boot() {
   })
   document.addEventListener('keydown', (e) => {
     if (
-      $('#province-atlas[open]') ||
+      $('#province-atlas[open], #analytics-choice[open]') ||
       review.visible() ||
       $modal.open ||
       e.ctrlKey ||
@@ -2026,14 +2075,20 @@ async function boot() {
       )
   })
   update()
+  updater.init()
   checkDialogs()
   if (blocked) toast('Browser storage unavailable. Progress is temporary.')
 }
-boot().catch((err) => {
-  $modal.close()
-  if ($('#loader')) {
-    $('#loader').hidden = false
-    $('#loader').textContent = 'Map initialization failed. Reload to retry.'
-  }
-  console.error(err)
-})
+function launch() {
+  boot().catch((err) => {
+    $modal.close()
+    if ($('#loader')) {
+      $('#loader').hidden = false
+      $('#loader').textContent = 'Map initialization failed. Reload to retry.'
+    }
+    console.error(err)
+  })
+}
+const preference = document.querySelector('#analytics-choice[open]')
+if (preference) preference.addEventListener('close', launch, { once: true })
+else launch()

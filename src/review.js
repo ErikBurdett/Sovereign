@@ -1,3 +1,4 @@
+import { hiddenPowers } from './intel.js'
 import { strikeName } from './strikes.js'
 import { ordered, timeline } from './review-data.js'
 import { reviewMap } from './review-map.js'
@@ -300,6 +301,12 @@ export function campaignReview(archive, state) {
     current = archive.campaigns.get(id)
     $('#review-game').value = id
     frames = timeline(rows, id === archive.active ? state() : undefined)
+    if (id === archive.active) {
+      const hidden = hiddenPowers(state())
+      if (hidden.size)
+        for (const frame of frames)
+          for (const row of frame.board) if (hidden.has(row.p)) row.units = null
+    }
     $('.review-content').hidden = !frames.length
     $('#review-empty')?.remove()
     if (!frames.length) {

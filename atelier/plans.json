@@ -13,14 +13,16 @@
   ["Playable","Provincial orders","Open Issue orders to see how territory and research set the next turn’s budget. Each attacking origin still needs its own order."],
   ["Playable","Strategic resources","Use the province map to find eight goods. Connect producers, trade for missing resources and complete four national supply chains."],
   ["Playable","Close(r) to Reality","Start with rosters scaled from public estimates. Each country has simulated local deployments. Power, Networks and Maritime use published national indicators."],
-  ["Playable","Technology tree","Press R to follow 60 technologies across 12 branches, from modern systems to speculative projects. Track a goal, check the science required and decide when to invest."],
+  ["Playable","Technology tree","Press R to follow 65 technologies across 13 branches, from modern systems to speculative projects. Track a goal, check the science required and decide when to invest."],
   ["Playable","Campaign review and leaderboard","Press H to scroll through a campaign. Compare 20 powers, trace each attack, follow territorial changes and revisit local records."],
   ["Tested","Opening strategies","The journal compares six opening strategies across three seeds. Physical phone tests and feedback from new players are still open."],
   ["Playable","Campaign setup","Pick a nation, AI difficulty and world seed before the first save. Reuse a seed to compare opening strategies. Returning players resume their campaign automatically."],
   ["Playable","Front lines and air strikes","Divisions form ranks along hostile borders. Spend munitions and drone kits on reconnaissance strikes or launch a bombing run from a supplied airfield. Review losses, air defenses and the next ground attack."],
-  ["Playable","Privacy and local data","Read the policies in the game or journal. Decide whether to allow home page analytics. Remove local saves and campaign history from the campaign menu."],
+  ["Playable","Privacy and local data","Read the policies in the game or journal. Choose analytics separately for the hosted game and journal. Both choices allow full play. Remove local saves and campaign history from the campaign menu."],
   ["Playable","Long campaigns","Choose 60 to 400 turns, extend the deadline during play and revisit any recorded month through April 2060."],
   ["Playable","Provincial command","Develop local sites in 4,271 provinces. Delegate construction to governors, reposition troops and fight for control of contiguous border provinces."],
+  ["Playable","Satellite intelligence","Open the Intel map to inspect all nations. Research orbital imaging, prioritize concealment and use scouts to expose screened garrisons."],
+  ["Playable","Campaign updates","Check for a newer hosted build, keep the current save or start over. Recover the previous campaign separately from a manual checkpoint."],
   ["Next","Campaign management","Name campaigns and keep several checkpoints."],
   ["Later","A second era","Choose a period, source its boundaries and give it its own calendar, powers, routes, economy and research. Test the same campaign rules against both eras and keep their saves separate."]
 ]

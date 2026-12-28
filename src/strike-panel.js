@@ -41,7 +41,9 @@ function mission(s, kind, from, id) {
   const title = strikeName(kind)
   const fx = impact
     ? [
-        impact.loss + ' of ' + s.map[id].units + ' divisions lost',
+        visible(s, id)
+          ? impact.loss + ' of ' + s.map[id].units + ' divisions lost'
+          : 'Garrison unidentified',
         impact.airCover ? 'Air cover active' : '',
         impact.resistance ? impact.resistance + ' damage blocked' : '',
         impact.recon ? 'Recon for 2 turns' : '',
@@ -105,7 +107,7 @@ export function strikePanel(s, target, origin) {
     ${stores(s)}
     <div class="strike-inputs">
     <label>Launch from<select id="strike-from">${options(bases, from, (n) => (!routes.has(n) ? ' · Isolated' : airfield(s.map[n]) ? ' · Airfield' : ''))}</select></label>
-    <label>Target<select id="strike-to">${list.length ? options(list, id, (n) => (!visible(s, n) ? ' · Scout first' : '')) : '<option>No foreign targets</option>'}</select></label></div>
+    <label>Target<select id="strike-to">${list.length ? options(list, id, (n) => (!visible(s, n) && !(f.scans[n] > s.turn) ? ' · Scout first' : '')) : '<option>No foreign targets</option>'}</select></label></div>
     <p>${flag(from)} ${name(from)} · ${airfield(field) ? 'Bombing range ' + distance + ' hops' : 'Build an airfield for bombing runs'}</p>
     ${
       id

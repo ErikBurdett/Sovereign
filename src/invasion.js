@@ -1,6 +1,6 @@
 import { name, regions } from './modern.js'
 import { flag } from './controls.js'
-import { formation } from './divisions.js'
+import { snapshotRoles, formation } from './divisions.js'
 import { battlePower } from './engine.js'
 
 export function invasionControls(s, to, lead, support = []) {
@@ -25,6 +25,16 @@ export function withSupport(c, support) {
 export function deployment(s, c, support) {
   if (!c || c.result || !support?.length || c.kind !== 'attack') return c
   const a = withSupport(c, support)
-  return { ...formation(s, a), forecast: battlePower(s, a) }
+  const group = formation(s, a)
+  if (!c.target)
+    return {
+      ...group,
+      target: null,
+      roles: snapshotRoles(
+        s,
+        group.columns.flatMap((col) => col.origin),
+      ),
+    }
+  return { ...group, forecast: battlePower(s, a) }
 }
 export const columnsLabel = (c) => c.columns?.map((col) => col.from).join(' + ') || c.from

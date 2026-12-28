@@ -1,0 +1,153 @@
+.coverage-plan {
+  padding: 18px;
+  border-top: 2px solid #af9eff;
+  background: linear-gradient(#302b5066, #14223055);
+  border-radius: 6px;
+  color: #bfd0e2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.coverage-plan h3,
+.coverage-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coverage-plan h3,
+.coverage-line.current {
+  color: #cebfff;
+}
+.coverage-plan p {
+  line-height: 1.5;
+}
+.coverage-line span {
+  margin-left: auto;
+  font: 12px Mono;
+}
+.coverage-line progress {
+  width: 100%;
+  accent-color: #ac95ff;
+}
+.coverage-line.current progress {
+  accent-color: #70fbd4;
+}
+body.upgrade-ready {
+  --band: 36px;
+}
+#game-update {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--band);
+  color: #dafff4;
+  background: linear-gradient(100deg, #0b3232, #134746 48%, #0b3232);
+  border-bottom: 1px solid #72fee15e;
+}
+#game-update button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+#game-update button:first-child {
+  flex: 1;
+  padding-left: 48px;
+}
+#game-update button:hover {
+  color: white;
+  background: #80ffe512;
+}
+#game-update svg {
+  flex: none;
+  color: #8cf9cf;
+}
+.upgrade-ready :is(header, #wallet, #updates, #flow-bar) {
+  translate: 0 var(--band);
+}
+.upgrade-box {
+  display: grid;
+  gap: 10px;
+}
+.upgrade-box > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #8cf9cf;
+  font-size: 19px;
+}
+.upgrade-box .order {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.upgrade-box p {
+  color: var(--sub);
+  line-height: 1.45;
+}
+.upgrade-box #version-status {
+  color: #90e4fa;
+}
+#province-atlas .intel-card {
+  margin: 10px 0;
+  border: 1px solid #b89aff63;
+  border-radius: 10px;
+  background: linear-gradient(120deg, #32276096, #1d2139a6);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 13px;
+}
+#province-atlas .intel-card > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #d8caff;
+}
+#province-atlas .intel-card > span {
+  font: 11px Mono;
+  color: #eee7ff;
+}
+#province-atlas .intel-card :is(button, small, p, progress) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+#province-atlas .intel-card progress {
+  width: 100%;
+  accent-color: #bc9bff;
+}
+#province-atlas .intel-card button,
+#province-atlas .atlas-layers .show-intel {
+  background: #36295c;
+  color: #e1d9ff;
+  border-color: #cdb7ff80;
+}
+#province-atlas .intel-card button:not(:disabled):hover {
+  background: #514279;
+}
+#province-atlas .intel-card .study-intel {
+  background: transparent;
+  color: var(--blue);
+  border-color: transparent;
+}
+@media (max-width: 620px) {
+  body.upgrade-ready {
+    --band: 48px;
+  }
+  #game-update button:first-child {
+    padding: 0 4px 0 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .upgrade-ready #updates {
+    display: none;
+  }
+}

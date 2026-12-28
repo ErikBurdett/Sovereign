@@ -1,3 +1,4 @@
+import project from '../package.json' with { type: 'json' }
 import { access, produces, chains } from './resources.js'
 import { reality, initialForce, headStart, seedRoles } from './strength.js'
 import {
@@ -47,7 +48,6 @@ import {
   sign,
   hostilities,
   withdraw,
-  ally,
   mutualDefense,
   coalition,
   nextDiplomacy,
@@ -97,22 +97,8 @@ export const troopBatch = (f, t, role = 'infantry') =>
   role === 'infantry'
     ? (f.tech.includes('robotics') ? 5 : 3) + (t ? bonus(t, 'barracks') : 0)
     : 2 + (t ? bonus(t, 'barracks') / 2 : 0)
-export function intelligence(s, id, p = s.player) {
-  if (s.map[id].owner === p) return 'Friendly'
-  if (s.factions[p].scans[id] > s.turn) return 'Recon'
-  if (regions[id].near.some((n) => s.map[n].owner === p)) return 'Frontier'
-  if (s.factions[p].tech.includes('sensors')) return 'Orbital'
-  if (alliedIntelligence(s, id, p)) return 'Allied'
-  return null
-}
-export const visible = (s, id, p = s.player) => !!intelligence(s, id, p)
-function alliedIntelligence(s, id, p) {
-  const partner = ally(s, p)
-  return (
-    !!partner &&
-    (s.map[id].owner === partner || regions[id].near.some((n) => s.map[n].owner === partner))
-  )
-}
+import { intelligence, visible, concealed, picture, veilTier, quota } from './intel.js'
+export { intelligence, visible }
 export function ranking(s) {
   const scores = activePowers(s.player).map((p) => ({
     p,
@@ -145,6 +131,7 @@ export function fresh(
   if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
     version: 13,
+    release: project.version,
     local: provincial ? newDistricts() : null,
     turnLimit,
     strikes: [],
@@ -216,6 +203,8 @@ export function restore(v) {
   if (
     ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(v?.version) ||
     v.era !== era.id ||
+    (v.release !== undefined &&
+      (typeof v.release !== 'string' || !/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(v.release))) ||
     !ids.includes(v.player) ||
     Object.keys(v.factions ?? {}).length !== powers.length ||
     (v.researchGoal !== undefined &&
@@ -415,6 +404,15 @@ export function power(s, id, p, units, from, divisions, cache, province, tactic)
   const supplied = !from || routes.has(from)
   const modifiers = {
     ...lineBonus(s, id, p, from, province),
+    screen:
+      s.local &&
+      from &&
+      t.owner &&
+      t.owner !== p &&
+      veilTier(def) &&
+      concealed(s, id, province ?? frontline(s, p, from, id)[0], p, cache)
+        ? 15
+        : 0,
     guards,
     coastal: route ? (defenseGroup.coastal || 0) * 2 : 0,
     aviation: supplied ? (group.aviation || 0) * (air ? 2 : 1) : 0,
@@ -467,7 +465,12 @@ export function power(s, id, p, units, from, divisions, cache, province, tactic)
   const defense =
     (1 - modifiers.suppression / 100) *
     (((t.units + guards) *
-      (100 + modifiers.shields + modifiers.blockade + modifiers.intercept + modifiers.alliance)) /
+      (100 +
+        modifiers.screen +
+        modifiers.shields +
+        modifiers.blockade +
+        modifiers.intercept +
+        modifiers.alliance)) /
       100 +
       modifiers.coastal +
       modifiers.field +
@@ -541,7 +544,17 @@ export function quote(s, a, p = s.player, cache) {
   } else {
     if (!t) return no('Unknown territory')
     const ally = t.owner === p
-    if (localOrders.has(kind)) {
+    if (kind === 'priority') {
+      const group = districts[id],
+        i = a.province
+      if (!s.local || !ally || !Number.isInteger(i) || !group.includes(i) || s.local.held[i])
+        return no('Choose a friendly province')
+      const limit = quota(group.filter((j) => !s.local.held[j]).length, veilTier(f))
+      if (!limit) return no('Research Field camouflage')
+      if (!s.local.priority?.[i] && group.filter((j) => s.local.priority?.[j]).length >= limit)
+        return no('Release an existing priority first')
+      cost.orders = 0
+    } else if (localOrders.has(kind)) {
       const reason = priceLocal(s, a, p, cost)
       if (reason) return no(reason)
     } else if (strikeOrders.has(kind)) {
@@ -666,7 +679,15 @@ export function execute(s, a, p = s.player) {
   const invitation = s.proposal
   for (const [k, v] of Object.entries(q.cost)) f[k] -= v
   let text, won, contact
-  if (localOrders.has(kind)) {
+  if (kind === 'priority') {
+    const priority = (s.local.priority ??= {})
+    const i = a.province
+    if (priority[i]) delete priority[i]
+    else priority[i] = true
+    text =
+      provinces[i].name +
+      (priority[i] ? ' · Concealment priority set.' : ' · Automatic concealment restored.')
+  } else if (localOrders.has(kind)) {
     if (kind === 'liberate') setStrength(s, id, t.units - 1)
     text = localAction(s, a, p)
   } else if (strikeOrders.has(kind)) {
@@ -961,12 +982,31 @@ function ai(s, p) {
     ...airResearch,
     ...(s.local
       ? [
-          ['micro', 'print', 'ghost'],
-          ['medicine', 'vertical', 'carbon', 'mycelium'],
-          ['fabrication', 'relay', 'lunar'],
+          ['camouflage', 'multispectral', 'micro', 'print', 'ghost', 'silence', 'adaptive', 'radar'],
+          [
+            'camouflage',
+            'silence',
+            'medicine',
+            'vertical',
+            'carbon',
+            'mycelium',
+            'adaptive',
+            'multispectral',
+            'radar',
+          ],
+          [
+            'camouflage',
+            'multispectral',
+            'fabrication',
+            'relay',
+            'lunar',
+            'silence',
+            'adaptive',
+            'radar',
+          ],
         ][mode]
       : []),
-    ...Object.keys(era.tech),
+    ...Object.keys(era.tech).filter((k) => s.local || !era.branches.at(-1)[3].includes(k)),
   ].find((k) => !f.tech.includes(k) && prerequisites(k).every((req) => f.tech.includes(req)))
   if (key && f.science >= sciencePrice(s, p, key)) execute(s, { kind: 'research', key }, p)
   // Each staff sets aside part of its calendar for consolidation.
@@ -1121,7 +1161,13 @@ function ai(s, p) {
         let province, tactic
         if (s.local) {
           const targets = frontline(s, p, from, id)
-          province = targets.find((j) => produces(s, j)) ?? targets[0]
+          const view = picture(s, id, p)
+          province =
+            targets.find((j) => view.known(j) && produces(s, j)) ??
+            targets.find((j) => view.known(j)) ??
+            targets[0]
+          if (i === 0 && view.masked.size && !view.known(province) && !(f.scans[id] > s.turn))
+            offer({ kind: 'scan', id }, 7.8)
         }
         let { odds } = power(s, id, p, units, from, divisions, cache, province)
         if (s.local) {

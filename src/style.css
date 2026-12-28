@@ -5,6 +5,7 @@
 @import './beacons.css';
 @import './review.css';
 @import './industry.css';
+@import './intel.css';
 @font-face {
   font-family: Host;
   font-weight: 100 900;

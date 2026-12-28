@@ -9,6 +9,8 @@ See [the full package notices](THIRD_PARTY_NOTICES.txt) for exact versions, copy
 - [CIA World Factbook](https://github.com/factbook/factbook.json/tree/144d6977b2b01ac1cbd220de754c0a005616760b), public-domain country profiles via the [CC0 JSON archive](https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/LICENSE.md). The offline game derives approximate national service totals, branch indicators, industry and crop weights, electricity shares and fixed broadband rates. Dates vary by field. Country estimates can include security services, authorized strength or official claims. No endorsement is implied.
 - The [scenario importer](https://github.com/ErikBurdett/Sovereign/blob/main/tools/personnel.py) records source paths and uses midpoints of ranges. The game invents formation counts, role mixes, provincial posts, resource locations, technology discounts and combat effects. These describe gameplay and do not identify actual military locations or capabilities.
 
+- The European Space Agency describes [Sentinel-2 multispectral imaging](https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/copernicus/sentinel-2/instrument) and [Sentinel-1 radar](https://esoc.esa.int/content/sentinel-1a). These descriptions inspired research names. Coverage, concealment, costs and battle effects are fictional. No spacecraft imagery or real deployment information is included in this feature.
+
 ## Map and interface
 
 - [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · Blue Marble Next Generation with topography and bathymetry, July 2004. Reto Stöckli, NASA Earth Observatory.
