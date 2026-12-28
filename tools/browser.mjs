@@ -1,3 +1,4 @@
+import { checkPrivacy } from './privacy-browser.mjs'
 import { checkFronts } from './fronts-browser.mjs'
 import { checkFirstVisit } from './first-browser.mjs'
 import { checkNations } from './nations-browser.mjs'
@@ -40,6 +41,7 @@ if (
     'nations',
     'first',
     'fronts',
+    'privacy',
   ].includes(group)
 )
   throw Error('Unknown browser group')
@@ -222,6 +224,11 @@ async function checkConstruction() {
   )
 }
 try {
+  if (!group || group === 'privacy') {
+    await checkPrivacy(b, page, screen)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
   if (!group || group === 'fronts') {
     await checkFronts(page, screen)
     assert.deepEqual(errors, [])

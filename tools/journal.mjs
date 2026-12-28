@@ -213,7 +213,7 @@ const page =
     )
     .join('') +
   '</section>' +
-  `<footer><div><a href="${game}">${logo} Sovereign</a><p>${credit}</p></div><div><button data-updates>Release updates</button><a href="${repository}">Source code</a><a href="licenses.html">MIT license and credits</a></div></footer>
+  `<footer><div><a href="${game}">${logo} Sovereign</a><p>${credit}</p></div><div><button data-updates>Release updates</button><a href="${repository}">Source code</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="licenses.html">MIT license and credits</a></div></footer>
 <dialog id="subscribe"><button aria-label="Close">${icon('X')}</button><small>Stay informed</small><h2>Release updates</h2>${instructions}</dialog>
 <dialog id="zoom" aria-label="Expanded screenshot"><img alt="Expanded review"></dialog><script>${homeScript}</script>${embeddedNotices}</body></html>`
 fs.writeFileSync('dist/journal.html', offlineHTML(page))

@@ -6,6 +6,7 @@ import {
   suppression,
   validStrikes,
 } from './strikes.js'
+import { validCampaign } from './records.js'
 import { record, recording, orderEvent, amounts } from './activity.js'
 import {
   composition,
@@ -178,7 +179,8 @@ export function restore(v) {
     !Array.isArray(v.history) ||
     !Array.isArray(v.feed) ||
     !v.feed.length ||
-    !powers.every((p) => v.factions?.[p])
+    !powers.every((p) => v.factions?.[p]) ||
+    !validCampaign(v, powers, events.length)
   )
     return
   const known = (k) => typeof k === 'string' && Object.hasOwn(era.buildings, k)

@@ -137,6 +137,27 @@ dialog:has(#picker) .scroll {
   font-size: 12px;
   color: #93aabd;
 }
+.policy-links {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding-top: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.policy-links a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+@media (max-width: 700px) and (max-height: 720px) {
+  #picker .policy-links {
+    font-size: 12px;
+    padding-top: 3px;
+  }
+  #picker .country-card #seed-note {
+    margin: 3px 0;
+  }
+}
 #picker .strong {
   justify-content: center;
   margin: 0;
@@ -247,7 +268,7 @@ dialog:has(.first-campaign) {
   }
   #picker .countries {
     height: auto;
-    max-height: clamp(116px, 100dvh - 535px, 234px);
+    max-height: clamp(96px, 100dvh - 555px, 234px);
     margin-bottom: 12px;
   }
   #picker canvas {

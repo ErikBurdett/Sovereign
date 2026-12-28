@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-27",
-  "summary": "Declare war and watch the scattered lights of a garrison form ranks. Spend a drone kit to scout a neighbor or send bombers ahead of a ground attack. Two new research branches give both sides more choices.",
+  "summary": "Read the privacy policy and terms before choosing a nation or from the campaign menu and journal. The official journal waits for permission before loading analytics. The game stays local.",
   "status": [
+    [
+      "Your campaign data and privacy choices",
+      "Read the privacy policy and terms before choosing a nation or from the campaign menu and journal. The official journal waits for permission before loading analytics. The game stays local."
+    ],
     [
       "Armies gather at the border",
       "Declare war and watch the scattered lights of a garrison form ranks. Spend a drone kit to scout a neighbor or send bombers ahead of a ground attack. Two new research branches give both sides more choices."

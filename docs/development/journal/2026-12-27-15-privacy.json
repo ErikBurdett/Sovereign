@@ -1,0 +1,48 @@
+{
+  "id": "privacy-controls",
+  "date": "2026-12-27",
+  "category": "Player controls",
+  "title": "Your campaign data and privacy choices",
+  "summary": "Read the privacy policy and terms before choosing a nation or from the campaign menu and journal. The official journal waits for permission before loading analytics. The game stays local.",
+  "request": "Explain privacy and terms inside the game and journal and strengthen the safeguards around player data.",
+  "changes": [
+    "Both policies travel with the offline ZIP. The privacy policy explains browser saves, exported commands, GitHub hosting, update subscriptions and optional measurement.",
+    "Use Campaign menu → Manage saved data to remove local campaign history, saves and filters. Close other game tabs first. Type DELETE and confirm to continue. Downloaded files and site preferences stay separate.",
+    "The hosted journal asks before loading analytics in every region. Change your choice in Analytics preferences. Global Privacy Control and Do Not Track keep analytics off.",
+    "The game checks more of each save and historical record before displaying it. The hosted game and journal skip startup in embedded frames."
+  ],
+  "checks": [
+    "Opened both policies before and after starting a game at phone width. Tested cancellation and confirmed deletion with a temporary campaign. A separate storage key and the analytics preference survived.",
+    "Intercepted measurement requests during the browser check. Verified the initial choice, refusal, acceptance, withdrawal, expiration and a browser privacy signal.",
+    "Checked the archive over 60 turns. Loaded old autosaves and manual checkpoints from ten earlier releases."
+  ],
+  "limits": [
+    "People sharing a browser profile may see the same history. Exported logs can contain commands. Avoid entering personal information and review files before sharing.",
+    "Project sites on the same host can share browser storage. A dedicated origin and server response headers could provide additional isolation."
+  ],
+  "next": [
+    "Review data practices when online features, third-party integrations or hosting change."
+  ],
+  "views": [
+    [
+      "evidence/privacy/menu.jpg",
+      "Campaign menu",
+      "The campaign menu on a 390 × 844 phone includes saved data controls, license information, privacy and terms."
+    ],
+    [
+      "evidence/privacy/privacy.jpg",
+      "Privacy policy",
+      "The policy explains where campaigns live, what the site measures and how to change your choice."
+    ],
+    [
+      "evidence/privacy/terms.jpg",
+      "Terms of use",
+      "The terms distinguish use of the hosted service from rights under the MIT license."
+    ],
+    [
+      "evidence/privacy/controls.jpg",
+      "Manage saved data",
+      "A partial entry leaves the permanent removal button disabled. Cancel returns to the campaign menu."
+    ]
+  ]
+}

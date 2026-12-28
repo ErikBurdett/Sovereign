@@ -1,3 +1,4 @@
+import { readEvent, validArchive } from './records.js'
 import { snapshot } from './review-data.js'
 import { observe, record } from './activity.js'
 import { name } from './modern.js'
@@ -8,8 +9,9 @@ function request(req) {
     req.onerror = () => reject(req.error)
   })
 }
+const database = 'sovereign-campaign-log'
 async function connect() {
-  const req = indexedDB.open('sovereign-campaign-log', 1)
+  const req = indexedDB.open(database, 1)
   req.onupgradeneeded = () => {
     const db = req.result
     db.createObjectStore('campaigns', { keyPath: 'id' })
@@ -33,7 +35,7 @@ export async function openArchive(onError, onAppend) {
     db = await connect()
     db.onversionchange = failed
     for (const item of await request(db.transaction('campaigns').objectStore('campaigns').getAll()))
-      campaigns.set(item.id, item)
+      if (validArchive(item)) campaigns.set(item.id, item)
   } catch {
     failed()
   }
@@ -43,7 +45,7 @@ export async function openArchive(onError, onAppend) {
       if (db)
         try {
           const index = db.transaction('events').objectStore('events').index('campaign')
-          data = await request(index.getAll(id))
+          data = (await request(index.getAll(id))).map(readEvent)
         } catch {
           failed()
         }
@@ -140,7 +142,19 @@ export async function openArchive(onError, onAppend) {
       phase: checkpoint ? 'restore' : label === 'New campaign' ? 'opening' : 'resume',
     })
   }
+  async function erase(prefix, onBlocked) {
+    // The origin can host other projects. Remove only this game's keys.
+    const storage = localStorage
+    stop?.()
+    db?.close()
+    db = undefined
+    const deletion = indexedDB.deleteDatabase(database)
+    deletion.onblocked = onBlocked
+    await request(deletion)
+    for (const key of ['manual', 'filters', 'auto']) storage.removeItem(prefix + key)
+  }
   return {
+    erase,
     attach,
     rows,
     campaigns,

@@ -91,13 +91,14 @@ function entry(r, archived, index) {
     .filter(([, n]) => n)
     .map(([k, v]) => '−' + v + ' ' + (k === 'orders' && v === 1 ? 'order' : k))
     .join(' · ')
-  const route = r.action?.from
-    ? [r.action, ...(r.action.support || [])]
-        .map((col) => name(col.from) + ' · ' + col.units + ' sent')
-        .join(' + ') +
-      ' → ' +
-      name(r.id)
-    : ''
+  const route =
+    r.action?.from && Number.isInteger(r.action.units)
+      ? [r.action, ...(r.action.support || [])]
+          .map((col) => name(col.from) + ' · ' + col.units + ' sent')
+          .join(' + ') +
+        ' → ' +
+        name(r.id)
+      : ''
   const replay = jump && r.contact
   const detail = [route, cost, replay ? 'Replay on map' : ''].filter(Boolean).join(' · ')
   const locate = kind === 'map' && Number.isInteger(r.focus)
@@ -146,7 +147,7 @@ export function createLogPanel({ archive, state, act, modal, changed, manual, ma
     rendered = rows().length
     if (help) {
       $('#log-total').textContent = 'Choose an example to edit'
-      region.innerHTML = `<div class="log-help"><p>Use country codes or names. Quote names with spaces. Press ↑ and ↓ to recall commands. All admin tools are local to this browser.</p>
+      region.innerHTML = `<div class="log-help"><p>Use country codes or names. Quote names with spaces. Press ↑ and ↓ to recall commands. Commands are stored in this browser and included in log exports. Keep personal details and secrets out of the console.</p>
     ${examples.map(([example, hint], i) => button('example-' + i, '<code>/' + example + '</code><span>' + hint + '</span>', 'Insert ' + example, 'log-example')).join('')}
     <p>Facilities · ${Object.keys(modern.buildings).join(', ')}</p>
     <p>Technology · ${Object.keys(modern.tech).join(', ')}</p></div>`
@@ -228,7 +229,7 @@ export function createLogPanel({ archive, state, act, modal, changed, manual, ma
     </div>
     <form id="console-form">
     ${icon('ChevronRight', 17)}
-    <input id="console-input" aria-label="Game command" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" value="${escapeText(line)}" placeholder="Type a command or /help">
+    <input id="console-input" aria-label="Game command" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" value="${escapeText(line)}" placeholder="Logged locally · /help">
     <button aria-label="Run command" title="Run command">${icon('ArrowRight', 18)}</button>
     </form></div>`
    }

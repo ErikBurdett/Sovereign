@@ -1,3 +1,4 @@
+import { policyLinks } from './releases.js'
 import { ids, name, modern, regions } from './modern.js'
 import { flag, btn, tool } from './controls.js'
 import { icon } from './icons.js'
@@ -34,6 +35,7 @@ export function picker(level, first, manual, warning) {
  ${warning ? '<p>' + warning + '</p>' : ''}
  ${btn('start', '', 'order strong')}
  ${manual ? btn('resumeManual', icon('RotateCcw') + 'Load checkpoint · ' + name(manual.player) + ' · Turn ' + Number(manual.turn), 'order') : ''}
+ ${policyLinks}
  </div></div>`
 }
 

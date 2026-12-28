@@ -15,6 +15,7 @@
   ["Tested","Opening strategies","The journal compares six opening strategies across three seeds. Physical phone tests and feedback from new players are still open."],
   ["Playable","Campaign setup","Pick a nation, AI difficulty and world seed before the first save. Reuse a seed to compare opening strategies. Returning players resume their campaign automatically."],
   ["Playable","Front lines and air strikes","Divisions form ranks along hostile borders. Spend munitions and drone kits on reconnaissance strikes or launch a bombing run from a supplied airfield. Review losses, air defenses and the next ground attack."],
+  ["Playable","Privacy and local data","Read the policies in the game or journal. Decide whether to allow home page analytics. Remove local saves and campaign history from the campaign menu."],
   ["Next","Campaign management","Choose a turn limit, name campaigns and keep several checkpoints."],
   ["Later","A second era","Choose a period, source its boundaries and give it its own calendar, powers, routes, economy and research. Test the same campaign rules against both eras and keep their saves separate."]
 ]

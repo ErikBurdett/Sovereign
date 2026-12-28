@@ -1,3 +1,4 @@
+import { policies } from './policies.mjs'
 import { offlineHTML } from './html.mjs'
 import './symbols.mjs'
 import './positions.mjs'
@@ -18,6 +19,7 @@ const bundle = async (file) =>
   ).outputFiles[0].text
 fs.mkdirSync('dist', { recursive: true })
 writeLicenses()
+policies('dist')
 const js = await bundle('main.js'),
   css = await bundle('style.css')
 fs.writeFileSync(

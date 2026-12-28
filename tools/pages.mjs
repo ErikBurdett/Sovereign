@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import { createHash } from 'node:crypto'
+import { policies } from './policies.mjs'
 import { offlineHTML } from './html.mjs'
 
 const stream = process.argv[2] || ''
@@ -16,6 +17,7 @@ const readHTML = (p) =>
 const output = (file, contents) => fs.writeFileSync('site/' + file, contents)
 fs.mkdirSync('site/media', { recursive: true })
 output('.nojekyll', '')
+policies('site', true, !!stream)
 for (const name of ['credits.txt', 'THIRD_PARTY_NOTICES.txt']) output(name, read('dist/' + name))
 output('license.txt', read('dist/LICENSE'))
 output(
@@ -35,6 +37,7 @@ output(
         '</head>',
         `<meta name="description" content="Play Sovereign in your browser. Choose any of 177 nations, build an economy and lead a modern turn-based campaign."><link rel="canonical" href="${url}play.html"><link rel="icon" href="data:,"></head>`,
       ),
+    { topLevel: true },
   ),
 )
 output(
@@ -44,6 +47,8 @@ output(
  <url><loc>${url}</loc></url>
  <url><loc>${url}play.html</loc></url>
  <url><loc>${url}licenses.html</loc></url>
+ <url><loc>${url}privacy.html</loc></url>
+ <url><loc>${url}terms.html</loc></url>
 </urlset>
 `,
 )
@@ -64,11 +69,10 @@ let home = readHTML('journal')
   })
   .replaceAll('<img alt=', '<img loading="lazy" alt=')
 if (stream) {
-  output('privacy.html', read('src/privacy.html'))
   const choice = `<button id="privacy" data-stream="${stream}" data-container="${container}">Analytics preferences</button></div></footer>
- <aside id="analytics-choice" hidden aria-label="Site analytics"><p>We use Google Analytics cookies to count visits, play clicks and downloads. Choose your preferences. <a href="privacy.html">Privacy policy</a></p><button data-value="deny">Turn off analytics</button><button data-value="allow">Allow</button></aside><script>${read('src/metrics.js')}</script>`
+ <aside id="analytics-choice" hidden aria-label="Site analytics"><p>Allow Google Analytics cookies to count journal visits, Play clicks and downloads? You can change this later. <a href="privacy.html">Privacy policy</a></p><button data-value="deny">Decline</button><button data-value="allow">Allow analytics</button></aside><script>${read('src/metrics.js')}</script>`
   home = home.replace('</div></footer>', () => choice)
   if (!home.includes('id="privacy"')) throw Error('Missing analytics preferences')
 }
-output('index.html', offlineHTML(home, { hosted: true, metrics: !!stream }))
+output('index.html', offlineHTML(home, { hosted: true, topLevel: true, metrics: !!stream }))
 console.log('Pages site ready. Analytics ' + (stream ? 'configured on the home page' : 'off') + '.')

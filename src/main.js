@@ -1,6 +1,6 @@
 import project from '../package.json' with { type: 'json' }
 import { picker, connectPicker } from './nation-picker.js'
-import { instructions, credit, showUpdates, dismissUpdates } from './releases.js'
+import { policyLinks, instructions, credit, showUpdates, dismissUpdates } from './releases.js'
 import { campaignReview } from './review.js'
 import { scanBonus } from './technology.js'
 import { mix, recruitment } from './force-panel.js'
@@ -930,11 +930,13 @@ function settings() {
           : 'Autosaves after each action in this browser. Your manual checkpoint stays separate.',
       ) +
       btn('updates', icon('Radio') + 'Get release updates', 'order') +
+      btn('manageData', icon('Trash2') + 'Manage saved data', 'order') +
       '<a class="order" href="licenses.html" target="_blank" rel="noopener">' +
       icon('BookOpen') +
       'MIT license and credits' +
       icon('ExternalLink', 16) +
       '</a>' +
+      policyLinks +
       `<small>Sovereign · v${project.version} · Modern era<br>` +
       credit +
       '<br>Map data by Natural Earth · Imagery NASA Earth Observatory</small>',
@@ -1054,7 +1056,7 @@ function checkDialogs() {
     const won = s.outcome.winner === s.player
     modal(
       won ? 'Victory' : 'Defeat',
-      note(s.outcome.reason) +
+      note(escapeText(s.outcome.reason)) +
         note('Turn ' + s.turn + ' · ' + owned(s).length + ' territories under your control.') +
         (won && !s.extended ? btn('continue', 'Continue to world conquest', 'order strong') : '') +
         btn('history', icon('History') + 'Review campaign & leaderboard', 'order strong') +
@@ -1112,6 +1114,47 @@ function act(command) {
   if (switching) return
   const [op, k, item] = command.split(':')
   switch (op) {
+    case 'manageData': {
+      modal(
+        'Manage saved data',
+        '<p>Sovereign saves campaigns, checkpoints, map filters and command history in this browser. Close other game tabs first. Downloaded files and site preferences stay on your device.</p>' +
+          '<p><strong>Erasing all campaigns is permanent.</strong> A log export cannot restore a game.</p>' +
+          '<label for="erase-confirm">Type DELETE to confirm</label><input id="erase-confirm" autocomplete="off" maxlength="6" spellcheck="false">' +
+          '<p role="status" id="erase-status"></p>' +
+          btn('eraseData', 'Erase all campaigns', 'order warn', '', true) +
+          btn('settings', 'Cancel', 'order') +
+          policyLinks,
+      )
+      const field = $('#erase-confirm')
+      field.oninput = () => {
+        $('[data-act="eraseData"]').disabled = field.value !== 'DELETE'
+      }
+      field.focus()
+      break
+    }
+    case 'eraseData': {
+      if (!$modal.open || $('#erase-confirm')?.value !== 'DELETE') return
+      switching = true
+      modal(
+        'Erasing campaigns',
+        '<p id="erase-status" role="status">Removing local saves and history…</p>',
+        true,
+      )
+      archive
+        .erase(STORE, () => {
+          $('#erase-status').textContent =
+            'Close the other Sovereign game tabs to finish erasing the archive.'
+        })
+        .then(() => location.reload())
+        .catch(() => {
+          switching = false
+          modal(
+            'Removal incomplete',
+            '<p>Your browser could not remove all local data. Check the site storage permissions and reload before playing again.</p>',
+          )
+        })
+      return
+    }
     case 'strike':
       modal('Air strikes', strikePanel(s, k, item))
       break
@@ -1513,6 +1556,18 @@ async function boot() {
   $modal.addEventListener('cancel', (e) => {
     if ($modal.dataset.required === 'yes') e.preventDefault()
     else record(s, 'ui', 'Dismissed dialog.')
+  })
+  // Another tab may have removed these campaigns. Do not write a stale save back.
+  window.addEventListener('storage', (e) => {
+    if (
+      e.storageArea === localStorage &&
+      (e.key === STORE + 'auto' || e.key === null) &&
+      e.newValue === null &&
+      s
+    ) {
+      switching = true
+      location.reload()
+    }
   })
   // The picker owns the first screen. Nothing is saved or archived until confirmation.
   let checkpoint = false

@@ -2,8 +2,20 @@ import { createHash } from 'node:crypto'
 
 // Both documents must run from file://. Authorize exactly the inline scripts
 // in each generated file, with no remote code, API connections or forms.
-export function offlineHTML(html, { hosted = false, metrics = false } = {}) {
+export function offlineHTML(html, { hosted = false, metrics = false, topLevel = false } = {}) {
   if (metrics && !hosted) throw Error('Offline documents must not include metrics')
+  // GitHub Pages cannot supply a frame-ancestors header on individual pages.
+  // Keep every interactive bundle dormant when the site is embedded.
+  if (topLevel) {
+    html = html.replace(
+      /<script>([\s\S]*?)<\/script>/g,
+      (_, code) => '<script>if (window.self === window.top) {\n' + code + '\n}</script>',
+    )
+    html = html.replace(
+      '</head>',
+      '<script>if(window.self!==window.top)document.documentElement.hidden=true</script></head>',
+    )
+  }
   const tag = metrics ? ' https://www.googletagmanager.com' : ''
   const remote = metrics ? tag + ' https://*.google-analytics.com https://*.analytics.google.com' : ''
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
@@ -18,10 +30,13 @@ export function offlineHTML(html, { hosted = false, metrics = false } = {}) {
     "style-src 'unsafe-inline'",
     'img-src data: blob:' + (hosted ? " 'self'" : '') + remote,
     'font-src data:',
-    metrics ? 'connect-src' + remote + ' https://*.google.com' : "connect-src 'none'",
+    metrics ? 'connect-src' + remote : "connect-src 'none'",
     "form-action 'none'",
     "base-uri 'none'",
     "object-src 'none'",
+    "script-src-attr 'none'",
+    "frame-src 'none'",
+    "worker-src 'none'",
   ].join('; ')
   const charset = '<meta charset="utf-8">'
   if (!html.includes(charset)) throw Error('Missing charset')

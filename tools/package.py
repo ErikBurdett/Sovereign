@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 dist = root / "dist"
 version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
 archive = root / f"Sovereign-v{version}.zip"
-files = ("index.html", "journal.html", "licenses.html", "credits.txt", "LICENSE",
+files = ("index.html", "journal.html", "privacy.html", "terms.html", "licenses.html", "credits.txt", "LICENSE",
          "THIRD_PARTY_NOTICES.txt")
 
 for name in ("LICENSE", "THIRD_PARTY_NOTICES.txt"):
