@@ -1,3 +1,5 @@
+import { estimatedStrength, fieldOdds } from './field-estimates.js'
+import { fatigue, spendReadiness } from './readiness.js'
 import project from '../package.json' with { type: 'json' }
 import { access, produces, chains } from './resources.js'
 import { reality, initialForce, headStart, seedRoles } from './strength.js'
@@ -9,6 +11,7 @@ import {
   priceLocal,
   localAction,
   provincialIncome,
+  reliefTargets,
   lineBonus,
   districts,
   provinces,
@@ -69,6 +72,7 @@ import {
 import {
   assign,
   crossing,
+  homeWaters,
   hasPort,
   mission,
   patrolOrders,
@@ -378,9 +382,12 @@ function ticker(s, text, id, actor, urgent = false) {
   s.feed.unshift({ turn: s.turn, text, id, actor, urgent })
   s.feed.length = Math.min(250, s.feed.length)
 }
-export const integration = (s, id, p) =>
+export const integrationLoad = (s, p = s.player) =>
+  s.local ? Math.min(20, 2 * Math.max(0, owned(s, p).length - 3)) : 0
+export const integration = (s, id, p = s.player) =>
   25 +
-  s.map[id].units * 4 -
+  integrationLoad(s, p) +
+  (s.local ? initialForce(id, s.player, s.level) : s.map[id].units) * 4 -
   (s.factions[p].tech.includes('networks') ? 10 : 0) -
   (s.factions[p].tech.includes('civic') ? 8 : 0)
 export const retreatLoss = (units, f) => Math.ceil(units / (f.tech.includes('ghost') ? 3 : 2))
@@ -406,6 +413,7 @@ export function power(s, id, p, units, from, divisions, cache, province, tactic)
   const supplied = !from || routes.has(from)
   const modifiers = {
     ...lineBonus(s, id, p, from, province),
+    ...(s.local ? { fatigue: fatigue(s, from) } : {}),
     screen:
       s.local &&
       from &&
@@ -445,7 +453,7 @@ export function power(s, id, p, units, from, divisions, cache, province, tactic)
     capital: t.owner === id ? 3 : 0,
   }
   const attack =
-    ((units +
+    (((units +
       modifiers.aviation +
       modifiers.armor +
       modifiers.marines +
@@ -463,7 +471,8 @@ export function power(s, id, p, units, from, divisions, cache, province, tactic)
         modifiers.lift +
         modifiers.precision +
         modifiers.recon)) /
-    100
+      100) *
+    (1 - (modifiers.fatigue || 0) / 100)
   const defense =
     (1 - modifiers.suppression / 100) *
     (((t.units + guards) *
@@ -486,7 +495,10 @@ export function marchCost(s, p, from, id, move = false) {
     regions[from].sea.includes(id) &&
     !s.factions[p].tech.includes('logistics') &&
     !crossing(s, from, id).covered
-  return (move ? 4 : s.factions[p].tech.includes('skyhook') ? 5 : 10) + (extra ? 12 : 0)
+  return (
+    (move ? 4 : s.factions[p].tech.includes('skyhook') ? 5 : 10) +
+    (extra ? (homeWaters(s, p, from, id) ? 4 : 12) : 0)
+  )
 }
 // Each axis supplies its own attack strength. Weight crossing defenses by
 // committed headcount so the same defenders and fort are counted only once.
@@ -697,7 +709,7 @@ export function execute(s, a, p = s.player) {
       provinces[i].name +
       (priority[i] ? ' · Concealment priority set.' : ' · Automatic concealment restored.')
   } else if (localOrders.has(kind)) {
-    if (kind === 'liberate') setStrength(s, id, t.units - 1)
+    if (kind === 'liberate') setStrength(s, id, t.units - (a.second === undefined ? 1 : 2))
     text = localAction(s, a, p)
   } else if (strikeOrders.has(kind)) {
     text = resolveStrike(s, a, p, q.impact)
@@ -829,6 +841,7 @@ export function execute(s, a, p = s.player) {
     }
   if (a.tactic) text += a.tactic === 'breach' ? ' · Breach' : ' · Breakthrough'
   if (s.local) {
+    if (kind === 'attack') spendReadiness(s, a, contact.result === 'captured')
     if (kind === 'join' || contact?.result === 'captured') deployPosts(s, id)
     regroup(s, id)
     if (a.from) regroup(s, a.from)
@@ -1021,7 +1034,11 @@ function ai(s, p) {
   if (key && f.science >= sciencePrice(s, p, key)) execute(s, { kind: 'research', key }, p)
   // Each staff sets aside part of its calendar for consolidation.
   const interval = { Relaxed: 4, Standard: 3, Veteran: 1, [reality]: 3 }[s.level]
-  let invasion = s.turn >= 3 && (s.turn + majorIds.indexOf(p)) % interval === 0
+  // Veteran staffs in provincial campaigns may attack other powers in
+  // two months out of three. Independent neighbors remain available.
+  const phase = s.turn + majorIds.indexOf(p)
+  let invasion =
+    s.turn >= 3 && (s.local && s.level === 'Veteran' ? phase % 3 !== 2 : phase % interval === 0)
   const budget = { Relaxed: 1, Standard: 2, Veteran: 3 }[s.level] ?? 2
   const plan = coalition(s, p)
   // After recent fighting, a sanctioned rival can spend an order to retaliate.
@@ -1059,7 +1076,12 @@ function ai(s, p) {
         adj = regions[from].near
       if (s.local && i === 0 && s.turn % 4 === 0 && src.units > 4) {
         const province = districts[from].find((j) => s.local.held[j])
-        if (province != null) offer({ kind: 'liberate', id: from, province }, 9)
+        if (province != null) {
+          const order = { kind: 'liberate', id: from, province }
+          const second = reliefTargets(s, province)[0]
+          if (second != null && f.munitions && f.credits >= 24) order.second = second
+          offer(order, 9)
+        }
       }
       const front = adj.filter(
         (id) =>
@@ -1067,7 +1089,9 @@ function ai(s, p) {
           !(respite && s.map[id].owner === s.player) &&
           !pact(s, p, s.map[id].owner),
       )
-      const threat = front.some((id) => s.map[id].owner && s.map[id].units >= src.units)
+      const threat = front.some(
+        (id) => s.map[id].owner && estimatedStrength(s, id, p, cache) >= src.units,
+      )
       if (
         src.unrest &&
         !routes.has(from) &&
@@ -1105,7 +1129,7 @@ function ai(s, p) {
       if (invasion && i === 0 && routes.has(from) && !s.strikes.some((a) => a.from === from)) {
         for (const id of front) {
           const target = s.map[id]
-          if (!target.owner || target.units < 3) continue
+          if (!target.owner || (s.local && !visible(s, id, p)) || target.units < 3) continue
           const conflict = embargo(s, p, target.owner)
           if (conflict < 2) continue
           const kind = airfield(src) && f.munitions >= 3 ? 'bomb' : 'drone'
@@ -1176,25 +1200,30 @@ function ai(s, p) {
             targets.find((j) => view.known(j) && produces(s, j)) ??
             targets.find((j) => view.known(j)) ??
             targets[0]
-          if (i === 0 && view.masked.size && !view.known(province) && !(f.scans[id] > s.turn))
-            offer({ kind: 'scan', id }, 7.8)
+          if (view.masked.size && allowance - i >= 2 && !(f.scans[id] > s.turn))
+            offer({ kind: 'scan', id }, 8.3)
         }
-        let { odds } = power(s, id, p, units, from, divisions, cache, province)
+        const known = !s.local || visible(s, id, p)
+        const chance = () =>
+          known
+            ? power(s, id, p, units, from, divisions, cache, province, tactic).odds
+            : fieldOdds(s, p, { id, from, units, tactic }, cache)
+        let odds = chance()
         if (s.local) {
           if (odds < 0.56 && f.munitions >= 2) tactic = 'breach'
           else if (odds > 0.94 && f.tech.includes('combined') && districts[id].length >= 6)
             tactic = 'push'
-          if (tactic) odds = power(s, id, p, units, from, divisions, cache, province, tactic).odds
+          if (tactic) odds = chance()
         }
         if (t.owner && allowance - i >= 2) {
           if (!approaches.has(id)) approaches.set(id, [])
           approaches.get(id).push({ from, units, odds, divisions })
         }
-        if (odds < 0.56) continue
+        if (odds < (known ? 0.56 : 0.65)) continue
         const aggression = t.owner ? (mode === 0 ? 1 : -1) : 0
         offer(
           { kind: 'attack', from, id, units, divisions, ...(s.local ? { province, tactic } : {}) },
-          6 + odds + aggression - (s.turn < 4 && t.owner ? 4 : 0),
+          6 + odds + aggression - fatigue(s, from) / 20 - (s.turn < 4 && t.owner ? 4 : 0),
         )
       }
       if (!front.length && src.units >= 4) {
@@ -1219,7 +1248,8 @@ function ai(s, p) {
           divisions: lead.divisions,
           support,
         }
-        const { odds } = battlePower(s, a, p, cache)
+        const odds =
+          !s.local || visible(s, id, p) ? battlePower(s, a, p, cache).odds : fieldOdds(s, p, a, cache)
         if (odds >= 0.62 && quote(s, a, p, cache).ok) {
           offer(a, 7 + odds + (mode === 0 ? 1 : 0) - (s.turn < 4 ? 4 : 0))
           break
@@ -1336,6 +1366,7 @@ export function endTurn(s) {
   reportProgress(s, objectiveBefore, log)
   rewardObjective(s, log)
   s.strikes = []
+  if (s.local) delete s.local.assaults
   s.turn++
   record(
     s,

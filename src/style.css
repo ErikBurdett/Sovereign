@@ -7,6 +7,7 @@
 @import './industry.css';
 @import './intel.css';
 @import './battle-plan.css';
+@import './front-panel.css';
 @font-face {
   font-family: Host;
   font-weight: 100 900;

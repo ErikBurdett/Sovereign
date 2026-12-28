@@ -1,3 +1,4 @@
+import { islandHome } from './navy.js'
 import { levels, reality, reference, initialForce, headStart } from './strength.js'
 import { orderPlan } from './orders.js'
 import { districts } from './provinces.js'
@@ -209,12 +210,14 @@ function selectNation(id) {
           ? 'Your only route leads to ' + name(r.near[0]) + '.'
           : r.land.length
             ? 'Expand by treaty or force.'
-            : 'Sea crossings cost 12 credits before escorts.'
+            : $('#map-rules').value === 'provinces'
+              ? ''
+              : 'Sea crossings cost 12 credits before escorts.'
   $('#country-summary').innerHTML =
     `<div class="country-name">${flag(id)}<div><small style="color:${modern.colors[id]}">${minor ? 'Minor nation' : 'Major power'} · ${continent(id)}</small><strong>${name(id)}</strong></div></div>
  <canvas width="720" height="314" aria-label="Capital location of ${r.capital}"></canvas>
  <div class="country-facts"><b>${r.capital}</b><span>${$('#map-rules').value === 'provinces' ? districts[id].length + ' provinces · ' : ''}${r.land.length} land · ${r.sea.length} sea</span></div>
- <p>${n} divisions · ${budget.total} orders · ${minor ? 20 : 19} rivals. ${referenceLine}</p>`
+ <p>${n} divisions · ${budget.total} orders · ${minor ? 20 : 19} rivals. ${referenceLine}${$('#map-rules').value === 'provinces' && islandHome(id) ? ' Island ferries supply friendly coasts and reduce crossing fees to 4 credits.' : ''}</p>`
   locator(id)
   $('[data-act=start]').innerHTML = 'Play as ' + name(id) + icon('ArrowRight')
 }

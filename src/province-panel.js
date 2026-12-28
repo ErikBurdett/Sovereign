@@ -1,3 +1,5 @@
+import { defendSite, peacePlan, readiness } from './front-panel.js'
+import { fatigue } from './readiness.js'
 import { previewAttack, extraFronts, battleReport } from './battle-plan.js'
 import { picture, hasOrbit } from './intel.js'
 import { reference } from './strength.js'
@@ -85,12 +87,12 @@ export function provinceAtlas(
   const own = () => s.map[id].owner === p
   const origins = () =>
     regions[id].near.filter((n) => s.map[n].owner === p).sort((a, b) => s.map[b].units - s.map[a].units)
-  function open(next, origin) {
+  function open(next, origin, notice = '') {
     id = next
     tactic = ''
     support = {}
     report = null
-    feedback = ''
+    feedback = notice
     if (filter && filter !== 'all' && !districts[id].some((i) => deposits[i] === filter)) filter = 'all'
     from = origins().includes(origin) ? origin : own() ? null : origins()[0]
     line = from && !own() ? frontline(s, p, from, id) : []
@@ -166,6 +168,9 @@ export function provinceAtlas(
       root.close()
       return
     }
+    if (result.ok && action.kind === 'join') {
+      return open(id, null, result.text)
+    }
     if (result.ok && action.kind === 'attack') {
       report = { ...result, plan }
       support = {}
@@ -214,7 +219,7 @@ export function provinceAtlas(
     if (report) return battleReport(s, report)
     if (own() && l.held[pick]) {
       pending = { kind: 'liberate', id, province: pick }
-      return `<h3>Occupied by ${name(l.held[pick])}</h3><p>Commit a division to restore local control. You need three in ${name(id)}.</p>${orderButton(pending, 'Liberate', true)}`
+      return defendSite(s, pending)
     }
     if (moving != null || from) {
       const internal = moving != null
@@ -223,9 +228,21 @@ export function provinceAtlas(
       let prompt = `<div class="march-summary"><b>${source}</b>${icon('ArrowRight')}<b>${internal || !own() ? title(pick) : name(id)}</b></div>`
       if (!internal) {
         const chooseOrigin = `<label>From<select id="atlas-origin">${origins()
-          .map((n) => option(n, name(n) + ' · ' + s.map[n].units + ' DIV', from))
+          .map((n) =>
+            option(
+              n,
+              name(n) +
+                ' · ' +
+                s.map[n].units +
+                ' DIV' +
+                (!own() && fatigue(s, n) ? ' · −' + fatigue(s, n) + '%' : ''),
+              from,
+            ),
+          )
           .join('')}</select></label>`
-        prompt = chooseOrigin + (own() ? prompt : '')
+        prompt =
+          chooseOrigin +
+          (own() ? prompt : peacePlan(s, id) + readiness(s, from, id, origins(), support))
         if (!own()) {
           if (!line.includes(pick))
             return (
@@ -629,6 +646,10 @@ export function provinceAtlas(
       research?.(key)
       return
     }
+    if (op === 'join') return dispatch({ kind: 'join', id })
+    if (op === 'rotate') return open(id, key)
+    if (op === 'counter' && pending?.kind === 'liberate')
+      return dispatch({ ...pending, second: Number($('#relief-neighbor').value) })
     if (op === 'grant') return dispatch({ kind: 'grant', id, province: pick })
     if (op === 'priority') return dispatch({ kind: 'priority', id, province: pick })
     if (op === 'scan') return dispatch({ kind: 'scan', id })

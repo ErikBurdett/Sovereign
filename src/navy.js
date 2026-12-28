@@ -20,6 +20,15 @@ export const blockaders = (s, id) =>
   regions[id].sea.filter((other) => mission(s, other, id) === 'blockade')
 export const escortIncome = (s, id) =>
   navy.escort + (s.factions[s.map[id].owner]?.tech.includes('shipping') ? 4 : 0)
+// Island powers have local shipping between their islands and adjacent coasts. A blockade
+// on either coast suspends civilian traffic. Fleets remain independent.
+export const islandHome = (id) => regions[id].land.length === 0 && regions[id].sea.length > 0
+export function homeWaters(s, p, from, to) {
+  if (!s.local || !p || s.map[p].owner !== p || !islandHome(p)) return false
+  if (!islandHome(from) && !(s.map[to].owner === p && islandHome(to))) return false
+  if (!regions[from].sea.includes(to)) return false
+  return !blockaders(s, from).length && !blockaders(s, to).length
+}
 export function seaIncome(s, id) {
   if (!regions[id].sea.length) return 0
   const outgoing = mission(s, id, s.map[id].patrol)

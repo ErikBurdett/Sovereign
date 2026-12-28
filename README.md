@@ -2,7 +2,7 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. Campaigns start in January 2027. Public data informs the opening forces and research advantages. Campaign events, unit locations and economic effects are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.18.0/Sovereign-v0.18.0.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.19.0/Sovereign-v0.19.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -65,7 +65,7 @@ All borders, province names and territorial control stay public. Your own statio
 - **[Reserve the next grant](evidence/plans/grant.jpg)** from **Issue orders** or select any vacant province under automatic management. The suggestion favors a good that would complete a supply chain. A reservation directs your existing grant to a building that produces the local resource. For example, reserve a grain market before ending turn 3 and it will be ready on turn 6. Move or release the reservation for free. Manual construction, switching to Manual and occupation clear it.
 - **[Move troops](evidence/provinces/march.jpg)** from a garrison to a destination in the same country. Choose the share or adjust the slider, then confirm for one order. Stations divide the national army. A neighboring post adds 15% attack strength. A garrison adds half a defense point per division, up to four.
 - **[Invade](evidence/provinces/front.jpg)** by selecting your country and then a neighbor on the globe, or choose a neighboring country inside provincial command. Pick an amber frontier. Review the divisions, cost, forecast and proposed advance. National forces can fight on any reachable front. Each axis still pays for its order. Use **Additional fronts** under **Advance** to coordinate multiple origins directly on the province map.
-- **[Hold the front](evidence/provinces/advance.jpg)**. An advance can take up to five provinces along the selected routes, depending on country size, force strength and the chosen route. Surviving divisions regroup at the origin between advances. A majority transfers national control. If several powers leave no home province, the last successful attacker takes control. A country can liberate a lost province with one order, 12 credits and one division if at least three remain. Unfinished projects are lost on occupation. Completed facilities stay in place and stop paying the defender.
+- **[Hold the front](evidence/provinces/advance.jpg)**. A regular advance can take up to five provinces along the selected routes, depending on country size, force strength and the chosen route. Surviving divisions regroup at the origin between advances. A majority transfers national control. If several powers leave no home province, the last successful attacker takes control. A country can liberate a lost province with one order, 12 credits and one division if at least three remain. Open **[Issue orders → Home defense](evidence/readiness/alert.jpg)** to find these provinces. A [counteroffensive](evidence/readiness/defense.jpg) recovers two adjacent provinces held by the same rival with one order, 24 credits, one munition and two divisions. At least four divisions must be stationed in the country. Unfinished projects are lost on occupation. Completed facilities stay in place and stop paying the defender.
 - **Review** the front with **H**. The standings count countries. A provincial victory counts as a battle win and only a national takeover counts as a capture.
 
 The geography is a simplified [Natural Earth import](CREDITS.md). The source uses different administrative levels in different places. Some names and boundaries are historical. Western Sahara uses two historical regions. The game preserves the strategic land and sea connections, including nearest-province entry for a sea link or mismatched outline.
@@ -97,9 +97,18 @@ On a provincial attack, choose **Advance** for a normal campaign, **Breach** to 
 
 Open **[Issue orders](evidence/plans/orders.jpg)** and select a front. The list puts existing footholds first, then targets with the most available origins. Choose the lead province and troops. Under **Additional fronts**, add a neighboring territory you control, set its entry province and adjust its divisions. **Breach** and **Breakthrough** require a single origin.
 
-- Send at least two divisions through each of two different border provinces for **+10% combined attack**. This pincer bonus applies once. Two columns entering the same province can support one another without the bonus. Inland attacks from existing footholds do not count as border crossings.
+- Send at least two divisions through each of two different border provinces for **+10% combined attack**. This pincer bonus applies once. A pincer with two fresh qualifying origins can take one extra province, up to the control threshold. Two columns entering the same province can support one another without the bonus. Inland attacks from existing footholds do not count as border crossings.
 - The [striped provinces](evidence/plans/pincer.jpg) show projected gains. If only one province can fall, the lead takes priority. Each approach uses its own local defense. The forecast weights defenses by the number of divisions on each route. Without sufficient intelligence, odds stay hidden.
 - On [phones](evidence/plans/phone.jpg), scroll the orders while the total cost and Attack button stay in view. The [battle report](evidence/plans/result.jpg) shows casualties, spending and the land you gained. Pick **Plan next attack** to start another advance. Press **H → Battles** to revisit each route.
+
+### Readiness, ferries and integration
+
+- **[Rotate the front](evidence/readiness/phone.jpg)** after an attack. Each launching territory uses 100% of its attack strength, then 85%, then 70% on later assaults in the same turn. Failed assaults count. Recruitment and troop transfers preserve the penalty. Captured countries start at 85%. Readiness resets when the turn advances. Select a rested origin to avoid the penalty. Defense is unaffected.
+- **[Island ferries](evidence/readiness/ferry.jpg)** apply to the 24 nations with no land routes at the start. Keep your original capital. Ferries connect your islands to adjacent friendly shores and reduce unescorted crossing fees from 12 to 4 credits when attacking from an island or moving along a ferry route. A blockade of either shore interrupts the route. Naval escorts still link friendly ports and can earn income. Joint logistics still removes the surcharge.
+- **[Integrate peacefully](evidence/readiness/treaty.jpg)** from the province map before anyone occupies a province. One order transfers the whole independent country and garrison. The influence price is 25 plus four times the public starting force estimate. Each country you hold beyond three adds 2 influence, capped at 20 extra. Global networks and Civic identity still reduce the cost.
+- Rivals use estimates to judge unseen defenders. They can scout to overcome concealment once they have satellites. Provincial Veteran rivals get invasion windows against other powers on two turns out of three, starting on turn 3. Standard and Close(r) to Reality use one turn in three. Relaxed uses one turn in four. Each nation has its own schedule. Independent territories are always eligible.
+
+These rules apply to provincial games. Older provincial saves start with rested troops on the first updated turn.
 
 ### Try an opening
 
@@ -202,7 +211,7 @@ Press **S**, use the radar on the map, or open **Military → SIGINT**. Choose y
 | Gray contact with a question mark | Strength unknown |
 | Plane or ship with a percentage | Active support for this engagement |
 
-**Attack from several regions.** Choose the target on the map or in SIGINT, then choose a lead origin. Under **Additional fronts**, raise the slider for each other neighboring territory you want to commit. Leave one division at each origin. Every participating region costs **one order and 10 credits** (5 credits with Skyhook logistics), plus 12 credits for each uncovered sea crossing without Logistics. The launch button shows the total. If any part of the order is invalid or unaffordable, no one moves.
+**Attack from several regions.** Choose the target on the map or in SIGINT, then choose a lead origin. Under **Additional fronts**, raise the slider for each other neighboring territory you want to commit. Leave one division at each origin. Every participating region costs **one order and 10 credits** (5 credits with Skyhook logistics), plus 12 credits for each uncovered sea crossing without Joint logistics (4 on eligible island ferry routes). The launch button shows the total. If any part of the order is invalid or unaffordable, no one moves.
 
 Each column uses its own supply and naval modifiers. Crossing defense is weighted by the number of divisions committed on each approach. The combined attack rolls once against a single garrison. Losses alternate between origins, starting with the lead column. The provincial planner matches troops to the target automatically. In SIGINT, select **Match troops to target** to change the default roster order. Survivors occupy a captured country together and regroup at their origins after a partial advance or defeat. Each attack arrow leads to the same replay. Rival nations can plan joint attacks too.
 
@@ -326,6 +335,14 @@ npm run build
 npm test
 npm run check
 ```
+
+### Provincial balance checks
+
+Run `node tools/provincial-balance.mjs` for Fiji, Belgium, France and India, or add `--verify` for Iceland, Cuba, Poland and Brazil with different seeds. Each run emits 96 JSON lines for four difficulties, three fixed seeds per nation, two openings and a 60-turn limit. For parallel runs, supply a zero-based shard number and the number of shards, such as `node tools/provincial-balance.mjs 0 8`. Combine all shards before comparing.
+
+The [journal comparison](https://erikburdett.github.io/Sovereign/#readiness) uses [192 matched pairs](evidence/readiness/comparison.json). To repeat the baseline, run the same script in a v0.18.0 checkout. The scripted player prioritizes different research and expansion orders, checks visible odds and uses ordinary commands. It makes no use of joint attacks or counteroffensives. Mean rank combines 20-power and 21-power games. Compare the same starting nation and difficulty between versions.
+
+### Browser checks
 
 The browser test uses Playwright Chromium in a disposable profile. If the browser binary is missing, run `npm exec -- playwright install chromium`. For a local HTTP origin, `npm start` serves only the build at http://127.0.0.1:4197 until you interrupt it.
 

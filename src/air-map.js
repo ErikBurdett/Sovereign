@@ -9,8 +9,20 @@ export function drawSupply(ctx, s, xy, routes, selected, focus, w) {
   ctx.save()
   function line(home, to, via, bright) {
     const flight = via === 'air' || via === 'cover'
-    const color = { land: '#7bebbc', sea: '#67caff', air: '#cfadff', cover: '#ffd37d' }[via]
-    const label = { land: 'Land', sea: 'Escort', air: 'Airlift', cover: 'Air cover' }[via]
+    const color = {
+      land: '#7bebbc',
+      sea: '#67caff',
+      ferry: '#87e4df',
+      air: '#cfadff',
+      cover: '#ffd37d',
+    }[via]
+    const label = {
+      land: 'Land',
+      sea: 'Escort',
+      ferry: 'Island ferry',
+      air: 'Airlift',
+      cover: 'Air cover',
+    }[via]
     const [a, b] = endpoints(home, to)
     const [x, y, z] = xy(a),
       [u, v, q] = xy(b)

@@ -2,6 +2,7 @@ import { hint, hiddenPowers } from './intel.js'
 import { gameUpdates } from './game-updates.js'
 import { forecastOrders, orderResearch, orderGain } from './orders.js'
 import { resourceLedger, grantCard } from './resource-panel.js'
+import { homeFront } from './front-panel.js'
 import { frontsList } from './battle-plan.js'
 import { provinceAtlas } from './province-panel.js'
 import { districts, newDistricts, advancePlan, provinces, deployPosts } from './provinces.js'
@@ -49,6 +50,7 @@ import {
   color,
   capital,
   quote,
+  integrationLoad,
   execute,
   supplyRisk,
   fresh,
@@ -469,8 +471,14 @@ function territory() {
     html += recoveryLink(s, id) + airLink(s, id)
     if (r.sea.length) html += navyLink(s, id)
   } else {
-    if (neighbors.length && !t.owner)
+    if (neighbors.length && !t.owner) {
       html += action({ kind: 'join', id }, icon('influence') + 'Integrate peacefully', 'order strong')
+      const load = integrationLoad(s)
+      if (load)
+        html += note(
+          'Includes ' + load + ' influence for expansion. Each country beyond three adds 2, up to 20.',
+        )
+    }
     if (t.owner) {
       html += foreignLink(s, id)
       if (!pact(s, player, t.owner) && !embargo(s, player, t.owner) && !restricted(s, player, t.owner))
@@ -651,6 +659,7 @@ function panelBody() {
            </section>`
         : ''
       return (
+        homeFront(s) +
         grantCard(s) +
         frontsList(s, adjacent) +
         budget +
@@ -1108,7 +1117,7 @@ function guide() {
       (s.local
         ? subhead('Provinces · P') +
           note(
-            'Orders refresh each turn. Start with four and gain one at 25, 100, 300 and 800 controlled provinces. Joint logistics, Automation and Machine command add one each, doubling at 50, 150 and 450 provinces respectively. Open Issue orders for your forecast. Select a country twice or press P. The Resources layer highlights local goods. Build the suggested site to unlock production. Adjacent producers of different goods each gain one more yield. The Economy panel lists active bonuses and trade partners. Governors fund one vacant site per power every three turns. Open Issue orders to reserve the next free project or let the governor choose. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
+            'Orders refresh each turn. Start with four and gain one at 25, 100, 300 and 800 controlled provinces. Joint logistics, Automation and Machine command add one each, doubling at 50, 150 and 450 provinces respectively. Open Issue orders to check your forecast and respond to occupations. A counteroffensive reclaims two neighboring provinces held by the same rival for one order, two divisions, 24 credits and one munition. Integrating independent countries costs 2 more influence per country you control beyond three, up to 20 extra. Select a country twice or press P. The Resources layer highlights local goods. Build the suggested site to unlock production. Adjacent producers of different goods each gain one more yield. The Economy panel lists active bonuses and trade partners. Governors fund one vacant site per power every three turns. Open Issue orders to reserve the next free project or let the governor choose. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
           )
         : '') +
       subhead('Opening moves') +
@@ -1125,7 +1134,7 @@ function guide() {
       ) +
       subhead('Expand') +
       note(
-        'Use Additional fronts to bring in other neighboring garrisons. In provincial games, send at least two divisions through each of two different border provinces for a 10% pincer bonus. Stripes mark the territory you could gain. Each participating territory pays one order and its own crossing costs. The defenders fight once against the combined strength. Losses alternate between columns. Combat orders resolve immediately. Choose the destination and commit divisions from a neighbor. Sea crossings cost 12 extra. Armies roll between 80% and 120% of attack strength. Original capitals gain 3 defense while held by their founder.',
+        'Use Additional fronts to bring in other neighboring garrisons. In provincial games, send at least two divisions through each of two different border provinces for a 10% pincer bonus. Fresh columns in a pincer can gain an extra province. Attacking again from the same country reduces strength by 15%, then 30% until the next turn. A newly captured country starts at −15%. Stripes mark the territory you could gain. Each participating territory pays one order and its own crossing costs. The defenders fight once against the combined strength. Losses alternate between columns. Combat orders resolve immediately. Choose the destination and commit divisions from a neighbor. Sea crossings normally cost 12 extra. Island ferries reduce this to 4. Armies roll between 80% and 120% of attack strength. Original capitals gain 3 defense while held by their founder.',
       ) +
       subhead('Develop') +
       note(
@@ -1180,7 +1189,7 @@ function guide() {
         .join('') +
       subhead('Air and supply') +
       note(
-        'Press A to trace routes from the capital. Supply crosses friendly land and escorted sea routes. Without Rapid resupply, isolated troops lose 20% attack strength and cost 10 more credits and 4 more industry to recruit. Reconnect them by land, escort or airlift.',
+        'Press A to trace routes from the capital. Supply crosses friendly land and escorted sea routes. In provincial games, nations that start with only sea routes run ferries between their islands and neighboring friendly shores. A blockade on either end shuts down the ferry. Escorts still provide supply. Without Rapid resupply, isolated troops lose 20% attack strength and cost 10 more credits and 4 more industry to recruit. Reconnect them by land, escort or airlift.',
       ) +
       note(
         'Military → Air strikes shows drone kits, munitions and a forecast. Launch drones from a supplied neighboring territory, or bomb from a supplied airfield to reduce defense this turn. Each launch uses one order. Strikes cannot capture territory. Air cover prevents one loss. A supplied airfield can cover one territory within one hop or fly supplies up to two hops. Cover strengthens attacks and defense there by 25%. Airfield II adds one hop to each mission and increases cover to 40%. Sensor fusion adds 15 percentage points. Reassigning the wing ends the previous mission.',
@@ -1692,6 +1701,7 @@ function act(command) {
       changed()
       act('atlas')
       break
+    case 'defend':
     case 'grantSite':
     case 'intelAtlas':
     case 'resources':
@@ -1699,8 +1709,9 @@ function act(command) {
       if (!s.local || s.outcome || s.event !== null || $('#province-atlas[open]')) break
       if ($modal.open) $modal.close()
       const place = regions[k] ? k : regions[selected] ? selected : capital(s)
+      const focused = op === 'grantSite' || op === 'defend'
       const from =
-        op === 'resources' || op === 'grantSite'
+        op === 'resources' || focused
           ? null
           : regions[item]
             ? item
@@ -1724,9 +1735,8 @@ function act(command) {
         },
         op === 'resources' ? item || 'all' : '',
         (key) => act('intelStudy:' + key),
-        op === 'intelAtlas' ||
-          (globe.camera().mode === 'Intel' && op !== 'resources' && op !== 'grantSite'),
-        op === 'grantSite' ? Number(item) : null,
+        op === 'intelAtlas' || (globe.camera().mode === 'Intel' && op !== 'resources' && !focused),
+        focused ? Number(item) : null,
       )
       break
     }

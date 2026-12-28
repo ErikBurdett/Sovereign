@@ -10,8 +10,8 @@ import { btn, flag, number, orderCommand } from './controls.js'
 import { icon } from './icons.js'
 
 const label = { cover: 'Air cover', airlift: 'Airlift' }
-const via = { capital: 'Capital', land: 'Land', sea: 'Escort', air: 'Airlift' }
-const glyph = { capital: 'Crown', land: 'Truck', sea: 'Ship', air: 'Plane' }
+const via = { capital: 'Capital', land: 'Land', sea: 'Escort', ferry: 'Island ferry', air: 'Airlift' }
+const glyph = { capital: 'Crown', land: 'Truck', sea: 'Ship', ferry: 'Ship', air: 'Plane' }
 const byName = (a, b) => name(a).localeCompare(name(b))
 const option = (id, selected, meta = '') =>
   `<option value="${id}" ${id === selected ? 'selected' : ''}>${name(id)}${meta ? ' · ' + meta : ''}</option>`
@@ -267,5 +267,5 @@ export function airCommand(s, id, draft) {
  ${status}${orders}
  ${strikeLink(s, '', id)}
  ${overview.length ? '<h3>Other territories</h3>' + overview.map(row).join('') : ''}
- <p class="air-help">Supply starts at the capital. Each border or sea crossing counts as one hop. Friendly land connects automatically. Cross water with an escort or use an airlift. Isolated wings stay grounded until supply returns.</p>`
+ <p class="air-help">Supply starts at the capital. Each border or sea crossing counts as one hop. Friendly land connects automatically. Cross water with an escort or use an airlift. ${s.local ? 'Island nations can also use ferries. Blockades suspend ferries at either end. ' : ''} Isolated wings stay grounded until supply returns.</p>`
 }

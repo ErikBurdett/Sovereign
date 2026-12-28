@@ -1,3 +1,4 @@
+import { balanceTable } from './balance-table.mjs'
 import { repository, instructions, credit } from '../src/releases.js'
 import { offlineHTML } from './html.mjs'
 import fs from 'node:fs'
@@ -75,6 +76,7 @@ for (const [i, e] of entries.entries()) {
         .join('') +
       '</div>' +
       images.join('') +
+      (e.id === 'readiness' ? balanceTable(esc) : '') +
       '<div class="cols"><div><h3>What changed</h3>' +
       e.changes.map((t) => '<p>' + esc(t) + '</p>').join('') +
       '</div><div>' +

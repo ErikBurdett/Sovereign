@@ -1,0 +1,179 @@
+#panel .home-front h3 {
+  color: #ffbc97;
+  justify-content: flex-start;
+}
+#panel .home-front h3 small {
+  margin-left: auto;
+  color: #ffc49a;
+}
+#panel .home-front .front-go {
+  background: linear-gradient(110deg, #482a29, #261f27);
+  border-color: #ff936451;
+}
+#panel .home-front .front-go:hover {
+  border-color: #ffac7b;
+}
+.home-front em {
+  display: block;
+  font: 13px Host;
+  color: #ffbc98;
+  margin-top: 4px;
+}
+#panel .home-front .front-go small {
+  color: #e0c8bf;
+  margin: 4px 0;
+}
+.defense-plan,
+.peace-plan,
+.fatigue-card {
+  border-radius: 10px;
+  border: 1px solid #ff9a704d;
+  background: linear-gradient(115deg, #3c2828, #221e29);
+  padding: 13px;
+  margin: 12px 0;
+  color: #ffd0b9;
+  font: 14px Host;
+}
+.defense-plan > div,
+.defense-plan button span,
+.peace-plan summary,
+.peace-plan button span,
+.fatigue-card b,
+.ferry-tip,
+.recovery-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.defense-plan progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #ffac7c;
+  margin-top: 6px;
+}
+.defense-plan h3 {
+  margin: 15px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #eead8144;
+}
+.defense-plan svg,
+.peace-plan svg,
+.ferry-tip svg,
+.recovery-note svg {
+  flex: none;
+}
+#province-atlas .defense-plan button,
+#province-atlas .peace-plan button {
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  padding: 10px;
+}
+#province-atlas .defense-plan button:disabled,
+#province-atlas .peace-plan button:disabled {
+  white-space: normal;
+  text-align: left;
+  opacity: 0.8;
+}
+#province-atlas .defense-plan button:disabled span {
+  font: 12px Host;
+  white-space: normal;
+  text-align: right;
+}
+#province-atlas .defense-plan b,
+#province-atlas .defense-plan h3 {
+  color: #ffcdaf;
+}
+#province-atlas .defense-plan p {
+  color: #ecdada;
+  margin: 8px 0;
+}
+#province-atlas .defense-plan label {
+  color: #f9dfcf;
+}
+#province-atlas .defense-plan .commit:not(:disabled) {
+  background: #ffbb8b;
+  color: #281508;
+}
+.peace-plan {
+  border-color: #8effcb42;
+  background: #123132;
+  color: #a9f4d8;
+  padding: 10px 12px;
+  margin: 9px 0;
+}
+.peace-plan summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+}
+.peace-plan summary::-webkit-details-marker {
+  display: none;
+}
+#province-atlas .peace-plan summary b {
+  margin-left: auto;
+  color: #a9f4d8;
+  font: 12px Mono;
+  text-align: right;
+}
+.peace-plan summary:after {
+  content: '+';
+  font: 16px Mono;
+}
+.peace-plan[open] summary:after {
+  content: '−';
+}
+.peace-plan button:not(:disabled) {
+  background: #9fefcc;
+  color: #0a2826;
+}
+.fatigue-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 9px 11px;
+  margin: 8px 0;
+}
+#province-atlas .fatigue-card b {
+  font: 13px Mono;
+  color: #ffc29b;
+}
+.fatigue-card small {
+  grid-column: 1;
+  color: #e5c9c3;
+}
+#province-atlas .fatigue-card button {
+  grid-area: 1/2/3/3;
+  white-space: normal;
+  max-width: 135px;
+  justify-content: center;
+  font-size: 13px;
+  padding: 5px 9px;
+  color: #aff6d6;
+  border-color: #80d8b476;
+}
+#province-atlas .ferry-tip {
+  margin: 6px 0 10px;
+  color: #9ee9e2;
+}
+#province-atlas .recovery-note {
+  color: #ffcfaf;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+@media (max-width: 470px) {
+  .peace-plan summary {
+    font-size: 13px;
+  }
+  .peace-plan {
+    padding: 9px;
+  }
+  #province-atlas .fatigue-card b {
+    font-size: 12px;
+  }
+  #province-atlas .fatigue-card button {
+    max-width: 108px;
+  }
+}

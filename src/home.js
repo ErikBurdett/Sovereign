@@ -1,6 +1,12 @@
 import { showUpdates, dismissUpdates } from './releases.js'
 const $ = (s) => document.querySelector(s)
 const all = (s) => Array.from(document.querySelectorAll(s))
+const balance = $('#balance-level')
+if (balance)
+  balance.onchange = () =>
+    all('#balance-compare section > div').forEach((table, i) => {
+      table.hidden = i !== balance.selectedIndex
+    })
 const banner = $('#news')
 banner.hidden = !showUpdates()
 $('#hide-news').onclick = () => {

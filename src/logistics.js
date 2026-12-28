@@ -1,3 +1,4 @@
+import { homeWaters } from './navy.js'
 import { modern, regions, name } from './modern.js'
 import { capital, pact } from './world.js'
 import { airStrength } from './technology.js'
@@ -41,6 +42,7 @@ export function supply(s, p = s.player, cache) {
     for (const id of regions[from].land) connect(id, 'land')
     for (const id of regions[from].sea) {
       if (t.patrol === id || s.map[id].patrol === from) connect(id, 'sea')
+      else if (s.map[id].owner === p && homeWaters(s, p, from, id)) connect(id, 'ferry')
     }
     if (t.wing?.kind === 'airlift') connect(t.wing.to, 'air')
   }

@@ -1,3 +1,4 @@
+import { validReadiness, fatigue } from './readiness.js'
 import { deposit, siteAt, extraYield } from './resources.js'
 import atlas from '../assets/provinces.json' with { type: 'json' }
 import { ids, name, regions } from './modern.js'
@@ -122,6 +123,7 @@ export function validDistricts(s, powers) {
       ([key, v]) => String(+key) === key && Number.isInteger(+key) && !!atlas[key] && fn(v, +key),
     )
   if (
+    !validReadiness(s) ||
     !valid(l.held, (v, i) => powers.includes(v) && v !== s.map[atlas[i].country].owner) ||
     !valid(l.jobs, (v, i) => site(v?.key) && [1, 2].includes(v.remaining) && !!governor(s, i)) ||
     !valid(l.sites, site) ||
@@ -198,14 +200,18 @@ export function frontline(s, p, from, id) {
 // crossings with at least two divisions each earn the pincer bonus.
 export function battleFronts(s, a, p = s.player) {
   const assigned = new Set(),
-    borders = new Set()
+    borders = new Set(),
+    freshBorders = new Set()
   const entries = [a, ...(a.support || [])].map(({ from, units, province }) => {
     const target = province ?? suggestEntry(s, p, from, a.id, assigned)
     assigned.add(target)
-    if (units >= 2 && gateways(from, a.id).includes(target)) borders.add(target)
+    if (units >= 2 && gateways(from, a.id).includes(target)) {
+      borders.add(target)
+      if (!fatigue(s, from)) freshBorders.add(target)
+    }
     return { from, units, province: target }
   })
-  return { entries, pincer: borders.size > 1 ? 10 : 0 }
+  return { entries, pincer: borders.size > 1 ? 10 : 0, freshPincer: freshBorders.size > 1 }
 }
 export function suggestEntry(s, p, from, id, assigned) {
   const options = frontline(s, p, from, id)
@@ -213,7 +219,7 @@ export function suggestEntry(s, p, from, id, assigned) {
 }
 export function advancePlan(s, a, p = s.player) {
   const { id } = a
-  const { entries, pincer } = battleFronts(s, a, p)
+  const { entries, pincer, freshPincer } = battleFronts(s, a, p)
   const start = entries[0].province
   const all = districts[id],
     majority = threshold(id)
@@ -222,7 +228,7 @@ export function advancePlan(s, a, p = s.player) {
   const base = Math.min(5, 1 + Math.floor(count / 5), Math.ceil(all.length / 10))
   const budget = Math.min(
     majority - held,
-    a.tactic === 'breach' ? 1 : base + (a.tactic === 'push' ? 2 : 0),
+    a.tactic === 'breach' ? 1 : base + (a.tactic === 'push' ? 2 : freshPincer ? 1 : 0),
   )
   const next = new Set(entries.map((e) => e.province))
   const gains = []
@@ -233,7 +239,7 @@ export function advancePlan(s, a, p = s.player) {
   }
   const takes =
     held + gains.length >= majority || all.every((i) => s.local.held[i] || gains.includes(i))
-  return { start, gains, takes, held, majority, entries, pincer }
+  return { start, gains, takes, held, majority, entries, pincer, freshPincer }
 }
 export function lineBonus(s, id, p, from, province) {
   if (!s.local || !from || !districts[id] || !regions[from].near.includes(id) || s.map[id].owner === p)
@@ -301,6 +307,11 @@ export function eligibleGrant(s, i) {
     !l.sites[i]
   )
 }
+export function reliefTargets(s, i) {
+  const owner = s.local?.held[i]
+  if (!owner) return []
+  return atlas[i].near.filter((j) => atlas[j].country === atlas[i].country && s.local.held[j] === owner)
+}
 export function priceLocal(s, a, p, cost) {
   const l = s.local,
     { id, province: i, kind, key } = a
@@ -308,6 +319,14 @@ export function priceLocal(s, a, p, cost) {
     return 'Select your own province'
   if (kind === 'liberate') {
     if (!l.held[i]) return 'No occupation here'
+    if (a.second !== undefined) {
+      if (!reliefTargets(s, i).includes(a.second))
+        return 'Choose adjacent provinces held by the same rival'
+      if (s.map[id].units < 4) return 'Need four divisions to counterattack'
+      cost.credits = 24
+      cost.munitions = 1
+      return
+    }
     if (s.map[id].units < 3) return 'Need three divisions to counterattack'
     cost.credits = 12
     return
@@ -381,6 +400,17 @@ export function localAction(s, a, p) {
   }
   if (a.kind === 'liberate') {
     delete l.held[i]
+    if (a.second !== undefined) {
+      delete l.held[a.second]
+      return (
+        name(p) +
+        ' liberated ' +
+        label +
+        ' and ' +
+        atlas[a.second].name +
+        ' in a counteroffensive. Two divisions spent.'
+      )
+    }
     return name(p) + ' liberated ' + label + '.'
   }
   const home = headquarters(s, id)

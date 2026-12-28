@@ -1,6 +1,6 @@
 import { regions, name, modern } from './modern.js'
 import { owned, pact } from './world.js'
-import { blockaders, ports, hasPort, mission, seaIncome, escortIncome } from './navy.js'
+import { homeWaters, blockaders, ports, hasPort, mission, seaIncome, escortIncome } from './navy.js'
 import { visible, quote } from './engine.js'
 import { btn, flag, number, orderCommand } from './controls.js'
 import { icon } from './icons.js'
@@ -196,7 +196,7 @@ function laneCard(s, id, to) {
   return `<section class="lane-card ${tone}" data-lane="${to}">
  <div class="lane-name">${flag(to)}<strong>${name(to)}</strong><b>${label}</b></div>
  <small>${state} · ${visible(s, to) ? target.units + ' divisions' : 'Unknown strength'}</small>
- ${warning}<p>${effect}${benefit}</p>
+ ${warning}${homeWaters(s, s.player, id, to) && !active && !covered ? `<p>Island ferries · ${ours ? 'Supply connected' : 'Supply available after capture'}. ${s.factions[s.player].tech.includes('logistics') ? 'No crossing fee.' : '4 credit crossing fee.'}</p>` : ''}<p>${effect}${benefit}</p>
  ${control}
  <div class="lane-links">${btn('locate:' + to, icon('Crosshair', 15) + 'Locate', 'crossing-link')}${plan}</div>
  </section>`
@@ -210,6 +210,7 @@ export function battleDetails(b, resolved = false) {
     list(m.motor, 'motor pool'),
     list(m.flank, 'flanking'),
     list(m.pincer, 'pincer'),
+    m.fatigue ? '−' + m.fatigue + '% fatigue' : '',
     m.tactic === 25 ? '+25% breach' : m.tactic === -15 ? '−15% breakthrough' : '',
     list(m.armor, 'armor', false),
     list(m.artillery, 'artillery', false),

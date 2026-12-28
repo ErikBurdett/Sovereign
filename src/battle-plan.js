@@ -1,3 +1,4 @@
+import { fatigue } from './readiness.js'
 import { flag, btn } from './controls.js'
 import { icon } from './icons.js'
 import { name, regions } from './modern.js'
@@ -48,7 +49,7 @@ export function extraFronts(s, id, from, origins, support, tactic) {
   if (!others.length) return ''
 
   return `<section class="support-plan"><div><b>Additional fronts</b><small>${tactic ? 'Switch to Advance' : '1 order each'}</small></div>
- <div class="front-add">${others.map((n) => `<button data-local="support:${n}" aria-pressed="${!!support[n]}" ${tactic ? 'disabled' : ''}>${glyph(support[n] ? 'X' : 'Plus')}${flag(n)}${name(n)}</button>`).join('')}</div>
+ <div class="front-add">${others.map((n) => `<button data-local="support:${n}" aria-pressed="${!!support[n]}" ${tactic ? 'disabled' : ''}>${glyph(support[n] ? 'X' : 'Plus')}${flag(n)}${name(n)}${fatigue(s, n) ? ' −' + fatigue(s, n) + '%' : ''}</button>`).join('')}</div>
  ${Object.entries(support)
    .map(
      ([n, c]) => `<div class="front-troops">
@@ -90,7 +91,10 @@ export function previewAttack(s, a, intel) {
           ? 'Up to two extra provinces' + (f.tech.includes('command') ? '' : ' · −15% attack')
           : 'Requires Combined arms'
         : pincer
-          ? 'Pincer · +10% attack from separate borders'
+          ? 'Pincer · +10% attack' +
+            (plan.freshPincer
+              ? ' · Fresh columns can gain an extra province'
+              : ' · Use two fresh fronts for extra ground')
           : entries.length > 1
             ? 'Pincer needs 2+ divisions at each of two different border entries.'
             : ''
@@ -114,7 +118,7 @@ export function previewAttack(s, a, intel) {
  ${!intel && !hasOrbit(s) ? `<button class="route-study" data-local="study:sensors">${glyph('Satellite')} Orbital imaging ${glyph('ChevronRight')}</button>` : ''}
  </div>`
   const dock = `<div class="plan-status"><b>${total} DIV · ${count(entries.length, 'front')}${pincer ? ' · +10%' : ''}</b><span>${odds}</span></div>
- <button class="commit assault" data-local="confirm" ${spent.ok ? '' : 'disabled'}>${spent.ok ? (takes ? 'Attack to capture' : 'Attack') : spent.reason}<span>${spent.ok || spent.reason.startsWith('Need ') ? price(spent.cost) : ''}</span></button>`
+ <button class="commit assault" data-local="confirm" ${spent.ok ? '' : 'disabled'}>${spent.ok ? (forecast?.odds === 0 ? 'Attack at 0%' : takes ? 'Attack to capture' : 'Attack') : spent.reason}<span>${spent.ok || spent.reason.startsWith('Need ') ? price(spent.cost) : ''}</span></button>`
   const control = `<div><b>Control</b><span>${held} → <strong>${after}</strong> / ${majority} on victory</span></div><div class="capture-track"><i style="width:${(held / majority) * 100}%"></i><i style="width:${((after - held) / majority) * 100}%"></i></div>`
   return { plan, detail, dock, control }
 }
@@ -136,6 +140,7 @@ export function battleReport(s, { contact: c, cost, plan }) {
  <strong>${glyph(won ? 'Flag' : 'Shield')}${heading}</strong><p>${detail}</p>
  <div class="battle-numbers"><span>${c.sent.length}<small>Sent</small></span><span>${c.attackLoss}<small>Your losses</small></span><span>${c.defenseLoss}<small>Enemy losses</small></span></div>
  ${c.columns ? c.columns.map((col, i) => `<div class="loss-row">${col.from} → ${title(plan.entries[i].province)}<small>${col.attackLoss} / ${col.sent.length} lost</small></div>`).join('') : ''}
+ <p class="recovery-note">${glyph('Clock3')} Next attack · ${plan.entries.map((e) => e.from + ' −' + fatigue(s, e.from) + '%').join(' · ')} until next turn</p>
  <div class="paid">${plan.pincer ? 'Pincer +10% · ' : ''}Spent ${price(cost)}</div>
  </section>
  <button class="commit" data-local="nextPlan">${capture ? 'Manage ' + name(c.to) : 'Plan next attack'}${glyph('ChevronRight')}</button>`

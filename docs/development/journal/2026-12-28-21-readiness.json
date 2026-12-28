@@ -1,0 +1,59 @@
+{
+  "id": "readiness",
+  "date": "2026-12-28",
+  "category": "Campaign balance",
+  "title": "When to rotate the front",
+  "summary": "Another assault from France will cost 15% of its attack strength this turn. Send a fresh force from Belgium, wait for recovery or spend the order retaking a province at home.",
+  "request": "Improve balance between large and small nations and make attacking, defending and negotiating more meaningful choices.",
+  "changes": [
+    "Every provincial origin fights at full strength on its first assault, then at 85% and 70%. Troops regroup at the next turn. A captured country starts at 85%. Two fresh columns that qualify for a pincer can claim an extra province.",
+    "Issue orders now lists occupations first. Choose one province to liberate or spend two divisions, one munition, 24 credits and one order to reclaim two adjacent provinces from the same rival.",
+    "Fiji and 23 other nations that start with only sea routes can supply friendly shores by ferry. Their uncovered crossing surcharge falls from 12 to 4 credits on eligible routes. A blockade at either end suspends civilian service.",
+    "Independent neighbors offer peaceful integration directly on the provincial map. Treaty prices use the public starting estimate. Each country held beyond three adds 2 influence to the price, capped at 20 extra.",
+    "Rivals estimate unseen armies from starting strength and occupied territory. When satellites cannot penetrate a screen they can scout before an assault. Veteran rivals can attack active powers on two out of every three turns."
+  ],
+  "checks": [
+    "Ran 192 matched provincial campaigns on each version. In the new games, the treaty opening won 37 of 96 and the combat opening won 34. Previously they won 29 and 39.",
+    "Checked 160 automated tests, including blocked ferries, concealed strength, atomic spending and recovery across a reload. Played the new orders in Chromium at four widths, down to 320 pixels.",
+    "The 400-turn provincial test completed with 450 orders, two reloads and 54,466 events."
+  ],
+  "limits": [
+    "The test player builds the same three facilities and uses two research and expansion plans. It skips advanced moves such as joint assaults. Human results may differ.",
+    "Geography still matters. Brazil and India averaged near first place. Veteran yielded two wins in 48 simulations. The defense and rotation screenshots use a prepared French campaign. The Fiji example starts from the nation picker. Phone checks use browser emulation."
+  ],
+  "next": [
+    "Try more starting nations, human playtests and alternative strategies before adjusting Veteran again."
+  ],
+  "views": [
+    [
+      "evidence/readiness/alert.jpg",
+      "Home defense",
+      "Germany holds two French provinces. Issue orders puts the occupation above the grant and attack options."
+    ],
+    [
+      "evidence/readiness/defense.jpg",
+      "Counteroffensive",
+      "Nord and neighboring Pas-de-Calais can be reclaimed together for one order."
+    ],
+    [
+      "evidence/readiness/phone.jpg",
+      "Phone",
+      "At 390 × 844, a French column can rotate to a fresh Belgian origin."
+    ],
+    [
+      "evidence/readiness/rotate.jpg",
+      "Readiness",
+      "The planner shows the attack penalty before the next order, even if the enemy is hidden."
+    ],
+    [
+      "evidence/readiness/treaty.jpg",
+      "Treaty",
+      "Fiji can integrate all six provinces of Vanuatu for one order and 33 influence."
+    ],
+    [
+      "evidence/readiness/ferry.jpg",
+      "Ferry route",
+      "The supply panel traces the island ferry to Vanuatu. No naval base is required."
+    ]
+  ]
+}

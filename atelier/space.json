@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-28",
-  "summary": "Eleven divisions from France, seven from Belgium. Does splitting the attack justify a second order? Choose the crossings, see which provinces could fall and review what each column lost.",
+  "summary": "Another assault from France will cost 15% of its attack strength this turn. Send a fresh force from Belgium, wait for recovery or spend the order retaking a province at home.",
   "status": [
+    [
+      "When to rotate the front",
+      "Another assault from France will cost 15% of its attack strength this turn. Send a fresh force from Belgium, wait for recovery or spend the order retaking a province at home."
+    ],
     [
       "Two routes into Germany",
       "Eleven divisions from France, seven from Belgium. Does splitting the attack justify a second order? Choose the crossings, see which provinces could fall and review what each column lost."

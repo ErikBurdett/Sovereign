@@ -114,3 +114,9 @@ The existing [EU01](../evidence/intel/eu01.jpg), [EU02](../evidence/intel/eu02.j
 The [two-front attack](../evidence/plans/pincer.jpg) uses the existing atlas outlines, unit labels, national anchors and interface icons. Dashed lines connect each origin to its chosen entry. Stripes mark potential gains. Compare the [390 × 844 controls](../evidence/plans/phone.jpg), [resolved positions](../evidence/plans/result.jpg) and [history](../evidence/plans/history.jpg) from the same prepared campaign. The grant example uses the existing geography of [Guadeloupe](../evidence/plans/grant.jpg).
 
 The [EU01](../evidence/plans/eu01.jpg), [EU02](../evidence/plans/eu02.jpg) and [EU03](../evidence/plans/eu03.jpg) cameras retained the opening framing and clearances. The [31-sample software WebGL pan](../evidence/plans/route.json) measured 49.9 ms median frame time and 66.7 ms at the 95th percentile. Physical phone performance is unmeasured.
+
+## Readiness and island supply · v0.19.0
+
+The [home defense alert](../evidence/readiness/alert.jpg) opens the [occupied provinces](../evidence/readiness/defense.jpg) on the existing atlas. The two [desktop](../evidence/readiness/rotate.jpg) and [phone](../evidence/readiness/phone.jpg) views show the same front after one attack. Compare the [Fiji treaty](../evidence/readiness/treaty.jpg) with its [supply route](../evidence/readiness/ferry.jpg). These views reuse the current icons, map and supply renderer.
+
+The fixed [EU01](../evidence/readiness/eu01.jpg), [EU02](../evidence/readiness/eu02.jpg) and [EU03](../evidence/readiness/eu03.jpg) views preserved camera framing and clearance. The [software WebGL pan](../evidence/readiness/route.json) recorded 31 samples at 49.9 ms median and 50.1 ms 95th percentile frame time. Phone views use browser emulation.
