@@ -1,3 +1,4 @@
+import { paintDistricts } from './province-map.js'
 import { divisionLights } from './lights.js'
 import { drawFlows, plotFlows } from './flow-map.js'
 import { routeLabel } from './flows.js'
@@ -429,6 +430,7 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
                   : 0.29
       ctx.fillStyle = col
       ctx.fill(path, 'evenodd')
+      if (s.local && !overlay && mode === 'Political') paintDistricts(ctx, s, id, path, xy, selected, w)
       ctx.globalAlpha = !overlay && mode === 'Terrain' ? 0.24 : t.owner ? 0.9 : 0.72
       ctx.strokeStyle = col
       ctx.lineWidth = t.owner ? 1.36 : 0.72

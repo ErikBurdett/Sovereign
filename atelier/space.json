@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-28",
-  "summary": "Spain reached 40 territories in 25 turns. Could it still lead 375 months later? With the longer clock it won on turn 400 with just 35 territories.",
+  "summary": "Taking Hainaut opens a front in Belgium. Brussels still has its own garrison. You can press the attack, shift your divisions or invest in the territory behind them.",
   "status": [
+    [
+      "An invasion can stop at the border",
+      "Taking Hainaut opens a front in Belgium. Brussels still has its own garrison. You can press the attack, shift your divisions or invest in the territory behind them."
+    ],
     [
       "From January 2027 to April 2060",
       "Spain reached 40 territories in 25 turns. Could it still lead 375 months later? With the longer clock it won on turn 400 with just 35 territories."

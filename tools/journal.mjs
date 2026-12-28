@@ -137,11 +137,11 @@ const photos = views
   .join('')
 const features = [
   [
-    'fronts',
-    1,
-    'Military',
-    'Watch the front form',
-    'Divisions gather along a contested border. Scout with drones or send bombers ahead of an invasion from several directions.',
+    'provinces',
+    3,
+    'World',
+    'Command the provinces',
+    'Develop 4,271 regions. Post troops on the border, choose a crossing and secure a foothold before taking a country.',
   ],
   [
     'flows',
@@ -183,10 +183,10 @@ const page =
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
-<div class="facts"><div><b>177</b> playable nations</div><div><b>30</b> technologies</div><div><b>400</b> turn limit</div><div><b>1</b> victor</div></div>
+<div class="facts"><div><b>177</b> playable nations</div><div><b>30</b> technologies</div><div><b>400</b> turn limit</div><div><b>4,271</b> provinces</div></div>
 <section id="gameplay"><div><small>Inside the campaign</small><h2>How will you expand?</h2>
 <div class="features">${features.map(([id, figure, glyph, label, text]) => `<button data-source="#${id}" data-figure="${figure}">${icon(glyph, 21)}<span>${label}<span>${text}</span></span>${icon('ChevronRight', 16)}</button>`).join('')}</div></div>
-<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#fronts">Read the field notes ${icon('ArrowRight', 16)}</a></div>
+<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#provinces">Read the field notes ${icon('ArrowRight', 16)}</a></div>
 </section>
 <section id="journal"><div class="journal-title"><div><small>Build ${version} &nbsp; / &nbsp; ${entries.length} entries</small><h2>Development journal</h2></div>
 <select aria-label="Jump to journal entry" id="entry-select">${entries.map((e, i) => `<option value="${esc(e.id)}">${String(entries.length - i).padStart(2, '0')} · ${esc(e.title)}</option>`).join('')}</select></div>

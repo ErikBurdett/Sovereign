@@ -90,3 +90,9 @@ The [phone menu](../evidence/privacy/menu.jpg) and [saved data dialog](../eviden
 ## Long campaigns · v0.14.0
 
 The new [setup](../evidence/duration/setup.jpg) and [phone](../evidence/duration/phone.jpg) views show the campaign length control. Compare the [live map in July 2059](../evidence/duration/late.jpg) with the [final review in April 2060](../evidence/duration/review.jpg). The captures use the existing globe, camera and division art. This revision changes the interface and simulation without changing terrain, materials or map assets.
+
+## Provincial command · v0.15.0
+
+The new [provincial map](../evidence/provinces/france.jpg) uses simplified geographic polygons. [Moving troops](../evidence/provinces/march.jpg) and [targeting Hainaut](../evidence/provinces/front.jpg) use the same underlying boundary data as the selected country's interior lines on the globe. The [states view](../evidence/provinces/states.jpg) shows a narrow viewport. No terrain or models changed.
+
+Compared the existing camera set at [EU01](../evidence/provinces/eu01.jpg), [EU02](../evidence/provinces/eu02.jpg) and [EU03](../evidence/provinces/eu03.jpg). The [pan test](../evidence/provinces/route.json) returned to Paris with no division lights covering the instruments. Median frame time was 33.3 ms in software WebGL. Provincial lines clip to the strategic coastline. The detailed atlas uses a finer outline and can show small islands omitted at globe scale.

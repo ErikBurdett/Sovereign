@@ -2,12 +2,13 @@ import { ids, modern } from './modern.js'
 import { ranking } from './engine.js'
 import { lineage } from './flows.js'
 
-export function snapshot(s) {
+export function snapshot(s, territories = true) {
   const owners = {}
   for (const id of ids) if (s.map[id].owner) owners[id] = s.map[id].owner
   const { credits, industry, science, influence, munitions, kits } = s.factions[s.player]
   return {
     owners,
+    ...(s.local && territories ? { held: { ...s.local.held } } : {}),
     board: ranking(s),
     wallet: { credits, industry, science, influence, munitions, kits },
     winner: s.outcome?.winner,
@@ -26,6 +27,7 @@ function battle(row) {
     columns,
     to: a.id,
     committed,
+    advanced: !!row.battle?.gains,
     defender: row.counterpart ?? c?.defender,
     won,
     attackLoss: stats?.attackLoss,
@@ -87,7 +89,8 @@ export function timeline(rows, live) {
       if (a.kind === 'attack') {
         const fight = battle(e)
         f.fights.push(fight)
-        if (fight.won) f.changes.push({ id: a.id, owner: e.actor, method: 'attack' })
+        if (fight.advanced) f.notices.push({ text: e.text, actor: e.actor, id: a.id, kind: 'attack' })
+        else if (fight.won) f.changes.push({ id: a.id, owner: e.actor, method: 'attack' })
       } else if ((a.kind === 'drone' || a.kind === 'bomb') && e.impact) {
         f.fights.push({
           actor: e.actor,
@@ -117,6 +120,10 @@ export function timeline(rows, live) {
           'recruit',
           'objective',
           'relief',
+          'post',
+          'develop',
+          'govern',
+          'liberate',
           'airlift',
           'cover',
           'deploy',
@@ -175,8 +182,10 @@ export function timeline(rows, live) {
       if (defense) defense.engaged++
       if (won) {
         offense.wins++
-        offense.captures++
-        total.captures++
+        if (!fight.advanced) {
+          offense.captures++
+          total.captures++
+        }
       } else if (defense) defense.wins++
       for (const [side, n] of [
         [offense, attackLoss],

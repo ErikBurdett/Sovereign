@@ -1,3 +1,19 @@
+import { provinces } from './provinces.js'
+const outlines = new Map()
+function outline(i) {
+  if (!outlines.has(i)) {
+    const path = new Path2D()
+    for (const ring of provinces[i].rings) {
+      for (const [n, [x, y]] of ring.entries()) {
+        if (n) path.lineTo(x / 1000, -y / 1000)
+        else path.moveTo(x / 1000, -y / 1000)
+      }
+      path.closePath()
+    }
+    outlines.set(i, path)
+  }
+  return outlines.get(i)
+}
 import { feature } from 'topojson-client'
 import topo from '../assets/borders.json' with { type: 'json' }
 import { modern, regions, name } from './modern.js'
@@ -89,6 +105,10 @@ export function reviewMap(canvas) {
         ctx.strokeStyle = owner ? color : color + 'a8'
         ctx.lineWidth = (owner ? 0.85 : 0.55) / scale
         ctx.stroke(path)
+      }
+      for (const [i, owner] of Object.entries(frame.held || {})) {
+        ctx.fillStyle = hue(owner)
+        ctx.fill(outline(i), 'evenodd')
       }
       if (lights.naturalWidth) {
         ctx.save()

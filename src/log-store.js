@@ -118,7 +118,7 @@ export async function openArchive(onError, onAppend) {
         (event.kind === 'order' && !event.failed) ||
         event.kind === 'admin'
       ) {
-        event.frame = snapshot(s)
+        event.frame = snapshot(s, !!(event.closedTurn || event.phase))
         const row = event.frame.board.find((r) => r.p === s.player)
         meta.score = {
           ...row,

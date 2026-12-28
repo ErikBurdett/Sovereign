@@ -42,10 +42,11 @@ export async function checkLength(page, screen) {
   }
 }
 
-export async function checkDistance(page, screen) {
-  const { game, moves } = await campaign('JPN')
+export async function checkDistance(page, screen, provincial = false) {
+  const { game, moves } = await campaign('JPN', provincial)
   const p = await page(1440, 900, { setup: true })
   try {
+    await p.selectOption('#map-rules', provincial ? 'provinces' : 'classic')
     await p.fill('#country-search', 'Tokyo')
     await p.selectOption('#difficulty', 'Relaxed')
     await p.selectOption('#turn-limit', '400')
@@ -138,7 +139,7 @@ export async function checkDistance(page, screen) {
     await p.keyboard.press('l')
     await p.selectOption('#log-turn', '400')
     await p.fill('#log-search', 'campaign ended')
-    assert.match(await p.innerText('#log-rows'), /Spain won/)
+    assert.match(await p.innerText('#log-rows'), /won/)
     await p.fill('#log-search', '')
     await p.selectOption('#log-turn', '1')
     assert.match(await p.innerText('#log-rows'), /Turn 1/)
@@ -151,7 +152,7 @@ export async function checkDistance(page, screen) {
       }
     }
     console.log(
-      '400 turns in Chromium including 158 orders and two reloads.',
+      '400 turns in Chromium including ' + moves.length + ' orders and two reloads.',
       JSON.stringify(
         {
           events: count,

@@ -5,6 +5,7 @@ import { commission } from './construction.js'
 import { goalStatus, reportProgress, goals } from './objectives.js'
 import { record } from './activity.js'
 import { supply } from './logistics.js'
+import { regroup } from './provinces.js'
 import { setStrength } from './divisions.js'
 
 export const examples = [
@@ -216,6 +217,7 @@ export function adminCommand(s, args, enabled) {
     id = place(a)
     const n = value(b, 9999)
     setStrength(s, id, n)
+    regroup(s, id)
     text = name(id) + ' now has ' + n + (n === 1 ? ' division.' : ' divisions.')
   } else if (op === 'finish' && args.length === 2) {
     id = place(a)

@@ -1,3 +1,4 @@
+import { provinces } from './provinces.js'
 import { ids, modern, regions } from './modern.js'
 
 const count = (n) => Number.isSafeInteger(n) && n >= 0
@@ -71,6 +72,11 @@ function validFrame(f) {
     Array.isArray(f.board) &&
     f.board.every(score) &&
     pairMap(f.owners) &&
+    (f.held === undefined ||
+      (pairMap(f.held) &&
+        Object.entries(f.held).every(
+          ([key, v]) => String(+key) === key && !!provinces[key] && nation(v),
+        ))) &&
     Object.entries(f.owners).every(([id, owner]) => nation(id) && nation(owner)) &&
     (!f.winner || nation(f.winner)) &&
     (!f.wallet ||
@@ -96,7 +102,7 @@ function replay(c) {
     tracks(c.target) &&
     count(c.attackLoss) &&
     count(c.defenseLoss) &&
-    ['repelled', 'captured', 'transferred'].includes(c.result) &&
+    ['repelled', 'captured', 'transferred', 'advanced'].includes(c.result) &&
     (c.columns
       ? Array.isArray(c.columns) && c.columns.length > 0 && c.columns.every(column)
       : tracks(c.origin)) &&

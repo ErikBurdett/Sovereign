@@ -5,8 +5,8 @@ import { timeline } from '../src/review-data.js'
 
 // A reproducible defensive opening using the same orders available in the console.
 // Guard the home territory while the AI pursues its own strategy.
-export async function campaign(player) {
-  const game = fresh(player, 'Relaxed', 2027, 400)
+export async function campaign(player, provincial = false) {
+  const game = fresh(player, 'Relaxed', 2027, 400, provincial)
   const archive = await openArchive(() => {}) // Node exercises the in-memory fallback.
   await archive.attach(game, 'New campaign')
   const moves = [],

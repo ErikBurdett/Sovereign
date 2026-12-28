@@ -30,7 +30,8 @@ export function orderEvent(s, p, a, result, old) {
   const battle =
     kind === 'attack' && c
       ? {
-          won: c.result === 'captured',
+          won: c.result === 'captured' || c.result === 'advanced',
+          ...(c.gains ? { gains: c.gains } : {}),
           attackLoss: c.attackLoss,
           defenseLoss: c.defenseLoss,
         }

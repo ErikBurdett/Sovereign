@@ -1,0 +1,59 @@
+{
+  "id": "provinces",
+  "date": "2026-12-28",
+  "category": "Geography and command",
+  "title": "An invasion can stop at the border",
+  "summary": "Taking Hainaut opens a front in Belgium. Brussels still has its own garrison. You can press the attack, shift your divisions or invest in the territory behind them.",
+  "request": "Give each nation smaller playable regions with automatic or manual development. Make movement and invasions easier to order.",
+  "changes": [
+    "The provincial map covers 4,271 regions across 177 playable nations. Press P or select Provinces. Choose a place directly or use the province list to reach distant islands.",
+    "Every province has a site for a market, workshop, academy, council or redoubt. A governor can start one free project per power every three turns. Choose a project yourself for 16 credits, 6 industry and one order. It takes two turns.",
+    "Move troops between provinces, or select a friendly country and a neighbor on the globe to open orders. The amber frontier shows possible crossings. Preview the cost, strength and advance before committing.",
+    "The first power to secure a majority takes the country. Until then, the defender can liberate occupied land. Press H to see earlier fronts. Classic games keep their original battles. Older saves can opt in from the campaign menu."
+  ],
+  "checks": [
+    "Verified every province has an outline and every strategic connection leads to a playable entry. Checked 51 US areas including DC and all 47 Japanese prefectures.",
+    "Moved six divisions from Paris to Nord, ordered a workshop and invaded Belgium. Reloaded the foothold, checked production, then reviewed the battle. Tested the controls at five viewport widths.",
+    "Completed 400 turns with Japan in Chromium. Two reloads preserved the final state and 41,751 events. During the last 50 turns the median End turn handler took 8.7 ms and the 95th percentile was 13 ms. The timings exclude final frame rendering and asynchronous database writes."
+  ],
+  "limits": [
+    "The map uses a simplified Natural Earth edition. Some boundaries and names are historical. Western Sahara uses the historical regions of Saguia el-Hamra and Río de Oro. These are game boundaries.",
+    "National armies share one roster. Posts allocate the available strength. Between advances survivors regroup at the origin. A province has one local building site. The national construction queue stays separate.",
+    "The phone checks used narrow Chromium windows. Hardware performance varies."
+  ],
+  "next": [
+    "Compare governor priorities and the pace of invasions in large and small countries with feedback from players."
+  ],
+  "views": [
+    [
+      "evidence/provinces/france.jpg",
+      "Departments",
+      "France starts with 12 divisions in Paris. Provinces have their own sites while national facilities remain available."
+    ],
+    [
+      "evidence/provinces/march.jpg",
+      "Redeploy",
+      "The movement preview sends six of twelve divisions from Paris to Nord for one order."
+    ],
+    [
+      "evidence/provinces/front.jpg",
+      "Choose a front",
+      "Hainaut is the selected crossing. Amber outlines show the other reachable provinces."
+    ],
+    [
+      "evidence/provinces/advance.jpg",
+      "Foothold",
+      "Two provinces are under French control. Belgium still controls its government and garrison."
+    ],
+    [
+      "evidence/provinces/phone-local.jpg",
+      "On a phone",
+      "A workshop in Nord contributes industry. The player can keep manual control or return to automatic development."
+    ],
+    [
+      "evidence/provinces/review.jpg",
+      "Turn 400",
+      "The April 2060 review shows the final standings, national control and provincial footholds."
+    ]
+  ]
+}

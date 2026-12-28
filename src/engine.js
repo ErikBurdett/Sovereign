@@ -1,4 +1,21 @@
 import {
+  newDistricts,
+  validDistricts,
+  localOrders,
+  priceLocal,
+  localAction,
+  provincialIncome,
+  lineBonus,
+  districts,
+  provinces,
+  frontline,
+  advancePlan,
+  regroup,
+  settle,
+  occupy,
+  develop,
+} from './provinces.js'
+import {
   priceStrike,
   resolveStrike,
   strikeOrders,
@@ -114,11 +131,18 @@ function rand(s) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0
   return s.seed / 4294967296
 }
-export function fresh(player = 'FRA', level = 'Standard', seed = 2027, turnLimit = era.turns) {
+export function fresh(
+  player = 'FRA',
+  level = 'Standard',
+  seed = 2027,
+  turnLimit = era.turns,
+  provincial = false,
+) {
   if (!era.turnLimits.includes(turnLimit)) throw Error('Invalid campaign length')
   if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
-    version: 11,
+    version: 12,
+    local: provincial ? newDistricts() : null,
     turnLimit,
     strikes: [],
     roles: {},
@@ -181,7 +205,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027, turnLimit
 export function restore(v) {
   const powers = activePowers(v?.player)
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(v?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(v?.version) ||
     v.era !== era.id ||
     !ids.includes(v.player) ||
     Object.keys(v.factions ?? {}).length !== powers.length ||
@@ -284,7 +308,9 @@ export function restore(v) {
     (!v.extended && v.turn > v.turnLimit)
   )
     return
-  v.version = 11
+  if (v.version < 12) v.local = null
+  if (!validDistricts(v, powers)) return
+  v.version = 12
   return v
 }
 
@@ -307,6 +333,7 @@ export function income(s, p = s.player, forecast = false) {
   }
   for (const id of list) {
     const t = forecast ? projectedSite(s.map[id]) : s.map[id]
+    provincialIncome(s, id, totals)
     totals.credits += seaIncome(s, id)
     if (t.unrest) totals.credits -= era.recovery.upkeep
     for (const key of t.buildings) {
@@ -332,7 +359,7 @@ function outcomeStats(attack, defense, units, f) {
   if (losses >= 3 && f.tech.includes('medicine')) losses--
   return { odds, losses }
 }
-export function power(s, id, p, units, from, divisions, cache) {
+export function power(s, id, p, units, from, divisions, cache, province) {
   const t = s.map[id],
     f = s.factions[p],
     def = s.factions[t.owner]
@@ -344,6 +371,7 @@ export function power(s, id, p, units, from, divisions, cache) {
   const fort = bonus(t, 'fort')
   const supplied = !from || routes.has(from)
   const modifiers = {
+    ...lineBonus(s, id, p, from, province),
     guards,
     suppression: suppression(s, id, p),
     armor: supplied && !route ? group.armor || 0 : 0,
@@ -370,6 +398,7 @@ export function power(s, id, p, units, from, divisions, cache) {
   const attack =
     ((units + modifiers.armor + modifiers.marines + modifiers.artillery + modifiers.engineers) *
       (100 +
+        modifiers.flank +
         modifiers.combined +
         port +
         modifiers.air -
@@ -383,6 +412,7 @@ export function power(s, id, p, units, from, divisions, cache) {
     (((t.units + guards) *
       (100 + modifiers.shields + modifiers.blockade + modifiers.intercept + modifiers.alliance)) /
       100 +
+      modifiers.field +
       modifiers.fort +
       modifiers.capital)
   return { attack, defense, modifiers, route, ...outcomeStats(attack, defense, units, f) }
@@ -398,12 +428,12 @@ export function marchCost(s, p, from, id, move = false) {
 // Each axis supplies its own attack strength. Weight crossing defenses by
 // committed headcount so the same defenders and fort are counted only once.
 export function battlePower(s, a, p = s.player, cache) {
-  if (!a.support?.length) return power(s, a.id, p, a.units, a.from, a.divisions, cache)
+  if (!a.support?.length) return power(s, a.id, p, a.units, a.from, a.divisions, cache, a.province)
   const columns = [a, ...a.support].map(({ from, units, divisions }) => ({
     from,
     units,
     credits: marchCost(s, p, from, a.id),
-    ...power(s, a.id, p, units, from, divisions, cache),
+    ...power(s, a.id, p, units, from, divisions, cache, a.province),
   }))
   const sum = (fn) => columns.reduce((v, c) => v + fn(c), 0)
   const units = sum((c) => c.units),
@@ -447,7 +477,10 @@ export function quote(s, a, p = s.player, cache) {
   } else {
     if (!t) return no('Unknown territory')
     const ally = t.owner === p
-    if (strikeOrders.has(kind)) {
+    if (localOrders.has(kind)) {
+      const reason = priceLocal(s, a, p, cost)
+      if (reason) return no(reason)
+    } else if (strikeOrders.has(kind)) {
       if (typeof id !== 'string' || !Object.hasOwn(regions, id)) return no('Unknown territory')
       impact = priceStrike(s, a, p, cost, visible, cache)
       if (typeof impact === 'string') return no(impact)
@@ -504,11 +537,18 @@ export function quote(s, a, p = s.player, cache) {
               return no('Select available divisions at the origin')
             cost.credits += marchCost(s, p, from, id, ally)
           }
+          if (
+            a.province !== undefined &&
+            (!s.local || ally || !frontline(s, p, a.from, id).includes(a.province))
+          )
+            return no('Choose a reachable frontier province')
           break
         }
         case 'join':
           if (t.owner || !regions[id].near.some((n) => s.map[n].owner === p))
             return no('Requires an independent neighbor')
+          if (s.local && districts[id].some((i) => s.local.held[i]))
+            return no('Contested provinces prevent integration')
           cost.influence = integration(s, id, p)
           break
         case 'scan':
@@ -559,7 +599,10 @@ export function execute(s, a, p = s.player) {
   const invitation = s.proposal
   for (const [k, v] of Object.entries(q.cost)) f[k] -= v
   let text, won, contact
-  if (strikeOrders.has(kind)) {
+  if (localOrders.has(kind)) {
+    if (kind === 'liberate') setStrength(s, id, t.units - 1)
+    text = localAction(s, a, p)
+  } else if (strikeOrders.has(kind)) {
     text = resolveStrike(s, a, p, q.impact)
   } else if (politicalOrders.has(kind)) {
     text = sign(s, a, p, q.cost)
@@ -607,6 +650,7 @@ export function execute(s, a, p = s.player) {
         text = 'Reconnaissance over ' + name(id) + ' will support attacks for three turns.'
         break
       case 'join':
+        settle(s, id)
         t.owner = p
         text = name(id) + ' joined ' + name(p) + ' by treaty.'
         break
@@ -617,10 +661,26 @@ export function execute(s, a, p = s.player) {
         hostilities(s, p, old)
         won = attack * (0.8 + 0.4 * rand(s)) >= defense
         const attackLoss = won ? losses : Math.ceil(committed * 0.5)
-        const defenseLoss = won ? t.units : Math.min(t.units - 1, Math.floor(attack * 0.4))
-        contact = resolveFormation(s, formation(s, a), won, attackLoss, defenseLoss)
+        const plan = s.local && won ? advancePlan(s, a, p) : null
+        const advance = plan && !plan.takes
+        const defenseLoss = won && !advance ? t.units : Math.min(t.units - 1, Math.floor(attack * 0.4))
+        contact = resolveFormation(s, formation(s, a), won, attackLoss, defenseLoss, advance)
         contact.forecast = forecast
-        if (won) {
+        if (advance) {
+          occupy(s, plan, p)
+          contact.gains = plan.gains
+          text =
+            name(p) +
+            ' advanced in ' +
+            name(id) +
+            ' · ' +
+            plan.gains.map((i) => provinces[i].name).join(', ') +
+            '. ' +
+            (plan.held + plan.gains.length) +
+            ' of ' +
+            plan.majority +
+            ' needed for control.'
+        } else if (won) {
           const lost = t.queue.length
           t.queue = []
           const fleet = t.patrol
@@ -628,6 +688,7 @@ export function execute(s, a, p = s.player) {
           t.wing = null
           t.patrol = null
           t.owner = p
+          settle(s, id, old && !capital(s, old) ? old : null)
           t.unrest = era.recovery.unrest
           text =
             name(p) +
@@ -662,6 +723,11 @@ export function execute(s, a, p = s.player) {
         break
       }
     }
+  if (s.local) {
+    regroup(s, id)
+    if (a.from) regroup(s, a.from)
+    for (const col of a.support || []) regroup(s, col.from)
+  }
   if (
     p === s.player ||
     old === s.player ||
@@ -673,7 +739,7 @@ export function execute(s, a, p = s.player) {
   orderEvent(s, p, a, { text, ok: true, cost: q.cost, contact, impact: q.impact }, old)
   if (invitation && !s.proposal && !['decline', 'alliance'].includes(kind))
     record(s, 'report', name(invitation.from) + ' withdrew its offer.', { actor: invitation.from })
-  if (priorCapital === id && won && capital(s, old)) {
+  if (priorCapital === id && won && t.owner !== old && capital(s, old)) {
     const next = capital(s, old)
     record(s, 'report', name(old) + ' moved its capital to ' + name(next) + '.', {
       actor: old,
@@ -685,7 +751,7 @@ export function execute(s, a, p = s.player) {
     for (const place of owned(s, owner)) {
       if (
         now.has(place) !== before.has(place) ||
-        (place === id && old !== owner && (won || kind === 'join'))
+        (place === id && old !== owner && t.owner === owner && (won || kind === 'join'))
       ) {
         record(
           s,
@@ -850,6 +916,10 @@ function ai(s, p) {
     for (const from of owned(s, p)) {
       const src = s.map[from],
         adj = regions[from].near
+      if (s.local && i === 0 && s.turn % 4 === 0 && src.units > 4) {
+        const province = districts[from].find((j) => s.local.held[j])
+        if (province != null) offer({ kind: 'liberate', id: from, province }, 9)
+      }
       const front = adj.filter((id) => s.map[id].owner !== p && !pact(s, p, s.map[id].owner))
       const threat = front.some((id) => s.map[id].owner && s.map[id].units >= src.units)
       if (
@@ -1071,6 +1141,7 @@ export function endTurn(s) {
     if (facility && t.owner === s.player)
       completed.push({ id, text: facility + ' completed in ' + name(id) + '.' })
   }
+  develop(s)
   const incomePlayer = income(s)
   for (const p of activePowers(s.player)) {
     if (!capital(s, p)) continue

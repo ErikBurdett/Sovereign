@@ -64,6 +64,7 @@ function engagements(frame, focus, selected, mine) {
           committed,
           defenders,
           won,
+          advanced,
           attackLoss,
           defenseLoss,
           forecast,
@@ -78,7 +79,7 @@ function engagements(frame, focus, selected, mine) {
  <span>Defender lost ${defenseLoss}${impact.recon ? ' · Recon active' : ''}${impact.suppression ? ' · Defense −' + impact.suppression + '%' : ''}</span></button>`
             : `<button class="battle-row" data-history="fight:${i}" aria-pressed="${selected === i}">
  <span>${flag(actor)}${name(actor)} ${icon('ArrowRight', 14)} ${flag(defender || to)}${name(to)}</span>
- <span><strong class="${won ? 'taken' : 'held'}">${won ? 'Captured' : 'Repelled'}</strong> ${columns.map((col) => col.from + ' × ' + col.units).join(' + ')}</span>
+ <span><strong class="${won ? 'taken' : 'held'}">${advanced ? 'Advanced' : won ? 'Captured' : 'Repelled'}</strong> ${columns.map((col) => col.from + ' × ' + col.units).join(' + ')}</span>
  <span>${name(defender)} defending · ${committed} sent${defenders != null ? ' vs ' + defenders : ''}</span>
  <span>Attacker lost ${show(attackLoss)} · Defender lost ${show(defenseLoss)}</span>
  ${forecast ? `<span>Power ${+forecast.attack.toFixed(1)} vs ${+forecast.defense.toFixed(1)} · ${pct(forecast.odds)} forecast</span>` : ''}

@@ -79,7 +79,13 @@ export function recentContact(rows) {
 }
 export function reviewLink(c, index) {
   const label =
-    c.result === 'transferred' ? 'Transfer' : c.result === 'captured' ? 'Captured' : 'Repelled'
+    c.result === 'transferred'
+      ? 'Transfer'
+      : c.result === 'captured'
+        ? 'Captured'
+        : c.result === 'advanced'
+          ? 'Advanced'
+          : 'Repelled'
   return btn(
     'review:' + index,
     icon('History') +
@@ -92,7 +98,13 @@ export function reportTitle(c) {
   return (
     name(c.to) +
     ' ' +
-    (c.result === 'repelled' ? 'held' : c.result === 'transferred' ? 'reinforced' : 'captured')
+    (c.result === 'advanced'
+      ? '· Provincial advance'
+      : c.result === 'repelled'
+        ? 'held'
+        : c.result === 'transferred'
+          ? 'reinforced'
+          : 'captured')
   )
 }
 function unitList(list) {
@@ -127,7 +139,7 @@ export function signals(s, c, rows, page = 0, support = []) {
     return `<div class="signal-note">${icon('History', 15)} Replay · Turn ${c.turn} · ${columnsLabel(c)} → ${to}</div>
       <h3 class="outcome">${reportTitle(c)}</h3>
       ${move ? '' : '<div class="signal-summary">' + (c.columns ? c.columns.map((col) => line(col.from, c.attacker, col.sent.length, col.attackLoss)).join('') : line(from, c.attacker, sent.length, c.attackLoss)) + line(to, c.defender, target.length, c.defenseLoss) + '</div>'}
-      <p>${name(c.attacker)} sent ${sent.length}. ${remaining.length} ${result === 'repelled' ? (c.columns ? 'returned to their origins' : 'returned to ' + name(from)) : 'arrived in ' + name(to)}. ${losses ? 'Red slashes mark losses.' : 'No losses.'}</p>
+      <p>${name(c.attacker)} sent ${sent.length}. ${remaining.length} ${result === 'repelled' || result === 'advanced' ? (c.columns ? 'returned to their origins' : 'returned to ' + name(from)) : 'arrived in ' + name(to)}. ${losses ? 'Red slashes mark losses.' : 'No losses.'}</p>
       ${mix(c.roles, sent)}<div class="signal-pair">
       ${btn('replay', icon('RotateCcw', 16) + 'Replay', 'order')}
       ${btn('signals:' + to, icon('Radar', 17) + 'Live map', 'order strong', 'Return to the current contact picture', !capital(s))}
@@ -141,7 +153,7 @@ export function signals(s, c, rows, page = 0, support = []) {
       <div class="roll">${c.columns ? 'Surviving divisions' : 'Survivors of the column'}<b>${unitList(remaining)}</b>
       ${c.attackLoss ? 'Attacker losses<b>' + unitList(sent.slice(0, c.attackLoss)) + '</b>' : ''}
       ${c.defenseLoss ? 'Defender losses<b>' + unitList(target.slice(0, c.defenseLoss)) + '</b>' : ''}
-      ${result === 'repelled' ? 'Remaining defenders<b>' + unitList(target.slice(c.defenseLoss)) + '</b>' : ''}</div>
+      ${result === 'repelled' || result === 'advanced' ? 'Remaining defenders<b>' + unitList(target.slice(c.defenseLoss)) + '</b>' : ''}</div>
       <p>Positions show this action on the current political map.</p>
       ${btn('go:' + to, 'Inspect ' + name(to) + ' now' + icon('ChevronRight', 16), 'order')}`
   }

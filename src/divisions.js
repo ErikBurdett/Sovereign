@@ -111,7 +111,9 @@ export function formation(s, a) {
 }
 export function afterAction(group) {
   const { sent, attackLoss, defenseLoss, result } = group
-  const gone = new Set(result === 'repelled' ? sent.slice(0, attackLoss) : sent)
+  const gone = new Set(
+    result === 'repelled' || result === 'advanced' ? sent.slice(0, attackLoss) : sent,
+  )
   return {
     ...(group.columns
       ? {
@@ -130,10 +132,11 @@ export function afterAction(group) {
     defender: result === 'captured' ? group.attacker : group.defender,
   }
 }
-export function resolveFormation(s, group, won, attackLoss, defenseLoss) {
+export function resolveFormation(s, group, won, attackLoss, defenseLoss, advance = false) {
   const src = s.map[group.from],
     dest = s.map[group.to]
-  const result = group.kind === 'move' ? 'transferred' : won ? 'captured' : 'repelled'
+  const result =
+    group.kind === 'move' ? 'transferred' : advance ? 'advanced' : won ? 'captured' : 'repelled'
   const contact = { ...group, result, attackLoss, defenseLoss }
   if (group.columns) {
     const fallen = new Set(group.sent.slice(0, attackLoss))

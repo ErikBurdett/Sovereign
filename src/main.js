@@ -1,3 +1,5 @@
+import { provinceAtlas } from './province-panel.js'
+import { districts, newDistricts, advancePlan, provinces } from './provinces.js'
 import project from '../package.json' with { type: 'json' }
 import { picker, connectPicker, limitOptions } from './nation-picker.js'
 import { policyLinks, instructions, credit, showUpdates, dismissUpdates } from './releases.js'
@@ -263,6 +265,9 @@ function update() {
       icon('Waypoints', 17) + 'Issue orders' + icon('ChevronRight', 16),
       'glass pill',
     ) +
+    (s.local && !s.outcome
+      ? btn('atlas', icon('World', 17) + 'Provinces', 'glass pill province-entry')
+      : '') +
     btn('panel:Standings', icon('Trophy', 17) + 'Objectives', 'plain') +
     '</div>'
   if (globe) {
@@ -359,6 +364,26 @@ function territoryRow(id, sub = '', kind = 'go') {
 }
 const subhead = (t) => '<h3>' + t + '</h3>'
 const note = (t) => '<p>' + t + '</p>'
+function provinceLink(id) {
+  const friendly = s.map[id].owner === s.player
+  const available = regions[id].near.some((n) => s.map[n].owner === s.player)
+  const sub = friendly
+    ? 'Build locally or move troops'
+    : available
+      ? 'Choose your frontline'
+      : 'Inspect regional borders'
+  return btn(
+    'atlas:' + id,
+    icon('World') +
+      '<span>' +
+      districts[id].length +
+      ' provinces<small>' +
+      sub +
+      '</small></span>' +
+      icon('ChevronRight'),
+    'order province-entry',
+  )
+}
 function territory() {
   const id = selected,
     t = s.map[id],
@@ -380,9 +405,14 @@ function territory() {
     box('Divisions', known ? t.units : '?') +
     box('Sites', siteCount(t) + ' / ' + era.sites) +
     '</div>'
+  if (s.local && !s.outcome) {
+    html += provinceLink(id)
+    if (ally) html += note('Select a neighboring country on the globe to send troops.')
+  }
   if (known) html += mix(s.roles, t.roster)
   if (last >= 0 && archive.current()[last].contact.to === id)
     html += reviewLink(archive.current()[last].contact, last)
+  if (s.local) html += '<details class="advanced-orders"><summary>Intelligence and facilities</summary>'
   html += btn(
     'signals:' + id,
     icon('Radar') + 'SIGINT · Division tracks' + icon('ChevronRight', 16),
@@ -396,6 +426,7 @@ function territory() {
     )
   if (t.buildings.length)
     html += note(t.buildings.map((k) => facilityName(k, t.upgrades.includes(k))).join(' · '))
+  if (s.local) html += '</details>'
   if (ally) {
     const role = draft.role || 'infantry'
     html +=
@@ -440,6 +471,11 @@ function territory() {
   }
   if (!ally) html += strikeLink(s, id)
   if (neighbors.length && !pact(s, player, t.owner)) {
+    if (s.local)
+      html +=
+        '<details class="advanced-orders"><summary>' +
+        (ally ? 'Transfer between countries' : 'National and joint attacks') +
+        '</summary>'
     if (!neighbors.includes(origin))
       origin = neighbors.sort((a, b) => s.map[b].units - s.map[a].units)[0]
     const limit = s.map[origin].units - 1
@@ -474,6 +510,7 @@ function territory() {
         (ally ? '' : invasionControls(s, id, origin, draft.support)) +
         '<div id="commit"></div>'
     } else html += note('Recruit at the origin first. One division must stay behind.')
+    if (s.local) html += '</details>'
   } else if (!ally && !neighbors.length)
     html += note('Expand into a neighboring territory to reach this country.')
   if (id !== s.player) html += btn('new:' + id, icon('Flag') + 'New campaign as ' + name(id), 'order')
@@ -503,14 +540,29 @@ function preview() {
   const a = withSupport(c, draft.support)
   const group = deployment(s, c, draft.support)
   const battle = group.forecast
-  if (!draft.report) globe.signals(group)
+  if (!draft.report && !$('#preview').closest('details:not([open])')) globe.signals(group)
   $('#preview').innerHTML =
     '<span>' +
     group.sent.length +
     ' divisions</span><span>' +
     (move ? 'Transfer' : Math.round(battle.odds * 100) + '% chance of victory') +
     '</span>'
+  const front = s.local && !move ? advancePlan(s, a) : null
   $('#commit').innerHTML =
+    (front
+      ? note(
+          'On victory · ' +
+            (front.takes
+              ? 'Take ' + name(selected)
+              : 'Advance into ' +
+                front.gains.map((i) => provinces[i].name).join(', ') +
+                ' · ' +
+                front.held +
+                ' of ' +
+                front.majority +
+                ' held'),
+        )
+      : '') +
     (move
       ? ''
       : battleDetails(battle) +
@@ -562,7 +614,7 @@ function panelBody() {
     case 'Navy':
       return navalCommand(s, selected)
     case 'Build':
-      return builder(s, selected)
+      return (s.local && !s.outcome ? provinceLink(selected) : '') + builder(s, selected)
     case 'Works':
       return allWorks(s)
     case 'Orders':
@@ -822,6 +874,13 @@ function drawPanel() {
     panelBody() +
     '</div>'
   preview()
+  const advanced = $('#preview')?.closest('details')
+  if (advanced)
+    advanced.ontoggle = () => {
+      if (!advanced.isConnected) return
+      if (advanced.open) preview()
+      else globe.signals(null)
+    }
   if (panel === 'Signals') {
     globe.signals(deployment(s, draft.contact, draft.support), true, draft.fit)
     draft.fit = false
@@ -901,6 +960,13 @@ function settings() {
         (Number.isInteger(s.startSeed) ? ' · Seed ' + s.startSeed : ''),
     ) +
       btn('new', icon('Flag') + 'New campaign', 'order strong') +
+      (!s.outcome
+        ? btn(
+            s.local ? 'atlas' : 'enableProvinces',
+            icon('World') + (s.local ? 'Provincial command · P' : 'Enable provincial play'),
+            'order',
+          )
+        : '') +
       (!s.extended && !s.outcome && s.turnLimit < era.turnLimits.at(-1)
         ? btn('extend', icon('Clock3') + 'Extend campaign', 'order')
         : '') +
@@ -955,8 +1021,10 @@ function setup(nation, start) {
     : first && unreadableAuto
       ? 'Your autosave could not be opened. Starting a campaign will replace it.'
       : ''
-  modal(title, picker(s?.level ?? 'Standard', first, manual, warning), first)
-  connectPicker(nation, (id, level, seed, limit) => start(fresh(id, level, seed, limit)))
+  modal(title, picker(s?.level ?? 'Standard', first, manual, warning, !s || !!s.local), first)
+  connectPicker(nation, (id, level, seed, limit, provincial) =>
+    start(fresh(id, level, seed, limit, provincial)),
+  )
   if (manual) $('#picker [data-act=resumeManual]').onclick = () => start(manual, true)
 }
 function victoryRules() {
@@ -978,6 +1046,12 @@ function guide() {
   modal(
     'How to play',
     note(victoryRules() + ' A lost capital relocates.') +
+      (s.local
+        ? subhead('Provinces · P') +
+          note(
+            'Select a country twice or press P to open its provinces. Governors fund one vacant site per power every three turns. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
+          )
+        : '') +
       subhead('Opening moves') +
       note(
         'Choose Your nation to play any of 177 nations. Brighter borders mark active powers. Independent nations keep their own color until they join a power. Choose Issue orders. Integrate an independent neighbor with influence or attack from your capital. Recruit at home and invest in a research campus before ending your turn.',
@@ -1524,6 +1598,48 @@ function act(command) {
     case 'guide':
       guide()
       break
+    case 'enableProvinces':
+      if (!s.local && !s.outcome)
+        modal(
+          'Enable provinces?',
+          note(
+            'Invasions will advance across provinces. Governors will develop empty sites. This changes the rules for this autosave. Load a prior manual checkpoint to return to classic play.',
+          ) +
+            btn('adopt', 'Enable provinces', 'order strong') +
+            btn('settings', 'Keep classic rules', 'order'),
+        )
+      break
+    case 'adopt':
+      if (s.local || s.outcome) break
+      s.local = newDistricts()
+      record(s, 'system', 'Provincial command enabled.')
+      $modal.close()
+      changed()
+      act('atlas')
+      break
+    case 'atlas': {
+      if (!s.local || s.outcome || s.event !== null || $('#province-atlas[open]')) break
+      if ($modal.open) $modal.close()
+      const place = regions[k] ? k : regions[selected] ? selected : capital(s)
+      const from = regions[item] ? item : origin
+      setPanel()
+      update()
+      provinceAtlas(
+        s,
+        place,
+        from,
+        (a) => {
+          const result = execute(s, a)
+          if (result.ok) changed()
+          return result
+        },
+        () => act('end'),
+        () => {
+          if (s.outcome) checkDialogs()
+        },
+      )
+      break
+    }
     case 'extend':
       if (!s.extended && !s.outcome && s.turnLimit < era.turnLimits.at(-1))
         modal(
@@ -1662,6 +1778,11 @@ async function boot() {
     air: (home) => act('air:' + home),
     fleet: (home, to) => act('navy:' + home + ':' + to),
     select: (id) => {
+      if (s.local && !s.outcome && panel === 'Territory' && selected) {
+        if (selected === id) return act('atlas:' + id)
+        if (s.map[selected].owner === s.player && regions[selected].near.includes(id))
+          return act('atlas:' + id + ':' + selected)
+      }
       if (panel === 'Signals') {
         if (s.map[origin]?.owner === s.player && regions[origin].near.includes(id)) return retarget(id)
         if (s.map[id].owner === s.player) return openPanel('Signals', null, id)
@@ -1801,12 +1922,24 @@ async function boot() {
     if (e.target.id === 'construction-country') go(e.target.value, 'Build')
   })
   document.addEventListener('keydown', (e) => {
-    if (review.visible() || $modal.open || e.ctrlKey || e.metaKey || e.altKey) return
+    if (
+      $('#province-atlas[open]') ||
+      review.visible() ||
+      $modal.open ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return
     if (e.key === 'Escape') {
       record(s, 'ui', 'Closed panel.')
       return openPanel()
     }
     if (['INPUT', 'SELECT'].includes(e.target.tagName)) return
+    if (s.local && e.key.toLowerCase() === 'p') {
+      e.preventDefault()
+      return act('atlas')
+    }
     const shortcuts = {
       h: 'Campaign review',
       r: 'Technology tree',

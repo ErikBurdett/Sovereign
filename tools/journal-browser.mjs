@@ -7,6 +7,8 @@ export async function checkJournal(p, screen) {
   await journal.waitForLoadState('load')
   assert.ok(await journal.locator('article').count())
   assert.equal(await journal.locator('#fronts figure').count(), 5)
+  assert.equal(await journal.locator('#provinces figure').count(),6)
+  assert.match(await journal.getAttribute('#preview img','alt'), /Hainaut/)
   assert.match(await journal.innerText('.facts'), /400\s+turn limit/i)
   assert.equal(await journal.locator('#duration figure').count(), 4)
   assert.match(await journal.innerText('.facts'), /30\s+technologies/i)

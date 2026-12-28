@@ -2,8 +2,11 @@ import { campaign } from './long-game.mjs'
 import { ranking } from '../src/engine.js'
 
 const round = (n) => +n.toFixed(2)
-for (const player of ['JPN', 'ISL', 'FJI']) {
-  const { game, moves, timings, reviewMs, records, frames } = await campaign(player)
+for (const player of ['JPN', 'ISL', 'FJI', 'JPN (provinces)']) {
+  const { game, moves, timings, reviewMs, records, frames } = await campaign(
+    player.slice(0, 3),
+    player.includes('provinces'),
+  )
   const summary = (samples) => {
     const sorted = [...samples].sort((a, b) => a - b)
     return {

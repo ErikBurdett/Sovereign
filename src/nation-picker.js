@@ -1,3 +1,4 @@
+import { districts } from './provinces.js'
 import { policyLinks } from './releases.js'
 import { ids, name, modern, regions, calendar } from './modern.js'
 import { flag, btn, tool } from './controls.js'
@@ -27,7 +28,7 @@ export function limitOptions(after = 0) {
     )
     .join('')
 }
-export function picker(level, first, manual, warning) {
+export function picker(level, first, manual, warning, provincial = true) {
   return `<div id="picker" class="${first ? 'first-campaign' : ''}">
  <div class="picker-settings"><label>Search nations<input id="country-search" type="search" placeholder="${matchMedia('(max-width: 700px)').matches ? 'e.g. Suva' : 'Country, code or capital'}" title="Search by country, code or capital" autocomplete="off"></label>
  <label>Region<select id="country-area"><option value="">Worldwide</option>${continents.map((c) => '<option>' + c + '</option>').join('')}</select></label>
@@ -36,6 +37,7 @@ export function picker(level, first, manual, warning) {
  <input type="text" id="campaign-seed" inputmode="numeric" autocomplete="off" aria-describedby="seed-note" value="${first ? 2027 : randomSeed()}">
  ${tool('rollSeed', 'RefreshCw', 'Randomize world seed')}</div></div></div>
  <div class="duration">
+ <select id="map-rules" aria-label="Campaign rules"><option value="provinces">Provinces</option><option value="classic" ${provincial ? '' : 'selected'}>Classic</option></select>
  <label for="turn-limit">Turn limit</label>
  <select id="turn-limit" aria-describedby="victory-rule">${limitOptions()}</select>
  <span id="victory-rule" aria-live="polite"></span>
@@ -57,6 +59,7 @@ export function connectPicker(initial, start) {
   const root = document.querySelector('#picker')
   const seed = $('#campaign-seed')
   const limit = $('#turn-limit')
+  const rules = $('#map-rules')
   function deadline() {
     const turns = Number(limit.value)
     const end = document.querySelector('#campaign-end')
@@ -65,6 +68,10 @@ export function connectPicker(initial, start) {
       turns === modern.turns
         ? 'Hold ' + modern.target + ' territories or lead at the deadline.'
         : 'Lead in territory by ' + calendar(turns) + ' or conquer the world.'
+  }
+  rules.onchange = () => {
+    selectNation(nation)
+    validate()
   }
   limit.onchange = deadline
   deadline()
@@ -101,7 +108,13 @@ export function connectPicker(initial, start) {
     if (action === 'start') {
       validate()
       if (!confirm.disabled)
-        start(nation, $('#difficulty').value, Number(seed.value), Number(limit.value))
+        start(
+          nation,
+          $('#difficulty').value,
+          Number(seed.value),
+          Number(limit.value),
+          rules.value === 'provinces',
+        )
     }
   }
   // Only the active nation is a tab stop, so the Play button stays within easy reach.
@@ -182,7 +195,7 @@ function selectNation(id) {
   $('#country-summary').innerHTML =
     `<div class="country-name">${flag(id)}<div><small style="color:${modern.colors[id]}">${minor ? 'Minor nation' : 'Major power'} · ${continent(id)}</small><strong>${name(id)}</strong></div></div>
  <canvas width="720" height="314" aria-label="Capital location of ${r.capital}"></canvas>
- <div class="country-facts"><b>${r.capital}</b><span>${r.land.length} land · ${r.sea.length} sea</span></div>
+ <div class="country-facts"><b>${r.capital}</b><span>${$('#map-rules').value === 'provinces' ? districts[id].length + ' provinces · ' : ''}${r.land.length} land · ${r.sea.length} sea</span></div>
  <p>Start with 12 divisions and 3 orders against ${minor ? 20 : 19} rivals. ${r.near.length === 1 ? 'Your only route leads to ' + name(r.near[0]) + '.' : r.land.length ? 'Expand by treaty or force.' : 'Sea crossings cost 12 credits before escorts.'}</p>`
   locator(id)
   $('[data-act=start]').innerHTML = 'Play as ' + name(id) + icon('ArrowRight')
