@@ -94,11 +94,17 @@ export async function checkFronts(page, screen) {
     assert.match(await p.innerText('#coords'), /°N/)
     await ready()
     await screen(p, 'phone-front', true)
+    // A resize replaces the route layer. Read the live marker and its
+    // computed style in the same frame so a detached icon cannot pass.
+    const staticBomb = () =>
+      p.waitForFunction(() => {
+        const marker = document.querySelector('.sortie.bomb')
+        return marker && getComputedStyle(marker).animationName === 'none'
+      })
+    await staticBomb()
     await p.setViewportSize({ width: 1440, height: 900 })
-    assert.equal(
-      await p.locator('.sortie.bomb').evaluate((el) => getComputedStyle(el).animationName),
-      'none',
-    )
+    await p.waitForFunction(() => document.querySelector('#map').width === 1440)
+    await staticBomb()
     await p.keyboard.press('h')
     await p.click('[data-history="tab:Battles"]')
     assert.match(await p.innerText('#review-list'), /Bombing run/)
