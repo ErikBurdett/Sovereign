@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-28",
-  "summary": "Taking Hainaut opens a front in Belgium. Brussels still has its own garrison. You can press the attack, shift your divisions or invest in the territory behind them.",
+  "summary": "Build a workshop in northern France and it produces four industry each turn. Find oil at home or negotiate a trade pact and the same workshop helps supply your armor.",
   "status": [
+    [
+      "An iron workshop in Nord",
+      "Build a workshop in northern France and it produces four industry each turn. Find oil at home or negotiate a trade pact and the same workshop helps supply your armor."
+    ],
     [
       "An invasion can stop at the border",
       "Taking Hainaut opens a front in Belgium. Brussels still has its own garrison. You can press the attack, shift your divisions or invest in the territory behind them."

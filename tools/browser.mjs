@@ -1,3 +1,4 @@
+import { checkResources } from './resources-browser.mjs'
 import { checkProvinces } from './province-browser.mjs'
 import { checkLength, checkDistance } from './duration-browser.mjs'
 import { checkPrivacy } from './privacy-browser.mjs'
@@ -46,6 +47,7 @@ if (
     'privacy',
     'duration',
     'provinces',
+    'resources',
     'provincial-duration',
   ].includes(group)
 )
@@ -111,7 +113,8 @@ async function checkLegacy(version) {
     assert.match(await p.innerText('.installed'), /Research campus/)
     await p.locator('.catalog').filter({ hasText: 'Industrial park' }).click()
     const next = await state()
-    assert.equal(next.version, 12)
+    assert.equal(next.version, 13)
+    assert.ok(next.local)
     assert.equal(next.turnLimit, 60)
     assert.deepEqual(next.sanctions, {})
     assert.equal(next.seed, previous.seed)
@@ -142,7 +145,8 @@ async function checkLegacy(version) {
       () => JSON.parse(localStorage.getItem('sovereign-modern-01auto')).turn === 1,
     )
     const checkpoint = await state()
-    assert.equal(checkpoint.version, 12)
+    assert.equal(checkpoint.version, 13)
+    assert.ok(checkpoint.local)
     assert.equal(checkpoint.turnLimit, 60)
     assert.equal(checkpoint.turn, 1)
     assert.deepEqual(checkpoint.map.FRA.buildings, version >= 2 ? [] : ['lab'])
@@ -205,7 +209,7 @@ async function checkConstruction() {
   assert.match(await p.innerText('dialog'), /Requires Smart grids/)
   await click('dismiss')
   await click('panel:Research')
-  await p.locator('#panel button:enabled').filter({ hasText: 'Smart grids' }).click()
+  await p.locator('[data-tech="grid"] .discovery:enabled').click()
   await click('panel:Build')
   await click('manage:facility:factory')
   await p.waitForSelector('#notification.show', { state: 'detached', timeout: 5500 })
@@ -234,6 +238,11 @@ async function checkConstruction() {
 try {
   if (group === 'provincial-duration') {
     await checkDistance(page, screen, true)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
+  if (!group || group === 'resources') {
+    await checkResources(page, screen)
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
   }
@@ -342,7 +351,7 @@ try {
     assert.equal((await state()).turn, 2)
     assert.ok((await state()).feed.length > 10)
     await click('panel:Research')
-    await text('Robotics')
+    await p.locator('[data-tech="robotics"] .discovery:enabled').click()
     await click('panel:Military')
     await click('go:FRA')
     await text('Recruit 5')
@@ -455,7 +464,7 @@ try {
       await m.locator('[data-act="close"]').click()
     }
     await m.setViewportSize({ width: 390, height: 844 })
-    await m.locator('.actions .pill').click()
+    await m.locator('.actions [data-act="panel:Orders"]').click()
     await m.locator('[data-act="go:CHE"]').click()
     await m.locator('#panel button').filter({ hasText: 'Integrate' }).click()
     await m.locator('[data-act="panel:Build"]').click()

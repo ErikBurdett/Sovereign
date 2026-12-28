@@ -14,6 +14,7 @@ npm run check
 
 Open `dist/index.html` to play offline. Preview the hosted layout with `python3 -m http.server 4197 --bind 127.0.0.1 --directory site`. Stop the preview with Ctrl+C.
 
+- For modern countries, resources, forces and research, look for redistributable public evidence first. Pin the source, credit it, retain the date and units, document transformations and missing coverage, and mark invented gameplay effects. Keep national estimates separate from fictional provincial geography. Include a repeatable importer and tests for new datasets. Preserve offline play.
 - Keep the engine deterministic. Include a test that exercises the same rule for the player and an AI nation. Test restore and checkpoint behavior when changing saves.
 - For a UI change, check desktop and phone sizes, keyboard controls and the 2D map. Include comparison captures of the relevant controls.
 - For a playable change, add a dated journal entry with labeled images, checks and known limits. Keep previous evidence intact. Regenerate `atelier/space.json` with the build.

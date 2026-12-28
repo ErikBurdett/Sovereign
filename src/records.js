@@ -1,3 +1,4 @@
+import { maxOrders } from './orders.js'
 import { provinces } from './provinces.js'
 import { ids, modern, regions } from './modern.js'
 
@@ -6,7 +7,7 @@ const nation = (id) => typeof id === 'string' && Object.hasOwn(regions, id)
 const pairMap = (m) => m !== null && typeof m === 'object' && !Array.isArray(m)
 const turn = (t) => count(t) && t > 0
 const seed = (n) => count(n) && n <= 0xffffffff
-const levels = ['Standard', 'Relaxed', 'Veteran']
+import { levels } from './strength.js'
 const values = ['credits', 'industry', 'science', 'influence', 'orders']
 
 // Validate persisted values before using them in UI, calculations or allocations.
@@ -40,7 +41,7 @@ export function validCampaign(s, powers, eventCount) {
     const f = s.factions[p]
     return (
       values.every((k) => count(f[k])) &&
-      f.orders <= 10 &&
+      f.orders <= (s.sandbox === true && p === s.player ? 99 : maxOrders) &&
       pairMap(f.scans) &&
       Object.entries(f.scans).every(([id, until]) => nation(id) && turn(until)) &&
       Array.isArray(f.tech) &&

@@ -242,6 +242,23 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
   function xy(pt) {
     return project([...unit(pt), ...pt])
   }
+  // Reuse unit vectors for the provincial outlines at every camera angle.
+  const geographic = new WeakMap()
+  xy.ring = (ring) => {
+    if (!geographic.has(ring)) {
+      geographic.set(
+        ring,
+        Float32Array.from(
+          ring.flatMap(([a, b]) => {
+            const pt = [a / 1000, b / 1000]
+            return [...unit(pt), ...pt]
+          }),
+        ),
+      )
+    }
+    return geographic.get(ring)
+  }
+  xy.project = project
   function setup() {
     w = innerWidth
     h = innerHeight
@@ -430,7 +447,8 @@ export async function initGlobe({ getState, select, clear, fleet, air, inspectFl
                   : 0.29
       ctx.fillStyle = col
       ctx.fill(path, 'evenodd')
-      if (s.local && !overlay && mode === 'Political') paintDistricts(ctx, s, id, path, xy, selected, w)
+      if (s.local && !overlay && ['Political', 'Economy', 'Strength', 'Terrain'].includes(mode))
+        paintDistricts(ctx, s, id, path, xy, selected, w, h, view.alt, mode === 'Economy')
       ctx.globalAlpha = !overlay && mode === 'Terrain' ? 0.24 : t.owner ? 0.9 : 0.72
       ctx.strokeStyle = col
       ctx.lineWidth = t.owner ? 1.36 : 0.72

@@ -137,11 +137,11 @@ const photos = views
   .join('')
 const features = [
   [
-    'provinces',
-    3,
+    'resources',
+    1,
     'World',
     'Command the provinces',
-    'Develop 4,271 regions. Post troops on the border, choose a crossing and secure a foothold before taking a country.',
+    'Find resources in 4,271 regions. Build a workshop, move troops to the border and choose where to cross.',
   ],
   [
     'flows',
@@ -151,11 +151,11 @@ const features = [
     'Impose sanctions, offer a trade pact or negotiate a defensive alliance. Trace the consequences across the map.',
   ],
   [
-    'fronts',
-    4,
+    'resources',
+    8,
     'Research',
     'Plan your research',
-    'Explore 30 technologies in six branches. Choose between longer bombing range, faster drone production and stronger air defenses.',
+    'Explore 60 technologies in twelve branches. Develop orbital relays, grow living defenses and research machine command.',
   ],
   [
     'chronicle',
@@ -183,10 +183,10 @@ const page =
 </div>
 <div class="view-label"><span id="position" aria-live="polite">Western Europe · ${esc(views[0].center)}</span><div><button id="prev" aria-label="Previous globe view">${icon('ChevronLeft')}</button><b id="index">01</b> / 03<button id="next" aria-label="Next globe view">${icon('ChevronRight')}</button></div></div>
 </header>
-<div class="facts"><div><b>177</b> playable nations</div><div><b>30</b> technologies</div><div><b>400</b> turn limit</div><div><b>4,271</b> provinces</div></div>
+<div class="facts"><div><b>177</b> playable nations</div><div><b>60</b> technologies</div><div><b>400</b> turn limit</div><div><b>4,271</b> provinces</div></div>
 <section id="gameplay"><div><small>Inside the campaign</small><h2>How will you expand?</h2>
 <div class="features">${features.map(([id, figure, glyph, label, text]) => `<button data-source="#${id}" data-figure="${figure}">${icon(glyph, 21)}<span>${label}<span>${text}</span></span>${icon('ChevronRight', 16)}</button>`).join('')}</div></div>
-<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#provinces">Read the field notes ${icon('ArrowRight', 16)}</a></div>
+<div class="showcase"><button id="preview" aria-label="Enlarge gameplay screenshot"><img alt="Gameplay preview">${icon('Maximize')}</button><a id="preview-link" href="#resources">Read the field notes ${icon('ArrowRight', 16)}</a></div>
 </section>
 <section id="journal"><div class="journal-title"><div><small>Build ${version} &nbsp; / &nbsp; ${entries.length} entries</small><h2>Development journal</h2></div>
 <select aria-label="Jump to journal entry" id="entry-select">${entries.map((e, i) => `<option value="${esc(e.id)}">${String(entries.length - i).padStart(2, '0')} · ${esc(e.title)}</option>`).join('')}</select></div>

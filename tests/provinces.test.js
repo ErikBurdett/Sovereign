@@ -52,7 +52,7 @@ test('local projects draw resources, mature independently and generate income', 
   assert.ok(execute(s, build).ok)
   assert.equal(f.credits, 104)
   assert.equal(f.industry, 42)
-  assert.equal(f.orders, 2)
+  assert.equal(f.orders, 5)
   assert.equal(s.local.manual[nord], true)
   assert.ok(!execute(s, build).ok)
   assert.ok(execute(s, { ...build, province: seats.FRA, key: 'market' }).ok)
@@ -85,6 +85,7 @@ test('governors only fund empty auto sites and never spend player orders or mone
 })
 test('provincial troop allocations are conserved and influence adjacent battles', () => {
   const s = game()
+  s.local.posts = {}
   const order = { kind: 'post', id: 'FRA', origin: seats.FRA, province: nord, units: 7 }
   assert.ok(execute(s, order).ok)
   assert.equal(posts(s, 'FRA').get(nord), 7)
@@ -114,7 +115,7 @@ test('only reachable fronts accept orders and territorial wins retain garrisons 
   const result = execute(s, attack)
   assert.equal(result.contact.result, 'advanced')
   assert.equal(s.map.BEL.owner, null)
-  assert.equal(s.factions.FRA.orders, 2)
+  assert.equal(s.factions.FRA.orders, 5)
   assert.deepEqual(result.contact.gains, expected.gains)
   assert.ok(!quote(s, { kind: 'join', id: 'BEL' }).ok)
   assert.ok(!frontline(s, 'FRA', 'FRA', 'BEL').includes(expected.start))
@@ -125,7 +126,7 @@ test('only reachable fronts accept orders and territorial wins retain garrisons 
   assert.equal(threshold('BEL'), 6)
   for (let i = 0; i < 2; i++) assert.ok(execute(s, { ...attack, units: s.map.FRA.units - 1 }).won)
   assert.equal(s.map.BEL.owner, 'FRA')
-  assert.equal(s.factions.FRA.orders, 0)
+  assert.equal(s.factions.FRA.orders, 3)
   assert.deepEqual(s.local.held, {})
   assert.equal(timeline(archive.current(), s).at(-1).total.captures, 1)
   assert.ok(restore(structuredClone(s)))
@@ -148,7 +149,7 @@ test('each column spends its own order, a counterattack costs a division and a l
   assert.ok(battlePower(s, a).modifiers.field >= 3)
   const hit = execute(s, a)
   assert.equal(hit.contact.result, 'advanced')
-  assert.equal(s.factions.FRA.orders, 1)
+  assert.equal(s.factions.FRA.orders, 4)
   assert.equal(s.local.held[province], 'FRA')
   setStrength(s, 'DEU', 5)
   assert.ok(execute(s, { kind: 'liberate', id: 'DEU', province }, 'DEU').ok)
@@ -156,11 +157,11 @@ test('each column spends its own order, a counterattack costs a division and a l
   assert.equal(s.local.held[province], undefined)
   assert.equal(s.local.sites[province], 'fort')
 })
-test('v11 campaigns keep classic rules and malformed regional orders and saves fail closed', () => {
+test('v11 campaigns automatically gain provinces and malformed regional orders and saves fail closed', () => {
   const old = game()
   old.version = 11
   delete old.local
-  assert.equal(restore(old).local, null)
+  assert.deepEqual(restore(old).local, game().local)
   for (const patch of [
     { sites: { 0: 'bad' } },
     { held: { 99999: 'FRA' } },

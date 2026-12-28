@@ -18,10 +18,12 @@ export function mission(s, home, to, preview = false) {
 }
 export const blockaders = (s, id) =>
   regions[id].sea.filter((other) => mission(s, other, id) === 'blockade')
+export const escortIncome = (s, id) =>
+  navy.escort + (s.factions[s.map[id].owner]?.tech.includes('shipping') ? 4 : 0)
 export function seaIncome(s, id) {
   if (!regions[id].sea.length) return 0
   const outgoing = mission(s, id, s.map[id].patrol)
-  return (outgoing === 'escort' ? navy.escort : 0) - blockaders(s, id).length * navy.penalty
+  return (outgoing === 'escort' ? escortIncome(s, id) : 0) - blockaders(s, id).length * navy.penalty
 }
 export function crossing(s, from, to) {
   if (!from || !regions[from].sea.includes(to)) return null
@@ -50,6 +52,7 @@ export function pricePatrol(s, { kind, id, key }, cost) {
   const other = s.map[key]
   if (other.owner === t.owner && other.patrol === id) return 'Already covered from ' + name(key)
   Object.assign(cost, navy.deploy)
+  if (s.factions[t.owner]?.tech.includes('convoy')) cost.credits -= 8
 }
 export function assign(s, { kind, id, key }) {
   const t = s.map[id]
@@ -61,7 +64,7 @@ export function assign(s, { kind, id, key }) {
   const route = name(id) + ' → ' + name(key)
   switch (mission(s, id, key)) {
     case 'escort':
-      return route + ' · Escort earning ' + navy.escort + ' credits per turn.'
+      return route + ' · Escort earning ' + escortIncome(s, id) + ' credits per turn.'
     case 'contested':
       return route + ' · Rival fleets contest the crossing. The blockade is lifted.'
     case 'blockade':

@@ -25,7 +25,9 @@ test('a length is a save rule, independent of the starting seed and map', () => 
   assert.equal(classic.turnLimit, 60)
   const old = { ...classic, version: 10 }
   delete old.turnLimit
-  assert.deepEqual(restore(old), classic)
+  const upgraded = restore(old)
+  assert.ok(upgraded.local)
+  assert.deepEqual({ ...upgraded, local: null }, classic)
   for (const turnLimit of [null, '400', 0, 60.1, 401, Infinity]) {
     assert.throws(() => fresh('FRA', 'Standard', 2027, turnLimit))
     assert.equal(restore({ ...structuredClone(classic), turnLimit }), undefined)
@@ -80,8 +82,7 @@ test('long campaigns can end by world conquest and cannot restart a completed wo
 })
 
 test('an expansion opening can pass the classic target, win at the deadline and continue', () => {
-  // The same opening with the classic rules wins on turn 25.
-  const s = play('ESP', 'Standard', 2027, 'air', 400)
+  const s = play('ESP', 'Standard', 2027, 'industry', 400)
   assert.ok(Math.max(...s.history) >= modern.target)
   assert.equal(s.turn, 400)
   assert.equal(s.outcome.winner, 'ESP')
@@ -98,8 +99,8 @@ test('400 turns of legal orders retain every review frame and a bounded autosave
   assert.equal(calendar(game.turn), 'April 2060')
   assert.equal(game.history.length, 400)
   assert.equal(game.feed.length, 250)
-  assert.equal(game.outcome.winner, 'ESP')
-  assert.equal(game.seed, 3909965669)
+  assert.equal(game.outcome.winner, 'MEX')
+  assert.equal(game.seed, 2545193581)
   assert.equal(moves.length, 158)
   assert.ok(records > 38000)
   const save = JSON.stringify(game)

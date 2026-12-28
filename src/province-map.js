@@ -1,3 +1,4 @@
+import { deposit, deposits } from './resources.js'
 import { districts, provinces, seats, posts, governor } from './provinces.js'
 import { modern, regions, name } from './modern.js'
 import { visible } from './engine.js'
@@ -69,7 +70,7 @@ export function geometry(id, center = seats[id]) {
 
 const point = (x, y, r, color) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#091822" stroke-width="1.8"/>`
-export function mapContent(s, geo, id, pick, entries, moving, from, zoom) {
+export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter = '') {
   const { shapes, pt, sizes, surround } = geo,
     local = districts[id],
     own = s.map[id].owner === s.player
@@ -82,7 +83,21 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom) {
       const occupied = s.local.held[i],
         front = entries.includes(i),
         active = pick === i
-      return `<path data-area="${i}" d="${shapes[i]}" class="region${front ? ' border-zone' : ''}${active ? ' marked' : ''}" fill="${occupied ? col : front ? '#f6a458' : col}" fill-opacity="${occupied ? 0.74 : front ? 0.55 : known && s.local.sites[i] ? 0.46 : 0.23 + (i % 5) * 0.029}"><title>${provinces[i].name}</title></path>`
+      const resource = deposit(i)
+      const mine = filter === 'all' || deposits[i] === filter
+      const tint = filter ? resource.color : occupied ? col : front ? '#f6a458' : col
+      const opacity = filter
+        ? mine
+          ? 0.7
+          : 0.085
+        : occupied
+          ? 0.74
+          : front
+            ? 0.55
+            : known && s.local.sites[i]
+              ? 0.46
+              : 0.23 + (i % 5) * 0.029
+      return `<path data-area="${i}" d="${shapes[i]}" class="region${front ? ' border-zone' : ''}${active ? ' marked' : ''}" data-good="${deposits[i]}" fill="${tint}" fill-opacity="${opacity}"><title>${provinces[i].name} · ${resource.name}</title></path>`
     })
     .join('')
   const small = matchMedia('(max-width:760px)').matches
@@ -99,7 +114,10 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom) {
     const d = provinces[i],
       [x, y] = pt[i],
       n = counts.get(i)
-    const show = i === pick || n || d.seat || sizes[i] * zoom * zoom > (small ? 5100 : 1750)
+    const show =
+      i === pick ||
+      ((filter === '' || filter === 'all' || filter === deposits[i]) &&
+        (n || d.seat || sizes[i] * zoom * zoom > (small ? 5100 : 1750)))
     const title = d.name.replace(/ (Prefecture|Province|Region|District|County|State|Governorate)$/, '')
     const width = title.length * (small ? 6.3 : 4.6) + 12
     if (small && i !== pick && !n && zoom === 1 && x > 745 && y > 330) continue
@@ -114,7 +132,8 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom) {
       labels.push(
         `<g transform="translate(${x} ${y}) scale(${unit})">${n ? `<rect x="-27" y="-13" width="54" height="26" rx="6" stroke="${color}" fill="#031321"/><path d="M-19 4l5-8 5 8" stroke="${color}" stroke-width="3" fill="none"/><text x="6" y="6">${n}</text>` : point(0, 0, i === pick ? 6 : 4, i === pick ? '#fff' : known && s.local.jobs[i] ? '#ffb149' : known && s.local.sites[i] ? '#72f8ce' : '#9dc6d3')}<text y="${n ? 35 : 24}" class="place">${title}</text></g>`,
       )
-    } else if (own && (s.local.sites[i] || s.local.jobs[i]))
+    } else if (n) labels.push(point(x, y, 6 * unit, color))
+    else if (own && (s.local.sites[i] || s.local.jobs[i]))
       labels.push(point(x, y, 4 * unit, s.local.jobs[i] ? '#ffb149' : '#72f8ce'))
   }
   let path = ''
@@ -130,49 +149,55 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom) {
   return `<g class="adjacent">${surround}</g>${shapesHtml}<g class="overprint"><path d="${shapes[pick]}" class="selection"/>${path}${labels.join('')}</g>`
 }
 
-// Clip to the strategic coastline. Project only the focused country's interior
-// and current occupations, not thousands of polygons on each globe frame.
+// Cache against the projected national path. Camera changes replace that path.
 const projected = new WeakMap()
-export function paintDistricts(ctx, s, id, path, xy, selected, w) {
-  const lit = selected === id || (!selected && id === s.player)
-  const group = districts[id]
-  if (!lit && !group.some((i) => s.local.held[i])) return
-  ctx.save()
-  ctx.clip(path, 'evenodd')
+export function districtPath(i, path, xy, w) {
   if (!projected.has(path)) projected.set(path, new Map())
   const cache = projected.get(path)
-  ctx.lineWidth = 0.75
-  ctx.strokeStyle = '#cbf0ff'
-  for (const i of group) {
-    const d = provinces[i],
-      held = s.local.held[i]
-    if (!lit && !held) continue
-    if (!cache.has(i)) {
-      const line = new Path2D()
-      for (const ring of d.rings) {
-        let first = true,
-          x0
-        for (const [a, b] of ring) {
-          const [x, y, z] = xy([a / 1000, b / 1000])
-          if (z < 0) {
-            first = true
-            continue
-          }
-          if (first || Math.abs(x - x0) > w * 0.5) line.moveTo(x, y)
-          else line.lineTo(x, y)
-          x0 = x
-          first = false
+  if (!cache.has(i)) {
+    const line = new Path2D()
+    for (const ring of provinces[i].rings) {
+      let first = true,
+        x0
+      const vertices = xy.ring(ring)
+      for (let j = 0; j < vertices.length; j += 5) {
+        const [x, y, z] = xy.project(vertices, j)
+        if (z < 0) {
+          first = true
+          continue
         }
+        if (first || Math.abs(x - x0) > w * 0.5) line.moveTo(x, y)
+        else line.lineTo(x, y)
+        x0 = x
+        first = false
       }
-      cache.set(i, line)
     }
-    const line = cache.get(i)
-    if (held) {
-      ctx.globalAlpha = 0.72
-      ctx.fillStyle = modern.colors[held]
+    cache.set(i, line)
+  }
+  return cache.get(i)
+}
+export function paintDistricts(ctx, s, id, path, xy, selected, w, h, alt, resourceMode) {
+  const lit = selected === id || s.map[id].owner === s.player
+  const detail = lit || alt < 0.68
+  if (!detail && !districts[id].some((i) => s.local.held[i])) return
+  ctx.save()
+  ctx.clip(path, 'evenodd')
+  ctx.lineWidth = lit ? 1.08 : 0.7
+  ctx.strokeStyle = lit ? '#cdf0ff' : '#cee5f3'
+  for (const i of districts[id]) {
+    const held = s.local.held[i]
+    if (!detail && !held) continue
+    if (!held && !lit) {
+      const [x, y, z] = xy(provinces[i].at)
+      if (z < 0 || x < -240 || x > w + 240 || y < -240 || y > h + 240) continue
+    }
+    const line = districtPath(i, path, xy, w)
+    if (held || resourceMode) {
+      ctx.globalAlpha = held ? 0.76 : 0.49
+      ctx.fillStyle = held ? modern.colors[held] : deposit(i).color
       ctx.fill(line, 'evenodd')
     }
-    ctx.globalAlpha = held ? 0.85 : 0.32
+    ctx.globalAlpha = held ? 0.95 : lit ? 0.56 : alt < 0.4 ? 0.29 : 0.17
     ctx.stroke(line)
   }
   ctx.restore()

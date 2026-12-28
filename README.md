@@ -1,8 +1,8 @@
 # Sovereign
 
-Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
+Sovereign is a single-player, turn-based strategy game for a browser. Campaigns start in January 2027. Public data informs the opening forces and research advantages. Campaign events, unit locations and economic effects are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.15.0/Sovereign-v0.15.0.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.16.0/Sovereign-v0.16.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -16,9 +16,9 @@ You can read both policies before your first game, in the campaign menu or at th
 
 ## First campaign
 
-On your first visit, [New campaign](evidence/provinces/setup.jpg) opens automatically. Choose any of 177 nations, set **AI difficulty** to Relaxed, Standard or Veteran, choose a **Turn limit**, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
+On your first visit, [New campaign](evidence/resources/reality.jpg) opens automatically. Choose any of 177 nations, set **Difficulty** to Relaxed, Standard, Veteran or Close(r) to Reality, choose a **Turn limit**, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
 
-Use the same nation and **World seed** to repeat the starting garrisons. Enter a number from 0 to 4294967295 or select the circular arrows to roll a seed. The gear menu shows the original seed for games created in v0.12 and later.
+Use the same mode, difficulty, nation and **World seed** to repeat the starting garrisons. Enter a number from 0 to 4294967295 or select the circular arrows to roll a seed. The gear menu shows the original seed for games created in v0.12 and later.
 
 Returning players resume their autosave automatically. Select **Your nation** or **Campaign menu → New campaign** to start over. If the autosave is missing or unreadable and you have a checkpoint, the opening screen offers to load it.
 
@@ -32,7 +32,13 @@ A major start faces 19 AI rivals. A minor start activates your nation alongside 
 
 ## Provincial command
 
-New players start with **Provinces** selected. Choose **Classic** for the original country-level battles. Older saves stay classic until you choose **Campaign menu → Enable provincial play**. Save a manual checkpoint first to keep a copy of your earlier rules.
+New players start with **Provinces** selected. Choose **Classic** for the original country-level battles. Autosaves and checkpoints through v0.15 automatically gain provinces on load. Troops, research, installations, orders and the turn survive. Established provincial posts are kept. A Classic campaign created in v0.16 keeps its choice and can opt in via the Provinces button.
+
+Open [Issue orders](evidence/resources/orders.jpg) to see the forecast and jump to the next relevant research card. Territorial changes and discoveries affect your next refresh. Unused orders expire. Loading a save keeps your remaining orders, even if you already spent them all.
+
+- Provincial play starts at four orders per turn. Each of 25, 100, 300 and 800 controlled provinces adds one. A foothold counts for its occupier. Belgium opens with four orders, Japan with five and France with six.
+- Joint logistics, Automation and Machine command each add one. Their individual bonuses rise to two at 50, 150 and 450 provinces respectively. Fully researched empires top out at 14. Each attacking origin still costs an order.
+- Relaxed rivals use half the additional capacity above three, rounded down, on top of their usual one action. Standard rivals plan one fewer than the full allowance. Veteran rivals can spend it all. Classic keeps three base orders and one per discovery.
 
 Open [Provinces](evidence/provinces/france.jpg) or press **P**. The map holds 4,271 states, prefectures, departments and other regions across all 177 playable countries. Pick a province directly or use the list to center a small island. Drag to pan, use the wheel or zoom buttons and select the crosshair to reset.
 
@@ -44,6 +50,29 @@ Open [Provinces](evidence/provinces/france.jpg) or press **P**. The map holds 4,
 - **Review** the front with **H**. The standings count countries. A provincial victory counts as a battle win and only a national takeover counts as a capture.
 
 The geography is a simplified [Natural Earth import](CREDITS.md). The source uses different administrative levels in different places. Some names and boundaries are historical. Western Sahara uses two historical regions. The game preserves the strategic land and sea connections, including nearest-province entry for a sea link or mismatched outline.
+
+### Starting balance and rosters
+
+- **Standard** scales new provincial forces with the square root of national personnel, keeping the opening playable across very different countries. **Veteran** increases opposing forces and the frequency of AI offensives.
+- **Relaxed** starts you with at least ten divisions, reduces the opposition and assists smaller powers with 40 extra credits, 12 industry, 25 influence and ten opening turns free of direct AI invasions. The boost applies when the national baseline is below nine.
+- **[Close(r) to Reality](evidence/resources/reality.jpg)** uses the same starting scale for everyone, about one game division per 20,000 personnel, rounded to the nearest division with a floor of two. It uses Standard AI pacing. The selector shows the source year. Ten countries without comparable data use labeled scenario garrisons. Existing saves keep their own armies and difficulty.
+- The [World Factbook archive](CREDITS.md) supplies 167 national estimates. Of those, 164 date from 2025. Ranges use their midpoint. Some estimates include security forces or authorized ceilings. Service descriptions guide aviation, marine, coastal and guard specialists. Infantry, armor, engineers and artillery follow scenario rules. The totals cover multiple services, so a game division is a strength counter.
+- Provincial garrisons split one national roster. Shared borders and distance determine starting posts. Zoom in to see the lights inside their assigned province. Crowded areas hide individual lights. The provincial list and garrison panel show the full count.
+
+### Resource map
+
+Press **P → Resources**. Pick a good to find matching provinces. Select it repeatedly to cycle through them. A matching building produces its usual income and a local bonus. One neighboring producer of a different good in the same country adds one more unit to each producer. Multiple neighbors do not stack. Occupation suspends production. Governors use matching sites or build defensive redoubts.
+
+| Goods | Local site and bonus per turn | National benefit when both are available |
+| --- | --- | --- |
+| Grain and timber | Market +2 credits and workshop +1 industry | Recruitment costs 4 fewer credits |
+| Iron and oil | Workshop +2 industry and market +2 credits | +15% attack with armor on supplied land |
+| Silicon and lithium | Academy +1 or +2 science respectively | +5 science per turn |
+| Luxury goods and spices | Council +1 or +2 influence respectively | +4 influence per turn |
+
+The **Economy** panel links to local producers, potential trade partners and foreign resources. Trade pacts and alliances share access to domestic production while active. Imported goods unlock the national benefit once. They grant no extra provincial income and cannot be re-exported. Locations mix regional weights and scenario choices. The Power, Networks and Maritime discounts use the national profile at the start of the campaign.
+
+On a provincial attack, choose **Advance** for a normal campaign, **Breach** to spend two munitions for +25% attack with a single-province limit, or **Breakthrough** after Combined arms to take up to two extra provinces at −15% attack. Machine command removes the penalty. A majority still transfers the whole country. The [preview](evidence/resources/tactics.jpg) shows the ground you stand to take.
 
 ### Try an opening
 
@@ -75,11 +104,11 @@ Press **H** or choose **Review** while playing. Scroll over the map, swipe, drag
 
 ## Division lights and recruitment
 
-A new power starts with eight infantry, two armor, one artillery and one marine division. **Select a pulsing light** to start a SIGINT plan with that division. Change the target, adjust the size and compare the forecast. Select **Match troops to target** to pick specialists for the approach and put line infantry ahead of them. This is a suggestion. You can still change the lead column one unit at a time in SIGINT.
+The original Classic roster includes eight infantry, two armor, one artillery and one marine division. New provincial campaigns and Close(r) to Reality vary the mix by nation. **Select a pulsing light** to start a SIGINT plan with that division. Change the target, adjust the size and compare the forecast. Select **Match troops to target** to pick specialists for the approach and put line infantry ahead of them. This is a suggestion. You can still change the lead column one unit at a time in SIGINT.
 
 The light’s center identifies the troop type. Smaller lights mark other visible forces, with the owner’s color around the edge. Moving lights trace the divisions involved in a recorded attack or transfer. Disabling **Divisions** under **F** hides standing lights and transfer routes. **Base map → Division lights** hides only the standing lights. Zoom in or use SIGINT for crowded and small territories. Locations are illustrative within each territory. The garrison counter gives the full strength.
 
-During a war, [divisions form ranks](evidence/fronts/front.jpg) facing the enemy side of the border. A garrison facing several hostile neighbors splits its lights between them. At sea, formations face the crossing. The marks show which way each unit faces. The divisions still defend their whole territory. Movement between ranks costs no orders and stops animating when your device requests reduced motion.
+In Classic mode during a war, [divisions form ranks](evidence/fronts/front.jpg) facing the enemy side of the border. A garrison facing several hostile neighbors splits its lights between them. At sea, formations face the crossing. The marks show which way each unit faces. The divisions still defend their whole territory. Movement between ranks costs no orders and stops animating when your device requests reduced motion.
 
 Select a friendly territory or use **Military → Garrisons** to recruit. Each batch costs one order. The following prices assume supply and no upgrades.
 
@@ -89,6 +118,8 @@ Select a friendly territory or use **Military → Garrisons** to recruit. Each b
 | Armor | Amber | 2 | 32 | 22 | +1 attack per division on supplied land approaches. |
 | Artillery | Coral | 2 | 28 | 18 | +1 attack per division against forts or original capitals held by their founders. |
 | Marines | Mint | 2 | 26 | 16 | +1.5 attack per division on a sea crossing. |
+| Aviation | Pink | 2 | 35 | 22 | +1 attack from a supplied origin, doubled under air cover. |
+| Coastal | Blue | 2 | 24 | 16 | +2 defense against a landing. |
 | Guards | Violet | 2 | 24 | 16 | +1 defense per division. |
 | Engineers | Lime | 2 | 24 | 15 | +1.5 attack per division against forts. A garrison with engineers restores 15 more stability per turn. |
 
@@ -107,7 +138,7 @@ Each power starts with four munitions and two drone kits. Stores refill by one m
 
 ## Technology tree
 
-Press **R** to open six branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
+Press **R** to open 12 branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
 
 - **Operations** improves recruitment, orders, casualty care and resupply. Field medicine saves one division when a victory would cost three or more.
 - **Intelligence** reveals forces, improves recon and unlocks precision guidance, integrated defense and stronger air cover.
@@ -115,6 +146,11 @@ Press **R** to open six branches with five technologies each. Researching an ava
 - **Forces** cuts specialist batch costs by five industry, rewards mixed columns and improves amphibious and siege attacks. Rapid deployment removes the order cost of friendly transfers. Attacks still cost one order per origin.
 - **[Air strike](evidence/fronts/aviation.jpg)** doubles munitions production, extends bombing range, replenishes drone kits every turn and raises the maximum losses from bombs and drones to three and two respectively.
 - **Protection** lets forts absorb a bombing loss, jams drones, reduces the bombing penalty to 10%, blocks drone reconnaissance and adds interception at airfields.
+
+- **[Power, Networks and Maritime](evidence/resources/research.jpg)** open after Smart grids, Global networks and Amphibious drills respectively. New provincial campaigns, upgraded saves and Close(r) to Reality get 20% lower science prices in qualifying branches. Power requires at least 25% from one nuclear, wind, solar, geothermal or hydro source. Networks requires at least 20 fixed broadband subscriptions per 100 residents. Maritime requires a recorded naval or maritime service. These thresholds and discounts are game rules. Each discount lists its source observation and year. No evidence means standard cost.
+- **[Orbit, Biosphere and Machines](evidence/resources/future.jpg)** join earlier research paths. Orbital relays extend drone range to two hops. Living concrete reinforces forts and redoubts. Machine command adds up to two orders in provincial games. These projects are speculative.
+
+To reproduce the derived data, download the [pinned Factbook ZIP](https://codeload.github.com/factbook/factbook.json/zip/144d6977b2b01ac1cbd220de754c0a005616760b) and run `python3 tools/personnel.py path/to/archive.zip`. This writes `assets/personnel.json` and `assets/foundations.json`. See [credits](CREDITS.md) for source and limitations. No download is required to play.
 
 ## Map filters and war history
 

@@ -1,3 +1,5 @@
+import { levels, reality, reference, initialForce, headStart } from './strength.js'
+import { orderPlan } from './orders.js'
 import { districts } from './provinces.js'
 import { policyLinks } from './releases.js'
 import { ids, name, modern, regions, calendar } from './modern.js'
@@ -32,7 +34,7 @@ export function picker(level, first, manual, warning, provincial = true) {
   return `<div id="picker" class="${first ? 'first-campaign' : ''}">
  <div class="picker-settings"><label>Search nations<input id="country-search" type="search" placeholder="${matchMedia('(max-width: 700px)').matches ? 'e.g. Suva' : 'Country, code or capital'}" title="Search by country, code or capital" autocomplete="off"></label>
  <label>Region<select id="country-area"><option value="">Worldwide</option>${continents.map((c) => '<option>' + c + '</option>').join('')}</select></label>
- <label>AI difficulty<select id="difficulty">${['Relaxed', 'Standard', 'Veteran'].map((k) => '<option ' + (level === k ? 'selected' : '') + '>' + k + '</option>').join('')}</select></label>
+ <label>Difficulty<select id="difficulty">${levels.map((k) => '<option ' + (level === k ? 'selected' : '') + '>' + k + '</option>').join('')}</select></label>
  <div class="seed-field"><label for="campaign-seed">World seed</label><div>
  <input type="text" id="campaign-seed" inputmode="numeric" autocomplete="off" aria-describedby="seed-note" value="${first ? 2027 : randomSeed()}">
  ${tool('rollSeed', 'RefreshCw', 'Randomize world seed')}</div></div></div>
@@ -69,7 +71,7 @@ export function connectPicker(initial, start) {
         ? 'Hold ' + modern.target + ' territories or lead at the deadline.'
         : 'Lead in territory by ' + calendar(turns) + ' or conquer the world.'
   }
-  rules.onchange = () => {
+  $('#difficulty').onchange = rules.onchange = () => {
     selectNation(nation)
     validate()
   }
@@ -81,7 +83,9 @@ export function connectPicker(initial, start) {
     const valid = /^\d{1,10}$/.test(seed.value) && Number(seed.value) <= 4294967295
     seed.setAttribute('aria-invalid', String(!valid))
     $('#seed-note').textContent = valid
-      ? 'Reuse a seed and nation to repeat the starting garrisons.'
+      ? $('#difficulty').value === reality
+        ? 'Historical estimates. Unit mix and posts are fictional.'
+        : 'Reuse the same settings and seed to repeat garrisons.'
       : 'Enter a whole number from 0 to 4294967295.'
     confirm.disabled =
       !valid || !modern.turnLimits.includes(Number(limit.value)) || !$('.choice[aria-pressed=true]')
@@ -192,11 +196,25 @@ function selectNation(id) {
     b.setAttribute('aria-pressed', selected)
     b.tabIndex = selected ? 0 : -1
   }
+  const level = $('#difficulty').value
+  const scaled = $('#map-rules').value === 'provinces' || level === reality
+  const budget = orderPlan($('#map-rules').value === 'provinces' ? districts[id].length : null)
+  const n = scaled ? initialForce(id, id, level) : 12
+  const referenceLine =
+    level === reality
+      ? 'Factbook · ' + reference(id) + '. One division per 20,000, minimum two.'
+      : scaled && headStart(id, level)
+        ? 'Small nation boost · +40 credits, +12 industry, +25 influence.'
+        : r.near.length === 1
+          ? 'Your only route leads to ' + name(r.near[0]) + '.'
+          : r.land.length
+            ? 'Expand by treaty or force.'
+            : 'Sea crossings cost 12 credits before escorts.'
   $('#country-summary').innerHTML =
     `<div class="country-name">${flag(id)}<div><small style="color:${modern.colors[id]}">${minor ? 'Minor nation' : 'Major power'} · ${continent(id)}</small><strong>${name(id)}</strong></div></div>
  <canvas width="720" height="314" aria-label="Capital location of ${r.capital}"></canvas>
  <div class="country-facts"><b>${r.capital}</b><span>${$('#map-rules').value === 'provinces' ? districts[id].length + ' provinces · ' : ''}${r.land.length} land · ${r.sea.length} sea</span></div>
- <p>Start with 12 divisions and 3 orders against ${minor ? 20 : 19} rivals. ${r.near.length === 1 ? 'Your only route leads to ' + name(r.near[0]) + '.' : r.land.length ? 'Expand by treaty or force.' : 'Sea crossings cost 12 credits before escorts.'}</p>`
+ <p>${n} divisions · ${budget.total} orders · ${minor ? 20 : 19} rivals. ${referenceLine}</p>`
   locator(id)
   $('[data-act=start]').innerHTML = 'Play as ' + name(id) + icon('ArrowRight')
 }

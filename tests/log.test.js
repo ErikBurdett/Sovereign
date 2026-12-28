@@ -227,7 +227,9 @@ test('v5 migration starts clean and rejects broken objective records or malforme
   old.version = 5
   delete old.sandbox
   delete old.objective
-  assert.deepEqual(restore(old), { ...current, roles: {} })
+  const migrated = restore(old)
+  assert.ok(migrated.local)
+  assert.deepEqual({ ...migrated, local: null }, { ...current, roles: {} })
   for (const bad of [
     { sandbox: 'true' },
     { objective: { key: 'reach', earned: 2 } },

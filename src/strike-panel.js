@@ -61,7 +61,7 @@ function mission(s, kind, from, id) {
     .join(' · ')
   return `<section class="strike-card" data-mission="${kind}">
     <h3>${icon(kind === 'drone' ? 'ScanLine' : 'Plane', 18)} ${title}</h3>
-    <p>${kind === 'drone' ? 'Adjacent target · Damage and reconnaissance' : 'Supplied airfield · Damage and suppression'}</p>
+    <p>${kind === 'drone' ? 'Range ' + strikeRange(s.factions[s.player], s.map[from], kind) + ' · Damage and reconnaissance' : 'Supplied airfield · Damage and suppression'}</p>
     ${fx ? '<div class="strike-effect">' + fx + '</div>' : ''}
     <div class="strike-cost">${price}</div>
     ${btn(orderCommand(order), ok ? 'Launch ' + title.toLowerCase() : reason, 'order', '', !ok)}
@@ -78,7 +78,14 @@ export function strikePanel(s, target, origin) {
       name(a).localeCompare(name(b)),
   )
   const targets = (from) =>
-    [...reach(from, airfield(s.map[from]) ? strikeRange(f, s.map[from], 'bomb') : 1).keys()]
+    [
+      ...reach(
+        from,
+        airfield(s.map[from])
+          ? strikeRange(f, s.map[from], 'bomb')
+          : strikeRange(f, s.map[from], 'drone'),
+      ).keys(),
+    ]
       .filter((id) => s.map[id].owner !== s.player)
       .sort((a, b) => Number(visible(s, b)) - Number(visible(s, a)) || name(a).localeCompare(name(b)))
   const from = bases.includes(origin)

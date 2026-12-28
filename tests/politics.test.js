@@ -229,7 +229,9 @@ test('v4 preserves live trade and air missions and resumes with settled borders'
   legacy.version = 4
   for (const t of Object.values(legacy.map)) delete t.unrest
   for (const k of ['allies', 'hostilities', 'proposal']) delete legacy[k]
-  assert.deepEqual(restore(legacy), { ...s, roles: {} })
+  const migrated = restore(legacy)
+  assert.ok(migrated.local)
+  assert.deepEqual({ ...migrated, local: null }, { ...s, roles: {} })
   for (const mutate of [
     (v) => (v.map.FRA.unrest = 61),
     (v) => (v.map.BEL.unrest = 60),

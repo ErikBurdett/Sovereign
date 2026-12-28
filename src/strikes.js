@@ -8,7 +8,7 @@ export const strikeOrders = new Set(['drone', 'bomb'])
 export const strikeName = (kind) => (kind === 'bomb' ? 'Bombing run' : 'Drone strike')
 export function reserves(f, turn) {
   const { capacity } = modern.strikes
-  const munitions = 1 + Number(f.tech.includes('magazines'))
+  const munitions = 1 + Number(f.tech.includes('magazines')) + Number(f.tech.includes('print'))
   const kits = Number(turn % 2 === 0 || f.tech.includes('fabrication'))
   return {
     munitions: Math.min(capacity.munitions - f.munitions, munitions),
@@ -58,7 +58,7 @@ export function suppression(s, id, p) {
 }
 export function strikeRange(f, t, kind) {
   return kind === 'drone'
-    ? 1
+    ? 1 + Number(f.tech.includes('relay'))
     : 2 + Number(t.upgrades.includes('airfield')) + Number(f.tech.includes('range'))
 }
 

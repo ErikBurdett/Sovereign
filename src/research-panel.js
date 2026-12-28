@@ -1,10 +1,41 @@
+import { controlled, orderResearch, orderGain } from './orders.js'
 import { modern } from './modern.js'
-import { pathTo, projectCost, prerequisites } from './technology.js'
+import { pathTo, projectCost, prerequisites, sciencePrice, foundation } from './technology.js'
 import { icon } from './icons.js'
 import { orderCommand, number, btn } from './controls.js'
 import { quote } from './engine.js'
 
 const glyphs = {
+  storage: 'BatteryCharging',
+  district: 'Sun',
+  island: 'Zap',
+  smallreactor: 'Orbit',
+  stellar: 'Sun',
+  fiber: 'Network',
+  civic: 'Users',
+  telemetry: 'Radar',
+  cloud: 'Radio',
+  holo: 'Waypoints',
+  convoy: 'Ship',
+  hydro: 'World',
+  shipping: 'Boxes',
+  landingcraft: 'Plane',
+  dock: 'Factory',
+  relay: 'Satellite',
+  solar: 'Sun',
+  lunar: 'Moon',
+  skyhook: 'Orbit',
+  mirrors: 'ScanLine',
+  vertical: 'Wheat',
+  carbon: 'Leaf',
+  coral: 'Shield',
+  mycelium: 'Network',
+  accord: 'World',
+  micro: 'Cpu',
+  print: 'Factory',
+  medbots: 'HeartPulse',
+  ghost: 'Radar',
+  command: 'Waypoints',
   magazines: 'Boxes',
   range: 'Plane',
   fabrication: 'Factory',
@@ -36,10 +67,10 @@ const glyphs = {
   siege: 'Target',
   mobility: 'Waypoints',
 }
-export function researchTracker(f, target, rate) {
+export function researchTracker(f, target, rate, s) {
   const next = pathTo(f.tech, target)[0]
   if (!next) return ''
-  const gap = modern.tech[next][2] - f.science
+  const gap = sciencePrice(s, s.player, next) - f.science
   const status = gap <= 0 ? 'Ready' : Math.ceil(gap / rate) + 't'
   return btn(
     'panel:Research',
@@ -51,11 +82,26 @@ export function researchTracker(f, target, rate) {
 export function researchPanel(s, target, rate) {
   const { tech: known, science } = s.factions[s.player]
   const path = pathTo(known, target)
-  const cost = projectCost(known, target)
+  const cost = projectCost(known, target, s)
   const wait = Math.ceil(Math.max(0, cost - science) / rate)
   const title = (k) => modern.tech[k][0]
+  const n = controlled(s)
   const node = (key) => {
-    const [name, desc, price] = modern.tech[key]
+    const [name, effect] = modern.tech[key]
+    const bonus = orderResearch[key]
+    const gain = orderGain(key, n)
+    const desc = !bonus
+      ? effect
+      : (gain === 2 ? '+2 orders' : '+1 order') +
+        ' per turn' +
+        (s.local
+          ? gain === 2
+            ? ' at ' + bonus + '+ provinces'
+            : ', +2 at ' + bonus + ' provinces'
+          : '') +
+        '. ' +
+        effect
+    const price = sciencePrice(s, s.player, key)
     const done = known.includes(key)
     const order = { kind: 'research', key }
     const check = quote(s, order)
@@ -78,15 +124,24 @@ export function researchPanel(s, target, rate) {
     return `<article data-tech="${key}" class="tech ${done ? 'learned' : check.ok ? 'ready' : ''} ${path.includes(key) ? 'planned' : ''}">
     <button class="discovery" data-act="${check.ok ? orderCommand(order) : pin}" title="${hint}" ${done ? 'disabled' : ''}>
      <span>${icon(glyphs[key], 17)}<b>${name}</b>${done ? icon('Check', 17) : number('science', price)}</span>
-     <small>${check.ok ? '<b class="research-now">Research now</b> ' : ''}${desc}${unlocks.length ? ' Opens ' + unlocks.join(' and ') + '.' : ''}</small>
+     <small>${prerequisites(key).some((req) => !known.includes(req)) && modern.branches.slice(6).some((b) => b[3][0] === key) ? '<b class="tech-gate">' + missing.join(' + ') + ' → </b>' : ''}${check.ok ? '<b class="research-now">Research now</b> ' : ''}${desc}${unlocks.length ? ' Opens ' + unlocks.join(' and ') + '.' : ''}</small>
     </button>
     ${done ? '<strong>Researched</strong>' : `<button class="plan-tech" data-act="${pin}" aria-pressed="${key === target}" title="${key === target ? 'Clear goal' : 'Trace path to ' + name}">${icon(key === target ? 'Pin' : missing.length ? 'Lock' : 'Waypoints', 12)} ${key === target ? 'Tracked' : missing.length ? 'Trace path' : check.ok ? 'Set goal' : price > science ? 'Need ' + (price - science) + ' more' : 'Trace path'}</button>`}
    </article>`
   }
+  const epochs = { 0: 'Modern systems', 6: 'National strengths', 9: 'Near future' }
+  const foundationNote = (branch) => {
+    const detail = foundation(s, s.player, branch)
+    return detail ? '<small class="foundation">−20% science · ' + detail + '</small>' : ''
+  }
   const branches = modern.branches
     .map(
-      ([name, glyph, color, keys]) => `<section class="branch" style="--branch:${color}">
+      (
+        [name, glyph, color, keys],
+        i,
+      ) => `${epochs[i] ? '<div class="epoch" id="era-' + i + '">' + epochs[i] + (i === 6 ? '<small>Factbook advantages reduce science costs where available.</small>' : i === 9 ? '<small>Speculative technologies · complete both paths to reach the final project.</small>' : '') + '</div>' : ''}<section class="branch" style="--branch:${color}">
     <div>${icon(glyph, 18)} ${name}<b>${keys.filter((k) => known.includes(k)).length} / ${keys.length}</b></div>
+    ${foundationNote(name)}
     <div class="nodes">${keys.map(node).join('')}</div>
  </section>`,
     )
@@ -98,7 +153,7 @@ export function researchPanel(s, target, rate) {
     )
     .join('')
   const info = path.length
-    ? `<b>${title(target)} · ${cost} science · ${wait ? wait + (wait === 1 ? ' turn' : ' turns') + ' at current income' : 'funded'}</b><span>${path.map(title).join(' → ')}</span><button data-act="pin:" aria-label="Clear goal">${icon('X', 16)}</button>`
+    ? `<b>${title(target)} · ${cost} science · ${wait ? wait + (wait === 1 ? ' turn' : ' turns') + ' at current income' : 'funded'}</b><span>${path.map(title).join(' → ')}</span><button class="jump-next" data-act="focusTech:${path[0]}">Next step ${icon('ArrowRight', 14)}</button><button data-act="pin:" aria-label="Clear goal">${icon('X', 16)}</button>`
     : '<span>Select a bright card to research immediately. Trace a path to plan ahead. Research costs no orders.</span>'
   return `<div class="lab-info"><b>${number('science', science)} +${rate} / turn</b><b>${known.length} / ${Object.keys(modern.tech).length} learned</b></div>
  <div class="lab-plan">${icon('Waypoints', 16)}${info}</div><div class="jump-tech">${jump}</div><div class="branches">${branches}</div>`

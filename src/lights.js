@@ -1,5 +1,7 @@
+import { assignments, provinces } from './provinces.js'
+import { districtPath } from './province-map.js'
 import positions from '../assets/positions.json' with { type: 'json' }
-import { modern, name } from './modern.js'
+import { modern, name, regions } from './modern.js'
 import { visible } from './engine.js'
 import { roleOf } from './divisions.js'
 import { fronts, ranks, slots } from './formations.js'
@@ -22,8 +24,10 @@ export function divisionLights() {
       const own = owner === s.player
       if (!own && alt > 0.68) continue
       const enemies = fronts(s, id)
-      const sites = positions[id].map(xy)
-      const count = Math.min(roster.length, sites.length, alt > 0.68 ? 10 : 32)
+      const sites = s.local ? [] : positions[id].map(xy)
+      const count = Math.min(roster.length, s.local ? 32 : sites.length, alt > 0.68 ? 10 : 32)
+      const stations = s.local ? assignments(s, id, count) : []
+      const offsets = new Map()
       const inside = (x, y) => ctx.isPointInPath(path, x * scale, y * scale, 'evenodd')
       const usable = (x, y) =>
         x > 9 &&
@@ -32,13 +36,35 @@ export function divisionLights() {
         y <= innerHeight - (innerWidth > 700 ? 114 : 92) &&
         inside(x, y) &&
         space(x, y, 15, 15)
-      const groups = (enemies.length ? enemies : [null]).map((enemy) => ({
+      const groups = (s.local ? [] : enemies.length ? enemies : [null]).map((enemy) => ({
         enemy,
         seats: slots(ranks(id, enemy, xy, inside, sites), enemy),
       }))
       let spare = 0
       for (let i = 0; i < count; i++) {
         let pt, front
+        const post = stations[i]
+        if (post != null) {
+          const d = provinces[post]
+          const [a, b, z] = xy(d.at)
+          if (z <= 0 || a < -50 || a > innerWidth + 50 || b < -50 || b > innerHeight + 50) continue
+          const boundary = districtPath(post, path, xy, innerWidth)
+          front = enemies.find((n) => d.near.some((j) => provinces[j].country === n)) || enemies[0]
+          const target = front && xy(regions[front].anchor)
+          const angle = target ? Math.atan2(target[1] - b, target[0] - a) : 0
+          // Never spill a light across a provincial border to fill the display.
+          // The atlas lists the full force even on a crowded or distant map.
+          let k = offsets.get(post) || 0
+          for (; k < 42 && !pt; k++) {
+            const radius = k ? 9 * Math.sqrt(k) : 0
+            const x = a + radius * Math.cos(2.4 * k + angle),
+              y = b + radius * Math.sin(2.4 * k + angle)
+            if (ctx.isPointInPath(boundary, x * scale, y * scale, 'evenodd') && usable(x, y))
+              pt = [x, y, angle]
+          }
+          offsets.set(post, k)
+          if (!pt) continue
+        }
         for (let offset = 0; offset < groups.length && !pt; offset++) {
           const group = groups[(i + offset) % groups.length]
           let next
@@ -75,17 +101,20 @@ export function divisionLights() {
           old.x !== x ||
           old.y !== y ||
           old.id !== id ||
+          old.post !== post ||
           old.front !== line ||
           old.owner !== owner
         ) {
           node.className = 'point' + (own ? ' ours' : '') + (line ? ' deployed' : '')
           node.dataset.site = id
+          if (post != null) node.dataset.province = post
+          else delete node.dataset.province
           node.dataset.front = line
           node.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--role:${troop.tone};--nation:${modern.colors[owner || id]};--facing:${angle}rad`
           if (
             old &&
             !reduced.matches &&
-            (old.id !== id || old.front !== line) &&
+            (old.id !== id || old.front !== line || old.post !== post) &&
             Math.hypot(old.x - x, old.y - y) < innerWidth * 0.7
           ) {
             node.animate([{ translate: `${old.x - x}px ${old.y - y}px` }, { translate: '0 0' }], {
@@ -104,6 +133,7 @@ export function divisionLights() {
           y,
           id,
           code,
+          post,
           owner,
           front: line,
           text:
@@ -112,6 +142,7 @@ export function divisionLights() {
             troop.name +
             ' · ' +
             name(owner || id) +
+            (post != null ? ' · ' + provinces[post].name : '') +
             (line ? ' · Front facing ' + name(line) : '') +
             '\n' +
             (own ? 'Select to plan a mission' : 'Inspect garrison'),

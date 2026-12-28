@@ -1,0 +1,76 @@
+{
+  "id": "resources",
+  "date": "2026-12-28",
+  "category": "Strategy and research",
+  "title": "An iron workshop in Nord",
+  "summary": "Build a workshop in northern France and it produces four industry each turn. Find oil at home or negotiate a trade pact and the same workshop helps supply your armor.",
+  "request": "Give provinces resources worth trading and defending. Use public data for modern forces and research, adapt orders to the size of a nation and keep long campaigns playable.",
+  "changes": [
+    "Press P and select Resources to find eight goods. Matching sites gain a production bonus. Neighboring producers of different goods in the same country earn an extra unit each. Open Economy to trace a missing supply back to a province or trading partner.",
+    "Provincial campaigns start with four to six orders. The Issue orders panel shows how many you can expect next turn. Control 25, 100, 300 and 800 provinces for one more order at each step. Joint logistics, Automation and Machine command can add two each.",
+    "Close(r) to Reality uses one game division per 20,000 personnel with a minimum of two. Service descriptions guide the mix of eight troop types. Choose Relaxed to give smaller nations more troops, starting resources and time to prepare.",
+    "Zoom in to follow the garrison lights. Breach spends two munitions for a stronger attack on one province. Combined arms opens Breakthrough for a wider advance. Each attacking origin still costs an order.",
+    "Press R to explore 60 technologies across 12 branches. National indicators can reduce the science cost of Power, Networks and Maritime projects by 20%. Follow paths into Orbit, Biosphere and Machines for speculative projects.",
+    "Earlier autosaves and checkpoints gain provinces automatically. Existing armies, player postings, construction and remaining orders carry over. The next turn uses the new budget. You can still choose Classic for a new game."
+  ],
+  "checks": [
+    "Checked the opening order budgets of all 177 playable nations, each research threshold, contested provinces and a two-front invasion. Loaded autosaves and checkpoints from the original v0.1 through v0.10 archives.",
+    "Opened Nord, built its workshop and attacked Hainaut. Checked production, research forecasts, saved goals and controls at widths from 320 to 1,440 pixels.",
+    "Played 400 turns with Japan on Relaxed in Chromium. Replayed 239 player orders and verified 50,609 events across two reloads. The median End turn handler took 16.1 ms over the last 50 turns. The 95th percentile was 20.4 ms. These timings exclude final rendering and asynchronous storage."
+  ],
+  "limits": [
+    "The archived World Factbook supplies 167 national personnel estimates, mostly from 2025. Definitions vary and may include security forces. Ten nations use scenario garrisons. The data does not measure readiness.",
+    "Unit composition, positions, deposits, order thresholds, technology discounts and combat effects are game design choices. The province map uses simplified boundaries and historical names in some places.",
+    "Small provinces can hide individual lights at world scale. The provincial panel lists the full garrison. Phone checks use narrow Chromium windows."
+  ],
+  "next": [
+    "Compare the speed of expansion across different starting nations. Watch for cases where a country gains too much from having many small administrative divisions."
+  ],
+  "views": [
+    [
+      "evidence/resources/materials.jpg",
+      "Resources",
+      "Nord has iron. The highlighted workshop earns four industry per turn."
+    ],
+    [
+      "evidence/resources/reality.jpg",
+      "Starting forces",
+      "France opens with ten game divisions on Close(r) to Reality. The national estimate includes its reference year."
+    ],
+    [
+      "evidence/resources/globe.jpg",
+      "Provincial posts",
+      "France’s lights mark garrisons on the provincial map. The national counter includes the entire roster."
+    ],
+    [
+      "evidence/resources/goods.jpg",
+      "Supply chains",
+      "The Economy panel traces iron to its workshop and shows which resource would complete the motor pool."
+    ],
+    [
+      "evidence/resources/tactics.jpg",
+      "Breach",
+      "Hainaut is the target. Two munitions add 25% to the attack and limit the advance to one province."
+    ],
+    [
+      "evidence/resources/production-phone.jpg",
+      "Workshop",
+      "Nord is producing iron under manual management in the narrow view."
+    ],
+    [
+      "evidence/resources/research.jpg",
+      "National strengths",
+      "France has research discounts in Power, Networks and Maritime. The highlighted path leads to Stellarator fusion."
+    ],
+    [
+      "evidence/resources/future.jpg",
+      "Near future",
+      "Orbit, Biosphere and Machines open projects from satellite relays to Machine command."
+    ],
+    [
+      "evidence/resources/orders.jpg",
+      "Orders",
+      "France holds 101 provinces. Two territorial bonuses bring its opening allowance to six orders. Joint logistics can add two more."
+    ]
+  ]
+}

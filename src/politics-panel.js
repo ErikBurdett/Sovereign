@@ -1,3 +1,4 @@
+import { domestic as domesticGoods, goods } from './resources.js'
 import { tradeYield } from './technology.js'
 import { modern, regions, name } from './modern.js'
 import { owned, capital, pact, quote } from './engine.js'
@@ -227,6 +228,15 @@ export function diplomacy(s, id, choice, independents) {
       : incoming || outgoing
         ? ''
         : allianceDeal(s, q, id, choice) + trade
+    if (s.local && !wait && !incoming && !outgoing) {
+      const supply = [...domesticGoods(s, q)].map((key) => goods[key].name)
+      html +=
+        '<p class="trade-note">' +
+        (left ? 'Shared goods' : 'Potential imports') +
+        ' · ' +
+        (supply.join(', ') || 'No active producers') +
+        '</p>'
+    }
     if (!left) {
       const impact = (issuer, target, n) =>
         n

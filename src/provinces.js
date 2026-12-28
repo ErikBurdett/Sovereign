@@ -1,3 +1,4 @@
+import { deposit, siteAt, extraYield } from './resources.js'
 import atlas from '../assets/provinces.json' with { type: 'json' }
 import { ids, name, regions } from './modern.js'
 import { record } from './activity.js'
@@ -39,6 +40,64 @@ export function posts(s, id) {
   }
   if (reserve && home != null) counts.set(home, reserve)
   return counts
+}
+// Use adjacency and spacing to distribute the roster across fictional posts.
+const deploymentOrder = new Map()
+export function deployPosts(s, id) {
+  const group = districts[id]
+  if (!s.local || group.some((i) => s.local.posts[i])) return
+  const home = headquarters(s, id)
+  const units = s.map[id].units
+  if (units < 2 || home == null) return
+  const stationed = Math.max(1, Math.floor(units * 0.6))
+  const count = Math.min(group.length - 1, Math.ceil(Math.sqrt(stationed * 2)), stationed, 16)
+  if (!deploymentOrder.has(id)) {
+    const available = group.filter((i) => i !== seats[id])
+    const chosen = [seats[id]]
+    const score = (i) => {
+      const border = atlas[i].near.filter((j) => atlas[j].country !== id).length
+      const gap = Math.min(...chosen.map((j) => distance(atlas[i].at, atlas[j].at)))
+      return (
+        Math.min(4, Math.sqrt(gap)) * 3 + Math.min(2, border) * 2 + Math.min(6, atlas[i].near.length)
+      )
+    }
+    while (available.length && chosen.length <= 16) {
+      let best = -1,
+        index
+      for (const [j, i] of available.entries()) {
+        const weight = score(i)
+        if (weight > best) {
+          best = weight
+          index = j
+        }
+      }
+      chosen.push(available.splice(index, 1)[0])
+    }
+    deploymentOrder.set(id, chosen)
+  }
+  const candidates = deploymentOrder
+    .get(id)
+    .filter((i) => i !== home && !s.local.held[i])
+    .slice(0, count)
+  if (!candidates.length) return
+  for (let k = 0; k < stationed; k++) {
+    const i = candidates[k % candidates.length]
+    s.local.posts[i] = (s.local.posts[i] || 0) + 1
+  }
+}
+// Interleave posts for visibility even at the globe's detail cap.
+export function assignments(s, id, limit = s.map[id].units) {
+  const queue = [...posts(s, id)].map(([i, n]) => ({ i, n }))
+  const result = []
+  while (result.length < limit && queue.length) {
+    for (let j = 0; j < queue.length && result.length < limit;) {
+      const post = queue[j]
+      result.push(post.i)
+      if (--post.n === 0) queue.splice(j, 1)
+      else j++
+    }
+  }
+  return result
 }
 export function regroup(s, id) {
   if (!s.local || !id) return
@@ -140,7 +199,11 @@ export function advancePlan(s, a, p = s.player) {
     majority = threshold(id)
   const held = all.filter((i) => s.local.held[i] === p).length
   const count = a.units + (a.support || []).reduce((n, c) => n + c.units, 0)
-  const budget = Math.min(5, 1 + Math.floor(count / 5), Math.ceil(all.length / 10), majority - held)
+  const base = Math.min(5, 1 + Math.floor(count / 5), Math.ceil(all.length / 10))
+  const budget = Math.min(
+    majority - held,
+    a.tactic === 'breach' ? 1 : base + (a.tactic === 'push' ? 2 : 0),
+  )
   const next = new Set([start])
   for (const col of a.support || []) next.add(frontline(s, p, col.from, id)[0])
   const gains = []
@@ -158,7 +221,9 @@ export function lineBonus(s, id, p, from, province) {
     return { field: 0, flank: 0 }
   const target = province ?? frontline(s, p, from, id)[0]
   const field =
-    (s.local.sites[target] === 'fort' ? 3 : 0) + Math.min(4, (posts(s, id).get(target) || 0) * 0.5)
+    (s.local.sites[target] === 'fort'
+      ? 3 + Number(!!s.factions[s.map[id].owner]?.tech.includes('coral'))
+      : 0) + Math.min(4, (posts(s, id).get(target) || 0) * 0.5)
   const flank = atlas[target].near.some((i) => atlas[i].country === from && s.local.posts[i]) ? 15 : 0
   return { field, flank }
 }
@@ -186,11 +251,18 @@ export function settle(s, id, fallen) {
         delete s.local.held[i]
       }
 }
-export function provincialIncome(s, id, totals) {
+export function siteYield(s, i, key, forecast = false) {
+  const tech = s.factions[s.map[atlas[i].country].owner]?.tech || []
+  const base = localWorks[key][2]
+  if (key === 'fort') return base + Number(tech.includes('coral'))
+  return base + (deposit(i).site === key ? extraYield(s, i, tech, forecast) : 0)
+}
+export function provincialIncome(s, id, totals, forecast = false) {
   if (!s.local) return
   for (const i of districts[id]) {
-    const spec = localWorks[s.local.sites[i]]
-    if (spec?.[1] && !s.local.held[i]) totals[spec[1]] += spec[2]
+    const key = siteAt(s, i, forecast)
+    const resource = localWorks[key]?.[1]
+    if (resource && !s.local.held[i]) totals[resource] += siteYield(s, i, key, forecast)
   }
 }
 export function priceLocal(s, a, p, cost) {
@@ -293,7 +365,7 @@ export function develop(s) {
         (k) => atlas[k].country !== id && governor(s, k) && governor(s, k) !== p,
       )
         ? 'fort'
-        : ['mill', 'market', 'school', 'council'][i % 4]
+        : deposit(i).site
       l.jobs[i] = { key, remaining: 2 }
       funded.add(p)
       record(

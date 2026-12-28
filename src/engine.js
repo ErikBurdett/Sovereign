@@ -1,4 +1,7 @@
+import { access, produces, chains } from './resources.js'
+import { reality, initialForce, headStart, seedRoles } from './strength.js'
 import {
+  deployPosts,
   newDistricts,
   validDistricts,
   localOrders,
@@ -84,12 +87,12 @@ import {
   benefit,
   siteCount,
 } from './construction.js'
-import { prerequisites, scanBonus, tradeYield } from './technology.js'
+import { prerequisites, scanBonus, tradeYield, sciencePrice } from './technology.js'
 import { modern as era, ids, regions, name, activePowers, majorIds } from './modern.js'
 export const resources = ['credits', 'industry', 'science', 'influence']
 export const color = (p) => era.colors[p] ?? '#95aabc'
-export const orders = (f) =>
-  3 + Number(f.tech.includes('logistics')) + Number(f.tech.includes('autonomy'))
+import { orders, orderPlan, orderResearch } from './orders.js'
+export { orders }
 export const troopBatch = (f, t, role = 'infantry') =>
   role === 'infantry'
     ? (f.tech.includes('robotics') ? 5 : 3) + (t ? bonus(t, 'barracks') : 0)
@@ -141,7 +144,7 @@ export function fresh(
   if (!era.turnLimits.includes(turnLimit)) throw Error('Invalid campaign length')
   if (!ids.includes(player)) throw Error('Unknown nation')
   const s = {
-    version: 12,
+    version: 13,
     local: provincial ? newDistricts() : null,
     turnLimit,
     strikes: [],
@@ -175,16 +178,20 @@ export function fresh(
         industry: 48,
         science: 24,
         influence: 40,
-        orders: 3,
+        orders: orderPlan(provincial ? districts[p].length : null).total,
         tech: [],
         scans: {},
       }),
   )
+  const scaled = provincial || level === reality
+  if (scaled && headStart(player, level))
+    Object.assign(s.factions[player], { credits: 160, industry: 60, influence: 65 })
   for (const id of ids) {
     const owner = s.factions[id] ? id : null
+    const roll = owner ? 0.5 : rand(s)
     s.map[id] = {
       owner,
-      units: owner ? 12 : 2 + Math.floor(rand(s) * 4),
+      units: scaled ? initialForce(id, player, level, roll) : owner ? 12 : 2 + Math.floor(roll * 4),
       buildings: [],
       upgrades: [],
       queue: [],
@@ -193,11 +200,13 @@ export function fresh(
       unrest: 0,
     }
     raiseInitial(s, id)
-    if (owner)
+    if (scaled) seedRoles(s, id)
+    else if (owner)
       era.initialRoles.forEach((role, i) => {
         s.roles[s.map[id].roster.at(i - era.initialRoles.length)] = role
       })
   }
+  if (s.local) for (const id of ids) deployPosts(s, id)
   log(s, 'Campaign opened. Select a neighboring territory to expand your borders.', player, player)
   return s
 }
@@ -205,7 +214,7 @@ export function fresh(
 export function restore(v) {
   const powers = activePowers(v?.player)
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(v?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(v?.version) ||
     v.era !== era.id ||
     !ids.includes(v.player) ||
     Object.keys(v.factions ?? {}).length !== powers.length ||
@@ -308,9 +317,11 @@ export function restore(v) {
     (!v.extended && v.turn > v.turnLimit)
   )
     return
-  if (v.version < 12) v.local = null
+  // Preserve the national map, rosters and facilities without replaying turns.
+  if (v.version < 12 || (v.version === 12 && v.local === null)) v.local = newDistricts()
   if (!validDistricts(v, powers)) return
-  v.version = 12
+  if (v.version < 13) for (const id of ids) deployPosts(v, id)
+  v.version = 13
   return v
 }
 
@@ -318,22 +329,48 @@ export function income(s, p = s.player, forecast = false) {
   const f = s.factions[p],
     list = owned(s, p)
   const trade = activePowers(s.player).filter((q) => pact(s, p, q) && capital(s, q)).length
+  const links = s.local ? access(s, p, undefined, forecast).active : null
   const cost = list.reduce((t, id) => t + s.map[id].units, 0)
   const totals = {
     credits:
       25 +
       5 * list.length +
+      Number(f.tech.includes('carbon')) * 6 +
       tradeYield(f) * trade +
       (f.tech.includes('autonomy') ? 20 : 0) -
       Math.ceil(cost / 3) -
       sanctionCost(s, p),
-    industry: 10 + list.length,
-    science: 7 + Math.floor(list.length / 2),
-    influence: 6 + (f.tech.includes('networks') ? 8 : 0),
+    industry: 10 + list.length + (f.tech.includes('lunar') ? 8 : 0),
+    science: 7 + Math.floor(list.length / 2) + (links?.has('cells') ? 5 : 0),
+    influence:
+      6 +
+      (f.tech.includes('networks') ? 8 : 0) +
+      (f.tech.includes('accord') ? 6 : 0) +
+      (links?.has('culture') ? 4 : 0),
   }
+  const tech = f.tech
+  if (tech.includes('storage')) totals.industry += 4
+  if (tech.includes('stellar')) totals.industry += 12
+  if (tech.includes('fiber')) totals.science += 4
+  if (tech.includes('cloud')) totals.science += 3 * trade
+  if (tech.includes('holo')) totals.influence += 8
+  const routes = tech.includes('island') ? supply(s, p) : null
   for (const id of list) {
     const t = forecast ? projectedSite(s.map[id]) : s.map[id]
-    provincialIncome(s, id, totals)
+    provincialIncome(s, id, totals, forecast)
+    if (t.buildings.includes('plant') && f.tech.includes('solar')) totals.industry += 3
+    if (t.buildings.includes('plant')) {
+      if (tech.includes('district')) totals.credits += 4
+      if (tech.includes('smallreactor')) totals.science += 4
+    }
+    if (routes && !routes.has(id)) totals.credits += 3
+    if (hasPort(t)) {
+      if (tech.includes('hydro')) totals.science += 3
+      if (tech.includes('dock')) {
+        totals.credits += 5
+        totals.industry += 5
+      }
+    }
     totals.credits += seaIncome(s, id)
     if (t.unrest) totals.credits -= era.recovery.upkeep
     for (const key of t.buildings) {
@@ -352,14 +389,18 @@ function ticker(s, text, id, actor, urgent = false) {
   s.feed.length = Math.min(250, s.feed.length)
 }
 export const integration = (s, id, p) =>
-  25 + s.map[id].units * 4 - (s.factions[p].tech.includes('networks') ? 10 : 0)
+  25 +
+  s.map[id].units * 4 -
+  (s.factions[p].tech.includes('networks') ? 10 : 0) -
+  (s.factions[p].tech.includes('civic') ? 8 : 0)
 function outcomeStats(attack, defense, units, f) {
   const odds = Math.min(1, Math.max(0, (1.2 - defense / attack) / 0.4))
   let losses = Math.min(units - 1, Math.ceil(defense * 0.5))
   if (losses >= 3 && f.tech.includes('medicine')) losses--
+  if (losses >= 2 && f.tech.includes('medbots')) losses--
   return { odds, losses }
 }
-export function power(s, id, p, units, from, divisions, cache, province) {
+export function power(s, id, p, units, from, divisions, cache, province, tactic) {
   const t = s.map[id],
     f = s.factions[p],
     def = s.factions[t.owner]
@@ -367,19 +408,26 @@ export function power(s, id, p, units, from, divisions, cache, province) {
   const port = route && s.map[from].owner === p ? bonus(s.map[from], 'port') : 0
   const routes = supply(s, p, cache)
   const group = composition(s.roles, divisions ?? s.map[from]?.roster.slice(0, units) ?? [])
-  const guards = composition(s.roles, t.roster).guards || 0
-  const fort = bonus(t, 'fort')
+  const defenseGroup = composition(s.roles, t.roster)
+  const guards = defenseGroup.guards || 0
+  const fort = bonus(t, 'fort') + (t.buildings.includes('fort') && def?.tech.includes('coral') ? 2 : 0)
+  const air = cover(s, p, id, routes)
   const supplied = !from || routes.has(from)
   const modifiers = {
     ...lineBonus(s, id, p, from, province),
     guards,
+    coastal: route ? (defenseGroup.coastal || 0) * 2 : 0,
+    aviation: supplied ? (group.aviation || 0) * (air ? 2 : 1) : 0,
+    motor:
+      s.local && supplied && !route && group.armor && access(s, p, cache).active.has('motor') ? 15 : 0,
+    tactic: tactic === 'breach' ? 25 : tactic === 'push' && !f.tech.includes('command') ? -15 : 0,
     suppression: suppression(s, id, p),
     armor: supplied && !route ? group.armor || 0 : 0,
     artillery: t.owner === id || fort ? (group.artillery || 0) * (f.tech.includes('siege') ? 2 : 1) : 0,
     engineers: fort ? (group.engineers || 0) * 1.5 : 0,
     marines: route ? (group.marines || 0) * (f.tech.includes('landing') ? 3 : 1.5) : 0,
     combined: group.infantry && group.armor && f.tech.includes('combined') ? 15 : 0,
-    air: cover(s, p, id, routes),
+    air,
     intercept: t.owner ? cover(s, t.owner, id, supply(s, t.owner, cache)) : 0,
     alliance: mutualDefense(s, id),
     isolation:
@@ -388,6 +436,7 @@ export function power(s, id, p, units, from, divisions, cache, province) {
         : 0,
     port,
     support: route?.attack ?? 0,
+    lift: route && f.tech.includes('landingcraft') ? 10 : 0,
     precision: f.tech.includes('precision') ? 30 : 0,
     recon: f.scans[id] > s.turn ? scanBonus(f) : 0,
     shields: def?.tech.includes('shields') ? 35 : 0,
@@ -396,14 +445,22 @@ export function power(s, id, p, units, from, divisions, cache, province) {
     capital: t.owner === id ? 3 : 0,
   }
   const attack =
-    ((units + modifiers.armor + modifiers.marines + modifiers.artillery + modifiers.engineers) *
+    ((units +
+      modifiers.aviation +
+      modifiers.armor +
+      modifiers.marines +
+      modifiers.artillery +
+      modifiers.engineers) *
       (100 +
         modifiers.flank +
+        modifiers.motor +
+        modifiers.tactic +
         modifiers.combined +
         port +
         modifiers.air -
         modifiers.isolation +
         modifiers.support +
+        modifiers.lift +
         modifiers.precision +
         modifiers.recon)) /
     100
@@ -412,6 +469,7 @@ export function power(s, id, p, units, from, divisions, cache, province) {
     (((t.units + guards) *
       (100 + modifiers.shields + modifiers.blockade + modifiers.intercept + modifiers.alliance)) /
       100 +
+      modifiers.coastal +
       modifiers.field +
       modifiers.fort +
       modifiers.capital)
@@ -423,12 +481,13 @@ export function marchCost(s, p, from, id, move = false) {
     regions[from].sea.includes(id) &&
     !s.factions[p].tech.includes('logistics') &&
     !crossing(s, from, id).covered
-  return (move ? 4 : 10) + (extra ? 12 : 0)
+  return (move ? 4 : s.factions[p].tech.includes('skyhook') ? 5 : 10) + (extra ? 12 : 0)
 }
 // Each axis supplies its own attack strength. Weight crossing defenses by
 // committed headcount so the same defenders and fort are counted only once.
 export function battlePower(s, a, p = s.player, cache) {
-  if (!a.support?.length) return power(s, a.id, p, a.units, a.from, a.divisions, cache, a.province)
+  if (!a.support?.length)
+    return power(s, a.id, p, a.units, a.from, a.divisions, cache, a.province, a.tactic)
   const columns = [a, ...a.support].map(({ from, units, divisions }) => ({
     from,
     units,
@@ -446,7 +505,7 @@ export function battlePower(s, a, p = s.player, cache) {
       Number(weighted((c) => c.modifiers[key]).toFixed(1)),
     ]),
   )
-  for (const key of ['armor', 'marines', 'artillery', 'engineers'])
+  for (const key of ['armor', 'marines', 'artillery', 'engineers', 'aviation'])
     modifiers[key] = sum((c) => c.modifiers[key])
   return { attack, defense, modifiers, columns, ...outcomeStats(attack, defense, units, s.factions[p]) }
 }
@@ -462,18 +521,23 @@ export function quote(s, a, p = s.player, cache) {
   if (s.event !== null && p === s.player) return no('Resolve the cabinet decision')
   if (a.support !== undefined && (kind !== 'attack' || !Array.isArray(a.support)))
     return no('Invalid attack origins')
+  if (a.tactic !== undefined) {
+    if (!s.local || kind !== 'attack' || a.support?.length || !['breach', 'push'].includes(a.tactic))
+      return no('Choose one provincial attack front')
+    if (a.tactic === 'breach') cost.munitions = 2
+    if (a.tactic === 'push' && !f.tech.includes('combined')) return no('Requires Combined arms')
+  }
   if (kind === 'objective') {
     if (p !== s.player || s.objective || !Object.hasOwn(goals, key))
       return no('Choose one regional objective per campaign')
     cost.orders = 0
   } else if (kind === 'research') {
     cost.orders = 0
-    const tech = era.tech[key]
     if (typeof key !== 'string' || !Object.hasOwn(era.tech, key)) return no('Unknown technology')
     if (f.tech.includes(key)) return no('Already researched')
     const missing = prerequisites(key).filter((k) => !f.tech.includes(k))
     if (missing.length) return no('Requires ' + missing.map((k) => era.tech[k][0]).join(' and '))
-    cost.science = tech[2]
+    cost.science = sciencePrice(s, p, key)
   } else {
     if (!t) return no('Unknown territory')
     const ally = t.owner === p
@@ -509,6 +573,9 @@ export function quote(s, a, p = s.player, cache) {
           cost.credits = era.troops[role].credits
           cost.industry =
             era.troops[role].industry - (role !== 'infantry' && f.tech.includes('training') ? 5 : 0)
+          if (f.tech.includes('vertical')) cost.credits -= 3
+          if (s.local && access(s, p, cache).active.has('provisions')) cost.credits -= 4
+          if (role !== 'infantry' && f.tech.includes('micro')) cost.industry -= 4
           if (!f.tech.includes('resupply') && !supply(s, p, cache).has(id)) {
             cost.credits += era.air.extraRecruit.credits
             cost.industry += era.air.extraRecruit.industry
@@ -553,7 +620,7 @@ export function quote(s, a, p = s.player, cache) {
           break
         case 'scan':
           if (ally || f.scans[id] > s.turn) return no('Already covered')
-          cost.credits = f.tech.includes('drones') ? 4 : 8
+          cost.credits = (f.tech.includes('drones') ? 4 : 8) - (f.tech.includes('telemetry') ? 2 : 0)
           break
         default:
           return no('Unknown order')
@@ -628,6 +695,7 @@ export function execute(s, a, p = s.player) {
       case 'research':
         f.tech.push(key)
         text = name(p) + ' developed ' + era.tech[key][0] + '.'
+        if (s.local && orderResearch[key]) text += ' Forecast · ' + orders(s, p) + ' orders next turn.'
         break
       case 'recruit': {
         const n = troopBatch(f, t, key)
@@ -646,8 +714,13 @@ export function execute(s, a, p = s.player) {
         text = units + ' divisions transferred to ' + name(id) + '.'
         break
       case 'scan':
-        f.scans[id] = s.turn + 3
-        text = 'Reconnaissance over ' + name(id) + ' will support attacks for three turns.'
+        f.scans[id] = s.turn + (f.tech.includes('telemetry') ? 4 : 3)
+        text =
+          'Reconnaissance over ' +
+          name(id) +
+          ' will support attacks for ' +
+          (f.scans[id] - s.turn) +
+          ' turns.'
         break
       case 'join':
         settle(s, id)
@@ -660,7 +733,7 @@ export function execute(s, a, p = s.player) {
         const { attack, defense, losses } = forecast
         hostilities(s, p, old)
         won = attack * (0.8 + 0.4 * rand(s)) >= defense
-        const attackLoss = won ? losses : Math.ceil(committed * 0.5)
+        const attackLoss = won ? losses : Math.ceil(committed / (f.tech.includes('ghost') ? 3 : 2))
         const plan = s.local && won ? advancePlan(s, a, p) : null
         const advance = plan && !plan.takes
         const defenseLoss = won && !advance ? t.units : Math.min(t.units - 1, Math.floor(attack * 0.4))
@@ -723,7 +796,9 @@ export function execute(s, a, p = s.player) {
         break
       }
     }
+  if (a.tactic) text += a.tactic === 'breach' ? ' · Breach' : ' · Breakthrough'
   if (s.local) {
+    if (kind === 'join' || contact?.result === 'captured') deployPosts(s, id)
     regroup(s, id)
     if (a.from) regroup(s, a.from)
     for (const col of a.support || []) regroup(s, col.from)
@@ -828,6 +903,8 @@ export function recommend(s, from, id, n, routes = supply(s, s.map[from].owner))
     marines: sea ? 4 : 0,
     engineers: fort ? 4 : t.unrest ? 1 : 0,
     guards: -1,
+    aviation: routes.has(from) ? 3 : 0,
+    coastal: -1,
   }
   const score = (code) => weights[s.roles[code] ?? 'infantry']
   const group = s.map[from].roster
@@ -879,12 +956,21 @@ function ai(s, p) {
     mode === 1
       ? ['bunkers', 'jamming', 'shelters']
       : ['magazines', mode === 0 ? 'range' : 'fabrication']
-  const key = [...priorities[mode], ...airResearch, ...Object.keys(era.tech)].find(
-    (k) => !f.tech.includes(k) && prerequisites(k).every((req) => f.tech.includes(req)),
-  )
-  if (key && f.science >= era.tech[key][2]) execute(s, { kind: 'research', key }, p)
+  const key = [
+    ...priorities[mode],
+    ...airResearch,
+    ...(s.local
+      ? [
+          ['micro', 'print', 'ghost'],
+          ['medicine', 'vertical', 'carbon', 'mycelium'],
+          ['fabrication', 'relay', 'lunar'],
+        ][mode]
+      : []),
+    ...Object.keys(era.tech),
+  ].find((k) => !f.tech.includes(k) && prerequisites(k).every((req) => f.tech.includes(req)))
+  if (key && f.science >= sciencePrice(s, p, key)) execute(s, { kind: 'research', key }, p)
   // Each staff sets aside part of its calendar for consolidation.
-  const interval = { Relaxed: 4, Standard: 3, Veteran: 1 }[s.level]
+  const interval = { Relaxed: 4, Standard: 3, Veteran: 1, [reality]: 3 }[s.level]
   let invasion = s.turn >= 3 && (s.turn + majorIds.indexOf(p)) % interval === 0
   const budget = { Relaxed: 1, Standard: 2, Veteran: 3 }[s.level] ?? 2
   const plan = coalition(s, p)
@@ -902,7 +988,12 @@ function ai(s, p) {
       p,
       true,
     )
-  const allowance = budget + (orders(f) - 3) - Number(!!(signed || counter))
+  const respite = s.local && s.level === 'Relaxed' && headStart(s.player, s.level) && s.turn <= 10
+  // Provincial AI plans against its opening allocation. Classic keeps its
+  // original research priority timing. Diplomacy already paid its order.
+  const spent = Number(!!(signed || counter))
+  const extra = (s.local ? f.orders + spent : orders(s, p)) - 3
+  const allowance = budget + (s.local && s.level === 'Relaxed' ? Math.floor(extra / 2) : extra) - spent
   for (let i = 0; i < allowance && !s.outcome; i++) {
     const approaches = new Map()
     const choices = []
@@ -920,7 +1011,12 @@ function ai(s, p) {
         const province = districts[from].find((j) => s.local.held[j])
         if (province != null) offer({ kind: 'liberate', id: from, province }, 9)
       }
-      const front = adj.filter((id) => s.map[id].owner !== p && !pact(s, p, s.map[id].owner))
+      const front = adj.filter(
+        (id) =>
+          s.map[id].owner !== p &&
+          !(respite && s.map[id].owner === s.player) &&
+          !pact(s, p, s.map[id].owner),
+      )
       const threat = front.some((id) => s.map[id].owner && s.map[id].units >= src.units)
       if (
         src.unrest &&
@@ -932,15 +1028,20 @@ function ai(s, p) {
       if (front.length) {
         const score = (src.units < 6 ? 7 : 3) + (threat ? 2 : 0)
         // Retain line infantry in small garrisons. Prepare specialists for the local front.
-        const role = src.unrest
-          ? 'engineers'
-          : threat
-            ? 'guards'
-            : front.some((id) => regions[from].sea.includes(id))
-              ? 'marines'
-              : front.some((id) => s.map[id].owner === id || s.map[id].buildings.includes('fort'))
-                ? 'artillery'
-                : 'armor'
+        const role =
+          s.local && threat && front.some((n) => regions[from].sea.includes(n))
+            ? 'coastal'
+            : s.local && airfield(src) && routes.has(from) && !threat
+              ? 'aviation'
+              : src.unrest
+                ? 'engineers'
+                : threat
+                  ? 'guards'
+                  : front.some((id) => regions[from].sea.includes(id))
+                    ? 'marines'
+                    : front.some((id) => s.map[id].owner === id || s.map[id].buildings.includes('fort'))
+                      ? 'artillery'
+                      : 'armor'
         const specialist = { kind: 'recruit', id: from, key: role }
         const train =
           s.turn > 2 &&
@@ -1017,7 +1118,18 @@ function ai(s, p) {
         if (!t.owner) offer({ kind: 'join', id }, mode === 1 ? 9 : 7)
         if (units < 2 || (t.owner && !invasion)) continue
         const divisions = recommend(s, from, id, units, routes)
-        const { odds } = power(s, id, p, units, from, divisions, cache)
+        let province, tactic
+        if (s.local) {
+          const targets = frontline(s, p, from, id)
+          province = targets.find((j) => produces(s, j)) ?? targets[0]
+        }
+        let { odds } = power(s, id, p, units, from, divisions, cache, province)
+        if (s.local) {
+          if (odds < 0.56 && f.munitions >= 2) tactic = 'breach'
+          else if (odds > 0.94 && f.tech.includes('combined') && districts[id].length >= 6)
+            tactic = 'push'
+          if (tactic) odds = power(s, id, p, units, from, divisions, cache, province, tactic).odds
+        }
         if (t.owner && allowance - i >= 2) {
           if (!approaches.has(id)) approaches.set(id, [])
           approaches.get(id).push({ from, units, odds, divisions })
@@ -1025,7 +1137,7 @@ function ai(s, p) {
         if (odds < 0.56) continue
         const aggression = t.owner ? (mode === 0 ? 1 : -1) : 0
         offer(
-          { kind: 'attack', from, id, units, divisions },
+          { kind: 'attack', from, id, units, divisions, ...(s.local ? { province, tactic } : {}) },
           6 + odds + aggression - (s.turn < 4 && t.owner ? 4 : 0),
         )
       }
@@ -1141,7 +1253,16 @@ export function endTurn(s) {
     if (facility && t.owner === s.player)
       completed.push({ id, text: facility + ' completed in ' + name(id) + '.' })
   }
+  const beforeWorks = s.local && recording(s) ? access(s).active : null
   develop(s)
+  if (beforeWorks) {
+    const after = access(s).active
+    for (const c of chains)
+      if (after.has(c.key) !== beforeWorks.has(c.key))
+        record(s, 'economy', c.name + (after.has(c.key) ? ' online · ' + c.effect : ' offline.'), {
+          actor: s.player,
+        })
+  }
   const incomePlayer = income(s)
   for (const p of activePowers(s.player)) {
     if (!capital(s, p)) continue
@@ -1154,7 +1275,7 @@ export function endTurn(s) {
     if (recording(s))
       record(s, 'economy', 'Income · ' + amounts(delta), { actor: p, hidden: p !== s.player })
     recover(s, p, log)
-    f.orders = orders(f)
+    f.orders = orders(s, p)
   }
   reportProgress(s, objectiveBefore, log)
   rewardObjective(s, log)

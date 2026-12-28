@@ -112,7 +112,7 @@ test('logistics removes the sea surcharge, operations expand', () => {
   assert.equal(quote(s, a).cost.credits, 22)
   f.science = 100
   for (const key of ['robotics', 'logistics']) assert.ok(execute(s, { kind: 'research', key }).ok)
-  assert.equal(orders(f), 4)
+  assert.equal(orders(s), 4)
   assert.equal(f.orders, 3)
   assert.equal(quote(s, a).cost.credits, 10)
 })

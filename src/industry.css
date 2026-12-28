@@ -1,0 +1,280 @@
+.atlas-layers {
+  display: flex;
+  position: absolute;
+  gap: 5px;
+  left: 16px;
+  bottom: 16px;
+  max-width: calc(100% - 88px);
+  align-items: center;
+}
+#province-atlas #goods-filter {
+  width: auto;
+  max-width: 55%;
+  margin: 0;
+  height: 36px;
+  background: #081724f2;
+  font: 500 13px Host;
+}
+#province-atlas .atlas-layers button {
+  color: #9cf6d9;
+  background: #0d302ff5;
+}
+#province-atlas .atlas-caption {
+  bottom: 62px;
+  max-width: 65%;
+}
+.goods-key,
+.local-tactics,
+.trade-chains .chain > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.goods-key {
+  margin-bottom: 12px;
+}
+#province-atlas .goods-key button,
+#province-atlas .local-tactics button {
+  font: 520 13px Host;
+  padding: 6px 9px;
+  gap: 6px;
+  min-height: 32px;
+}
+#province-atlas .goods-key .lit,
+#province-atlas .local-tactics .on {
+  background: #b5ffdf;
+  color: #081822;
+}
+.goods-key i,
+.good i {
+  display: inline-flex;
+}
+#province-atlas .goods-key .lit i {
+  color: #0d3436 !important;
+}
+.resource-info,
+.chain,
+.force-source {
+  border: 1px solid #97bbd434;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.resource-info {
+  border-color: color-mix(in srgb, var(--good) 29%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--good) 10%, #0c1b29), #0c1b29);
+}
+.resource-info > div,
+.chain > b,
+.epoch,
+.foundation,
+.jump-next {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.resource-info > div {
+  color: var(--good);
+}
+.resource-info small,
+.force-source,
+.chain small,
+.epoch small {
+  font-size: 12px;
+  color: #b2c7d7;
+  font-weight: 450;
+}
+.resource-info div small {
+  margin-left: auto;
+}
+.resource-info p {
+  margin: 5px 0;
+  color: #fff;
+}
+#province-atlas .best-site {
+  border-color: #76e0b78c;
+  background: #123734;
+}
+#province-atlas .best-site svg,
+#province-atlas .best-site small {
+  color: var(--mint);
+}
+.local-tactics {
+  margin: 12px 0 6px;
+}
+.local-tactics button,
+.chain button {
+  flex: 1;
+}
+#province-atlas .local-tactics button {
+  min-width: 0;
+  flex: auto;
+  padding: 6px 4px;
+}
+.tactic-detail {
+  color: #f9ca8e !important;
+}
+#panel .chain .good {
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #13273b;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#panel .chain .good:hover {
+  border-color: var(--blue);
+}
+.chain small {
+  display: block;
+  margin-top: 4px;
+}
+.chain.active,
+.chain.active > b {
+  border-color: #7cf7c75e;
+  color: #92f1c5;
+}
+.chain .supplied small {
+  color: #8df6c9;
+}
+.chain > b {
+  font: 600 14px Host;
+  margin-bottom: 9px;
+}
+.chain > small {
+  padding-top: 4px;
+}
+.epoch {
+  grid-column: 1/-1;
+  color: #ddeefe;
+  font-size: 16px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.epoch small {
+  margin-left: auto;
+}
+.foundation,
+.tech-gate {
+  color: var(--branch);
+  font-weight: 500;
+  font-size: 12px;
+}
+.foundation {
+  margin: -3px 0 8px;
+}
+.lab-plan {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.lab-plan .jump-next {
+  background: #174338;
+  color: #a4f3cc;
+  padding: 6px 9px;
+  white-space: nowrap;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.lab-plan span {
+  flex: 1;
+  min-width: min(100%, 220px);
+}
+.jump-tech button:nth-child(n + 10) {
+  background: #b99cff17;
+}
+#panel .recruits {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#panel .recruits button {
+  font-size: 12px;
+  padding: 6px 2px;
+}
+#picker #difficulty {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .atlas-layers {
+    bottom: 6px;
+    left: 7px;
+    max-width: calc(100% - 14px);
+  }
+  #province-atlas .atlas-caption {
+    display: none;
+  }
+  #province-atlas .atlas-layers button,
+  #province-atlas #goods-filter {
+    font-size: 12px;
+    min-height: 31px;
+    height: 31px;
+    padding: 4px 8px;
+  }
+  .epoch small {
+    margin: 0;
+  }
+  #panel .recruits button {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .lab-plan b {
+    white-space: normal;
+    min-width: 0;
+  }
+}
+@media (max-width: 360px) {
+  #panel .recruits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.order-forecast {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #75d5ff40;
+  background: linear-gradient(130deg, #17415a70, #14293a50);
+}
+.order-forecast strong,
+.order-study {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+  font-size: 15px;
+}
+.order-forecast > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0 9px;
+}
+.order-forecast span,
+.order-forecast small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.order-forecast span b {
+  display: block;
+  font: 18px Mono;
+  color: white;
+}
+.order-study {
+  width: 100%;
+  margin-top: 11px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  font-size: 14px;
+  background: none;
+  color: var(--blue);
+}
+.order-study b {
+  margin-left: auto;
+}
+.order-study:hover {
+  color: white;
+}
+.tech .discovery:focus {
+  outline: 2px solid var(--branch);
+  outline-offset: -2px;
+}

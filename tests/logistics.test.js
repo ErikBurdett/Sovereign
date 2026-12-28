@@ -171,7 +171,9 @@ test('v3 preserves active fleets and new saves validate the route and replay dec
   const old = structuredClone(s)
   old.version = 3
   for (const t of Object.values(old.map)) delete t.wing
-  assert.deepEqual(restore(old), { ...s, roles: {} })
+  const migrated = restore(old)
+  assert.ok(migrated.local)
+  assert.deepEqual({ ...migrated, local: null }, { ...s, roles: {} })
   s.map.FRA.buildings.push('airfield')
   move(s, fly('cover', 'GBR'))
   const loaded = restore(JSON.parse(JSON.stringify(s)))

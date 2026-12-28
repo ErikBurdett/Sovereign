@@ -131,7 +131,7 @@ test('Old saves receive stores once, current saves preserve spent slots and reje
     delete f.munitions
     delete f.kits
   }
-  assert.equal(restore(s).version, 12)
+  assert.equal(restore(s).version, 13)
   assert.ok(Object.values(s.factions).every((f) => f.munitions === 4 && f.kits === 2))
   execute(s, drone)
   const fromDisk = restore(JSON.parse(JSON.stringify(s)))

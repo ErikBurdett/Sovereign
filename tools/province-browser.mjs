@@ -24,13 +24,18 @@ export async function checkProvinces(page, screen) {
     await press('manual:all')
     assert.equal(Object.keys((await game(p)).local.manual).length, 101)
     await press('auto:all')
+    const opening = await game(p)
+    const amount = Math.floor(
+      (opening.map.FRA.units - districts.FRA.reduce((n, i) => n + (opening.local.posts[i] || 0), 0)) *
+        0.5,
+    )
     await press('march')
     await p.locator('#local-map [data-area="' + nord + '"]').click()
     assert.equal(await p.inputValue('#local-province'), String(nord))
     await press('share:50')
     await screen(p, 'march', true)
     await press('confirm')
-    assert.equal((await game(p)).local.posts[nord], 6)
+    assert.equal((await game(p)).local.posts[nord], (opening.local.posts[nord] || 0) + amount)
     await press('work:mill')
     assert.equal((await game(p)).local.jobs[nord].key, 'mill')
     assert.equal((await game(p)).local.manual[nord], true)
@@ -43,7 +48,7 @@ export async function checkProvinces(page, screen) {
     const position = await game(p)
     assert.equal(position.map.BEL.owner, null)
     assert.equal(Object.keys(position.local.held).length, 2)
-    assert.equal(position.factions.FRA.orders, 0)
+    assert.equal(position.factions.FRA.orders, 3)
     await screen(p, 'advance', true)
     await p.reload()
     await p.waitForSelector('body[data-ready]')

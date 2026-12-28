@@ -54,7 +54,7 @@ export async function checkFirstVisit(page, screen) {
     assert.equal(game.player, 'BEL')
     assert.equal(game.level, 'Veteran')
     assert.equal(game.startSeed, 4301)
-    assert.deepEqual(game.map, fresh('BEL', 'Veteran', 4301).map)
+    assert.deepEqual(game.map, fresh('BEL', 'Veteran', 4301,60,true).map)
     await p.click('[data-act=settings]')
     assert.match(await p.innerText('dialog[open]'), /Seed 4301/)
     await p.click('[data-act=save]')

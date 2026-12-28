@@ -1,7 +1,13 @@
+import { reference } from './strength.js'
+import { deposits, deposit, goods, produces } from './resources.js'
+import { resourceCard } from './resource-panel.js'
+import { mix } from './force-panel.js'
 import { geometry, mapContent } from './province-map.js'
 import {
   provinces,
   seats,
+  siteYield,
+  assignments,
   districts,
   posts,
   localWorks,
@@ -11,7 +17,7 @@ import {
   threshold,
 } from './provinces.js'
 import { regions, name, ids, calendar } from './modern.js'
-import { quote, battlePower, recommend, visible, capital } from './engine.js'
+import { orders, quote, battlePower, recommend, visible, capital } from './engine.js'
 import { flag } from './controls.js'
 import { icon } from './icons.js'
 import { record } from './activity.js'
@@ -34,7 +40,7 @@ const industryGlyphs = {
   council: 'influence',
 }
 const title = (i) => provinces[i].name
-export function provinceAtlas(s, start, source, issue, end, leave) {
+export function provinceAtlas(s, start, source, issue, end, leave, initialFilter = '') {
   const root = document.createElement('dialog')
   root.id = 'province-atlas'
   root.setAttribute('aria-label', 'Provincial command')
@@ -43,6 +49,8 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
   const p = s.player,
     l = s.local,
     f = s.factions[p]
+  let filter = initialFilter,
+    tactic = ''
   let id,
     pick,
     from,
@@ -61,16 +69,24 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
     regions[id].near.filter((n) => s.map[n].owner === p).sort((a, b) => s.map[b].units - s.map[a].units)
   function open(next, origin) {
     id = next
+    tactic = ''
+    if (filter && filter !== 'all' && !districts[id].some((i) => deposits[i] === filter)) filter = 'all'
     from = origins().includes(origin) ? origin : own() ? null : origins()[0]
     line = from && !own() ? frontline(s, p, from, id) : []
     pick = line[0] ?? (own() ? headquarters(s, id) : seats[id])
+    if (filter && filter !== 'all')
+      pick =
+        districts[id].find((i) => deposits[i] === filter && produces(s, i)) ??
+        districts[id].find((i) => deposits[i] === filter) ??
+        pick
     moving = null
     amount = 0
     geo = geometry(id)
     zoom = 1
     cx = 480
     cy = 344
-    render()
+    if (filter && filter !== 'all') target(pick, true)
+    else render()
   }
   function frame() {
     const svg = $('#local-map')
@@ -78,7 +94,7 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
   }
   function draw() {
     const svg = $('#local-map')
-    svg.innerHTML = mapContent(s, geo, id, pick, line, moving, from, zoom)
+    svg.innerHTML = mapContent(s, geo, id, pick, line, moving, from, zoom, filter)
     frame()
   }
   function target(i, focus = false) {
@@ -167,6 +183,17 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
         `<div class="line-count"><b>Divisions</b><output id="local-amount">${amount} / ${maximum}</output></div>
         <input aria-label="Divisions to send" id="local-units" type="range" min="1" max="${maximum}" value="${amount}">
         <div class="local-presets">${[25, 50, 75, 100].map((n) => button('share:' + n, n === 100 ? 'Max' : n + '%')).join('')}</div>
+        ${
+          internal || own()
+            ? ''
+            : `<div class="local-tactics">${[
+                ['', 'Advance'],
+                ['breach', 'Breach'],
+                ['push', 'Breakthrough'],
+              ]
+                .map(([v, label]) => button('tactic:' + v, label, tactic === v ? 'on' : ''))
+                .join('')}</div>`
+        }
         <div id="local-estimate"></div>${internal || own() ? button('cancel', 'Cancel move', 'plain-local') : ''}`
       )
     }
@@ -180,27 +207,34 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
       ? button('march', icon('Waypoints') + 'Move troops', 'compact')
       : button('bring', icon('ArrowRight') + 'Send troops here', 'compact')
     return `<div class="line-count"><span>${icon('Military')} <b>${n}</b> stationed</span>${move}</div>
+    ${n ? mix(s.roles, stationed(), true) : ''}
     <div class="line-count"><b>Management</b><div class="local-switch">${button('auto', 'Auto', !manual ? 'on' : '')}${button('manual', 'Manual', manual ? 'on' : '')}</div></div>
     <p>${manual ? 'Choose the site yourself.' : 'One free project per nation every three turns. Governors only use vacant sites.'}</p>
-    <div class="local-current">${job ? icon('Clock3') + localWorks[job.key][0] + ' · ' + job.remaining + ' turn' + (job.remaining === 1 ? '' : 's') + ' left' : works ? icon(industryGlyphs[l.sites[pick]]) + works[0] + ' · +' + works[2] + ' ' + works[3] : 'Vacant site'}</div>
+    <div class="local-current">${job ? icon('Clock3') + localWorks[job.key][0] + ' · ' + job.remaining + ' turn' + (job.remaining === 1 ? '' : 's') + ' left' : works ? icon(industryGlyphs[l.sites[pick]]) + works[0] + ' · +' + siteYield(s, pick, l.sites[pick]) + ' ' + works[3] : 'Vacant site'}</div>
     ${
       job
         ? ''
         : `<div class="line-count"><b>${works ? 'Replace site' : 'Build locally'}</b><span>${icon('credits', 14)}16 ${icon('industry', 14)}6 ${icon('orders', 14)}1</span></div>
     <div class="local-works">${Object.entries(localWorks)
-      .map(([key, [label, , gain, detail]]) => {
+      .sort(([a], [b]) => Number(b === deposit(pick).site) - Number(a === deposit(pick).site))
+      .map(([key, [label, , , detail]]) => {
+        const gain = siteYield(s, pick, key)
         const q = quote(s, { kind: 'develop', id, province: pick, key })
         return button(
           'work:' + key,
           icon(industryGlyphs[key]) +
             `<b>${label}</b><small>${q.ok ? '+' + gain + ' ' + detail : q.reason}</small>`,
-          '',
+          key === deposit(pick).site ? 'best-site' : '',
           !q.ok,
         )
       })
       .join('')}</div><p>Two turns to build. Choosing a project switches this province to manual.</p>`
     }
     <div class="local-bulk">All of ${name(id)} ${button('auto:all', 'Auto') + button('manual:all', 'Manual')}</div>`
+  }
+  function stationed() {
+    const roster = s.map[id].roster
+    return assignments(s, id).flatMap((i, n) => (i === pick ? [roster[n]] : []))
   }
   function estimate() {
     const box = $('#local-estimate')
@@ -218,6 +252,7 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
               id,
               units,
               province: pick,
+              ...(tactic ? { tactic } : {}),
               divisions: recommend(s, from, id, units),
             }
     $('#local-amount').textContent = units + ' / ' + $('#local-units').max
@@ -225,11 +260,30 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
     if (!move) {
       const forecast = battlePower(s, pending)
       const plan = advancePlan(s, pending)
-      preview = `<div class="local-odds"><strong>${Math.round(forecast.odds * 100)}%</strong> victory chance</div>
+      const hint =
+        tactic === 'breach'
+          ? '+25% attack · 2 munitions · one province'
+          : tactic === 'push'
+            ? f.tech.includes('combined')
+              ? 'Up to 2 extra provinces' + (f.tech.includes('command') ? '' : ' · −15% attack')
+              : 'Research Combined arms for deeper advances'
+            : 'Standard advance · no extra cost'
+      preview = `<p class="tactic-detail">${hint}</p><div class="local-odds"><strong>${Math.round(forecast.odds * 100)}%</strong> victory chance</div>
+      <p>Attack ${forecast.attack.toFixed(1)} · Defense ${forecast.defense.toFixed(1)}${forecast.modifiers.motor ? ' · Motor pool +15%' : ''}</p>
       <p>On victory · ${plan.takes ? 'Take ' + name(id) : 'Secure ' + plan.gains.map(title).join(', ') + '. Survivors regroup at the origin.'}</p>
       ${forecast.modifiers.field || forecast.modifiers.flank ? `<p>Local defense +${forecast.modifiers.field} · Flanking +${forecast.modifiers.flank}%</p>` : ''}`
     }
     box.innerHTML = preview + orderButton(pending, move ? 'Move troops' : 'Attack', !move)
+  }
+  function locator() {
+    const counts = {}
+    for (const i of districts[id]) counts[deposits[i]] = (counts[deposits[i]] || 0) + 1
+    return `<select id="goods-filter" aria-label="Resource layer"><option value="">Garrisons</option>${option('all', 'All resources', filter)}${Object.keys(
+      goods,
+    )
+      .filter((k) => counts[k])
+      .map((k) => option(k, goods[k].name + ' · ' + counts[k], filter))
+      .join('')}</select>`
   }
   function render() {
     const d = provinces[pick],
@@ -237,18 +291,34 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
     const controls = operations()
     const neighbors = sorted(regions[id].near)
     const country = sorted(ids)
+    const garrisons = visible(s, id) ? posts(s, id) : new Map()
     const sites = list.filter((i) => l.sites[i]).length
     const lost = list.filter((i) => l.held[i]).length
     root.innerHTML = `<div class="atlas-title">${flag(id)}<div><small>Provincial command</small><select id="local-country" aria-label="Country">${country.map((n) => option(n, name(n), id)).join('')}</select></div>
-      <div class="atlas-wallet">${['credits', 'industry', 'orders'].map((k) => `<span>${icon(k, 16)}${f[k]}</span>`).join('')}</div>
+      <div class="atlas-wallet">${['credits', 'industry', 'orders'].map((k) => `<span title="${k === 'orders' ? 'Orders remaining / forecast for next turn' : k}">${icon(k, 16)}${f[k]}${k === 'orders' ? '/' + orders(s) : ''}</span>`).join('')}</div>
       ${button('close', icon('X'), 'exit-atlas')}</div>
       <div class="atlas-body"><div class="atlas-stage">
       <div class="atlas-key"><span>${list.length} provinces</span><span>${own() ? sites + ' developed' : visible(s, id) ? s.map[id].units + ' divisions' : 'Unscouted'}</span>${lost ? ' <b>' + lost + ' occupied</b>' : ''}</div>
       <svg id="local-map" role="img" aria-label="Map of ${name(id)}" viewBox="0 0 960 688"></svg>
       <div class="atlas-zoom">${button('in', icon('Plus')) + button('out', icon('Minus')) + button('fit', icon('Crosshair'))}</div>
+      <div class="atlas-layers">${locator()}${!filter ? button('goods', icon('Layers', 15) + 'Resources') : button('goods', icon('Military', 15) + 'Troops')}</div>
       <div class="atlas-caption">${moving != null ? 'Select a destination' : from && !own() ? 'Amber · reachable front' : 'Select a province'} · Drag to pan</div>
       </div>
       <div class="local-desk">
+      ${
+        filter
+          ? `<div class="goods-key">${Object.entries(goods)
+              .filter(([k]) => list.some((i) => deposits[i] === k))
+              .map(([k, g]) =>
+                button(
+                  'find:' + k,
+                  '<i style="color:' + g.color + '">' + icon(g.icon, 14) + '</i>' + g.name,
+                  filter === k ? 'lit' : '',
+                ),
+              )
+              .join('')}</div>`
+          : ''
+      }
       <label>${d.kind}${d.seat ? ' · Capital' : ''}<select aria-label="Province" id="local-province">${[
         ...list,
       ]
@@ -257,6 +327,8 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
           option(
             i,
             title(i) +
+              (filter ? ' · ' + deposit(i).name : '') +
+              (garrisons.has(i) ? ' · ' + garrisons.get(i) + ' DIV' : '') +
               (l.held[i]
                 ? ' · ' + name(l.held[i])
                 : !visible(s, id)
@@ -271,7 +343,10 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
         )
         .join('')}</select></label>
       ${feedback ? `<div role="status">${feedback}</div>` : ''}
+      ${moving == null && (!from || filter) ? resourceCard(s, pick, visible(s, id)) : ''}
       ${controls}
+      ${from && !filter ? resourceCard(s, pick, visible(s, id)) : ''}
+      <div class="force-source"><b>National reference · Factbook</b><p>${reference(id)}<br>Game formations and locations are simulated.</p></div>
       <div class="line-count"><b>Neighboring countries</b></div>
       <div class="local-routes">${neighbors.map((n) => button('neighbor:' + n, flag(n) + name(n) + icon('ChevronRight', 14))).join('')}</div>
       </div></div>
@@ -302,6 +377,7 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
     e.stopPropagation()
     feedback = ''
     const { id: key, value } = e.target
+    if (key === 'goods-filter') return locate(value)
     if (key === 'local-country') open(value)
     if (key === 'local-province') target(Number(value), true)
     if (key === 'atlas-origin') open(id, value)
@@ -311,6 +387,14 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
       amount = Number(e.target.value)
       estimate()
     }
+  }
+  function locate(key) {
+    filter = key
+    if (key && key !== 'all') {
+      const matches = districts[id].filter((i) => deposits[i] === key)
+      if (matches.length) return target(matches[(matches.indexOf(pick) + 1) % matches.length], true)
+    }
+    render()
   }
   function resize(n) {
     zoom = Math.min(32, Math.max(0.45, zoom * n))
@@ -366,6 +450,15 @@ export function provinceAtlas(s, start, source, issue, end, leave) {
       return draw()
     }
     if (op === 'in' || op === 'out') return resize(op === 'in' ? 1.6 : 1 / 1.6)
+    if (op === 'tactic') {
+      tactic = key
+      const saved = $('.local-desk').scrollTop
+      render()
+      $('.local-desk').scrollTop = saved
+      return
+    }
+    if (op === 'goods') return locate(filter ? '' : 'all')
+    if (op === 'find') return locate(key)
     if (op === 'home') return open(capital(s))
     if (op === 'neighbor') return open(key, own() ? id : null)
     if (op === 'front') return target(line[0], true)

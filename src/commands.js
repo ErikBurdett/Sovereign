@@ -1,6 +1,6 @@
 import { composition } from './divisions.js'
 import { modern, ids, name, regions } from './modern.js'
-import { resources, visible, owned, capital, quote } from './engine.js'
+import { orders, resources, visible, owned, capital, quote } from './engine.js'
 import { commission } from './construction.js'
 import { goalStatus, reportProgress, goals } from './objectives.js'
 import { record } from './activity.js'
@@ -20,11 +20,14 @@ export const examples = [
   ['upgrade FRA factory', 'Upgrade a facility'],
   ['rush FRA factory', 'Also cancel, prioritize or demolish'],
   ['research robotics', 'Unlock a technology'],
-  ['recruit FRA armor', 'Raise armor, infantry, artillery, marines, guards or engineers'],
+  [
+    'recruit FRA armor',
+    'Raise infantry, armor, artillery, marines, aviation, coastal, guards or engineers',
+  ],
   ['join CHE', 'Integrate an independent neighbor'],
   ['scan BEL', 'Scout for three turns'],
   ['attack FRA DEU 5 BEL 3', 'Joint attack. Append origin and divisions for each additional order.'],
-  ['drone FRA BEL', 'Drone strike from an adjacent supplied territory'],
+  ['drone FRA BEL', 'Drone strike from a supplied origin'],
   ['bomb FRA BEL', 'Bombing run from a supplied airfield'],
   ['attack FRA BEL 8', 'Origin, destination, divisions'],
   ['move FRA BEL 3', 'Transfer between friendly neighbors'],
@@ -91,7 +94,8 @@ export function status(s) {
     ' · ' +
     owned(s).length +
     ' held · ' +
-    ['orders', ...resources, 'munitions', 'kits'].map((k) => f[k] + ' ' + k).join(' · ')
+    ['orders', ...resources, 'munitions', 'kits'].map((k) => f[k] + ' ' + k).join(' · ') +
+    (s.local ? ' · ' + orders(s) + ' orders next turn' : '')
   )
 }
 export function inspect(s, id, admin = false) {

@@ -1,5 +1,7 @@
+import { forecastOrders, orderResearch, orderGain } from './orders.js'
+import { resourceLedger } from './resource-panel.js'
 import { provinceAtlas } from './province-panel.js'
-import { districts, newDistricts, advancePlan, provinces } from './provinces.js'
+import { districts, newDistricts, advancePlan, provinces, deployPosts } from './provinces.js'
 import project from '../package.json' with { type: 'json' }
 import { picker, connectPicker, limitOptions } from './nation-picker.js'
 import { policyLinks, instructions, credit, showUpdates, dismissUpdates } from './releases.js'
@@ -105,6 +107,7 @@ const $modal = $('dialog')
 const STORE = 'sovereign-' + era.id
 let blocked = false
 let unreadableAuto = false
+let upgradedAuto = false
 function read(key) {
   let text
   try {
@@ -115,7 +118,10 @@ function read(key) {
   }
   if (text === null) return
   try {
-    const saved = restore(JSON.parse(text))
+    const data = JSON.parse(text)
+    const version = data?.version
+    const saved = restore(data)
+    if (key === 'auto' && saved && version !== saved.version) upgradedAuto = true
     if (saved) return saved
   } catch {
     // Leave a damaged save in place until the player confirms a replacement.
@@ -244,7 +250,7 @@ function update() {
       '<strong class="cyan">' +
         faction.orders +
         '<em> / ' +
-        orders(faction) +
+        orders(s) +
         '</em></strong><small>Orders</small>',
     ) +
     '</div>' +
@@ -258,15 +264,19 @@ function update() {
       'force-key',
       'Field divisions by type · Open Military',
     ) +
-    researchTracker(f(), s.researchGoal, delta.science) +
+    researchTracker(f(), s.researchGoal, delta.science, s) +
     '<div class="actions">' +
     btn(
       'panel:Orders',
       icon('Waypoints', 17) + 'Issue orders' + icon('ChevronRight', 16),
       'glass pill',
     ) +
-    (s.local && !s.outcome
-      ? btn('atlas', icon('World', 17) + 'Provinces', 'glass pill province-entry')
+    (!s.outcome
+      ? btn(
+          s.local ? 'atlas' : 'enableProvinces',
+          icon('World', 17) + 'Provinces',
+          'glass pill province-entry',
+        )
       : '') +
     btn('panel:Standings', icon('Trophy', 17) + 'Objectives', 'plain') +
     '</div>'
@@ -368,7 +378,7 @@ function provinceLink(id) {
   const friendly = s.map[id].owner === s.player
   const available = regions[id].near.some((n) => s.map[n].owner === s.player)
   const sub = friendly
-    ? 'Build locally or move troops'
+    ? 'Manage resources or move troops'
     : available
       ? 'Choose your frontline'
       : 'Inspect regional borders'
@@ -617,11 +627,22 @@ function panelBody() {
       return (s.local && !s.outcome ? provinceLink(selected) : '') + builder(s, selected)
     case 'Works':
       return allWorks(s)
-    case 'Orders':
+    case 'Orders': {
+      const { n, base, size, research, next, total } = forecastOrders(s)
+      const key = Object.keys(orderResearch).find((k) => !f().tech.includes(k))
+      const budget = s.local
+        ? `<section class="order-forecast">
+           <strong>${icon('orders', 17)}${total} orders next turn</strong>
+           <div><span>Base<b>${base}</b></span><span>Territory<b>+${size}</b></span><span>Research<b>+${research}</b></span></div>
+           <small>${n} provinces controlled${next ? ' · +1 at ' + next : ''}</small>
+           ${key ? btn('orderStudy:' + key, icon('Research', 16) + era.tech[key][0] + '<b>+' + orderGain(key, n) + '</b>' + icon('ChevronRight', 16), 'order-study') : ''}
+           </section>`
+        : ''
       return (
+        budget +
         note(
           f().orders +
-            ' orders remaining. Most actions cost one order. Research, reordering, cancellations and rushes use none. Choose a territory to develop, integrate or attack.',
+            ' orders remaining. Most actions cost one order per origin. Research, reordering, cancellations and rushes use none.',
         ) +
         subhead('Your territories') +
         list.map((id) => territoryRow(id, 'Build or recruit')).join('') +
@@ -631,6 +652,7 @@ function panelBody() {
           .map((id) => territoryRow(id))
           .join('')
       )
+    }
     case 'Economy':
       return (
         strikeLink(s) +
@@ -650,6 +672,7 @@ function panelBody() {
               '</div>',
           )
           .join('') +
+        (s.local ? resourceLedger(s) : '') +
         recoveryLink(s) +
         navyLink(s) +
         subhead('Construction') +
@@ -676,7 +699,7 @@ function panelBody() {
           list.flatMap((id) => s.map[id].roster),
         ) +
         note(
-          'Visible divisions form ranks and gather at active borders. Select a light to plan with that unit. Zoom in or open SIGINT for crowded formations.',
+          'Division lights show provincial garrisons in provincial games and face wartime borders. Select a light to plan with that unit. Zoom in or open SIGINT for crowded formations.',
         ) +
         subhead('Garrisons') +
         list
@@ -1049,7 +1072,7 @@ function guide() {
       (s.local
         ? subhead('Provinces · P') +
           note(
-            'Select a country twice or press P to open its provinces. Governors fund one vacant site per power every three turns. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
+            'Orders refresh each turn. Start with four and gain one at 25, 100, 300 and 800 controlled provinces. Joint logistics, Automation and Machine command add one each, doubling at 50, 150 and 450 provinces respectively. Open Issue orders for your forecast. Select a country twice or press P. The Resources layer highlights local goods. Build the suggested site to unlock production. Adjacent producers of different goods each gain one more yield. The Economy panel lists active bonuses and trade partners. Governors fund one vacant site per power every three turns. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
           )
         : '') +
       subhead('Opening moves') +
@@ -1340,6 +1363,18 @@ function act(command) {
       $('#panel .scroll').scrollTop = op === 'pin' ? 0 : top
       break
     }
+    case 'orderStudy':
+      if (Object.hasOwn(orderResearch, k)) {
+        openPanel('Research')
+        const card = document.querySelector('[data-tech="' + k + '"] .discovery')
+        card?.focus()
+        card?.scrollIntoView({ block: 'center' })
+      }
+      break
+    case 'focusTech':
+      if (Object.hasOwn(era.tech, k))
+        document.querySelector('[data-tech="' + k + '"] .discovery')?.focus()
+      break
     case 'branch':
       document.querySelectorAll('.branch')[Number(k)]?.scrollIntoView({ block: 'start' })
       break
@@ -1612,16 +1647,18 @@ function act(command) {
     case 'adopt':
       if (s.local || s.outcome) break
       s.local = newDistricts()
+      for (const id of Object.keys(s.map)) deployPosts(s, id)
       record(s, 'system', 'Provincial command enabled.')
       $modal.close()
       changed()
       act('atlas')
       break
+    case 'resources':
     case 'atlas': {
       if (!s.local || s.outcome || s.event !== null || $('#province-atlas[open]')) break
       if ($modal.open) $modal.close()
       const place = regions[k] ? k : regions[selected] ? selected : capital(s)
-      const from = regions[item] ? item : origin
+      const from = op === 'resources' ? null : regions[item] ? item : origin
       setPanel()
       update()
       provinceAtlas(
@@ -1637,6 +1674,7 @@ function act(command) {
         () => {
           if (s.outcome) checkDialogs()
         },
+        op === 'resources' ? item || 'all' : '',
       )
       break
     }
@@ -1744,7 +1782,7 @@ async function boot() {
   const missing = !s.archiveId
   await archive.attach(s, resumed ? 'Campaign resumed' : openingLabel(s, checkpoint), checkpoint)
   if (missing && checkpoint) save('manual')
-  if (missing || checkpoint) save()
+  if (missing || checkpoint || upgradedAuto) save()
   review = campaignReview(archive, () => s)
   logPanel = createLogPanel({
     archive,
@@ -1936,9 +1974,9 @@ async function boot() {
       return openPanel()
     }
     if (['INPUT', 'SELECT'].includes(e.target.tagName)) return
-    if (s.local && e.key.toLowerCase() === 'p') {
+    if (e.key.toLowerCase() === 'p') {
       e.preventDefault()
-      return act('atlas')
+      return act(s.local ? 'atlas' : 'enableProvinces')
     }
     const shortcuts = {
       h: 'Campaign review',

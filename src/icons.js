@@ -1,4 +1,11 @@
 import {
+  Wheat,
+  Trees,
+  Anvil,
+  Droplet,
+  BatteryCharging,
+  Gem,
+  Leaf,
   Play,
   Pause,
   SkipBack,
@@ -88,6 +95,13 @@ import {
   FolderOpen,
 } from 'lucide'
 const glyphs = {
+  Wheat,
+  Trees,
+  Anvil,
+  Droplet,
+  BatteryCharging,
+  Gem,
+  Leaf,
   Play,
   Pause,
   SkipBack,

@@ -149,7 +149,9 @@ test('legacy construction queues survive migration and malformed fleet assignmen
   const archived = structuredClone(s)
   archived.version = 2
   for (const site of Object.values(archived.map)) delete site.patrol
-  assert.deepEqual(restore(archived), { ...s, roles: {} })
+  const migrated = restore(archived)
+  assert.ok(migrated.local)
+  assert.deepEqual({ ...migrated, local: null }, { ...s, roles: {} })
   order(s, deploy())
   const copy = restore(JSON.parse(JSON.stringify(s)))
   endTurn(s)

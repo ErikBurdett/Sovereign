@@ -24,6 +24,7 @@ export async function campaign(player, provincial = false) {
     if (game.turn === 1) {
       order('build', 'fort')
       order('build', 'factory')
+      if (provincial) order('build', 'bank')
     }
     for (const key of [
       'grid',
@@ -36,6 +37,24 @@ export async function campaign(player, provincial = false) {
       'jamming',
       'blackout',
       'aegis',
+      ...(provincial
+        ? [
+            'medicine',
+            'vertical',
+            'coral',
+            'finance',
+            'networks',
+            'exchange',
+            'logistics',
+            'autonomy',
+            'training',
+            'micro',
+            'print',
+            'ghost',
+            'medbots',
+            'command',
+          ]
+        : []),
     ])
       if (order('research', key)) break
     if (game.turn > 3)

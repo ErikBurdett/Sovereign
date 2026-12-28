@@ -23,20 +23,29 @@ export function benefit(t, key, faction, upgraded = false) {
   if (spec.resource) {
     const multiplier = key === 'factory' && faction.tech.includes('grid') ? 2 : 1
     const extra =
-      key === 'bank' && faction.tech.includes('finance')
-        ? 6
-        : key === 'factory' && faction.tech.includes('materials')
-          ? 4
-          : 0
-    const n = Math.floor((amount * multiplier * (100 + bonus(t, 'plant'))) / 100) + extra
+      key === 'lab' && faction.tech.includes('mycelium')
+        ? 4
+        : key === 'bank' && faction.tech.includes('finance')
+          ? 6
+          : key === 'factory' && faction.tech.includes('materials')
+            ? 4
+            : 0
+    const n =
+      Math.floor((amount * multiplier * (100 + bonus(t, 'plant'))) / 100) +
+      extra +
+      (key === 'factory' && faction.tech.includes('stellar') ? 3 : 0)
     return { resource: spec.resource, value: n, text: '+' + n + ' ' + spec.resource + ' per turn' }
   }
   const text = {
-    fort: '+' + amount + ' local defense',
+    fort: '+' + (amount + (faction.tech.includes('coral') ? 2 : 0)) + ' local defense',
     barracks: '+' + amount + ' infantry or +' + amount / 2 + ' specialists per batch',
     airfield: 'One wing · +' + airStrength(faction, amount) + '% cover or airlift',
     port: '+' + amount + '% sea attack and one fleet',
-    plant: '+' + amount + '% output from local resource facilities',
+    plant:
+      '+' +
+      amount +
+      '% output from local resource facilities' +
+      (faction.tech.includes('solar') ? ' · +3 industry' : ''),
   }
   return { text: text[key] }
 }

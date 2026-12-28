@@ -1,6 +1,6 @@
 import { regions, name, modern } from './modern.js'
 import { owned, pact } from './world.js'
-import { blockaders, ports, hasPort, mission, seaIncome } from './navy.js'
+import { blockaders, ports, hasPort, mission, seaIncome, escortIncome } from './navy.js'
 import { quote } from './engine.js'
 import { btn, flag, number, orderCommand } from './controls.js'
 import { icon } from './icons.js'
@@ -144,7 +144,10 @@ function laneCard(s, id, to) {
     ? 'Fleet from ' + name(to) + ' covers this route. No crossing fee.'
     : {
         escort:
-          (ours ? 'Connects supply. ' : '') + '+' + navy.escort + ' credits per turn. No crossing fee.',
+          (ours ? 'Connects supply. ' : '') +
+          '+' +
+          escortIncome(s, id) +
+          ' credits per turn. No crossing fee.',
         blockade:
           '−' +
           navy.penalty +
@@ -203,6 +206,10 @@ export function battleDetails(b, resolved = false) {
   const m = b.modifiers
   const list = (n, title, pct = true) => (n ? '+' + n + (pct ? '%' : '') + ' ' + title : '')
   const attack = [
+    list(m.aviation, 'aviation', false),
+    list(m.motor, 'motor pool'),
+    list(m.flank, 'flanking'),
+    m.tactic === 25 ? '+25% breach' : m.tactic === -15 ? '−15% breakthrough' : '',
     list(m.armor, 'armor', false),
     list(m.artillery, 'artillery', false),
     list(m.marines, 'marines', false),
@@ -213,11 +220,14 @@ export function battleDetails(b, resolved = false) {
     list(m.recon, 'recon'),
     list(m.precision, 'precision'),
     list(m.port, 'base'),
+    list(m.lift, 'lift fans'),
     list(m.support, 'fleet'),
   ].filter(Boolean)
   const defense = [
     m.suppression ? '−' + m.suppression + '% bombed' : '',
     list(m.guards, 'guards', false),
+    list(m.coastal, 'coastal', false),
+    list(m.field, 'province', false),
     list(m.alliance, 'allied defense'),
     list(m.intercept, 'air cover'),
     list(m.shields, 'shields'),

@@ -96,3 +96,9 @@ The new [setup](../evidence/duration/setup.jpg) and [phone](../evidence/duration
 The new [provincial map](../evidence/provinces/france.jpg) uses simplified geographic polygons. [Moving troops](../evidence/provinces/march.jpg) and [targeting Hainaut](../evidence/provinces/front.jpg) use the same underlying boundary data as the selected country's interior lines on the globe. The [states view](../evidence/provinces/states.jpg) shows a narrow viewport. No terrain or models changed.
 
 Compared the existing camera set at [EU01](../evidence/provinces/eu01.jpg), [EU02](../evidence/provinces/eu02.jpg) and [EU03](../evidence/provinces/eu03.jpg). The [pan test](../evidence/provinces/route.json) returned to Paris with no division lights covering the instruments. Median frame time was 33.3 ms in software WebGL. Provincial lines clip to the strategic coastline. The detailed atlas uses a finer outline and can show small islands omitted at globe scale.
+
+## Provincial resources and orders · v0.16.0
+
+The [global view](../evidence/resources/globe.jpg) reuses the existing terrain, materials, camera and division symbols. Provincial outlines and garrison lights follow the same atlas as the [resource layer](../evidence/resources/materials.jpg). Compare the full [orders forecast](../evidence/resources/orders.jpg) and the compact [phone controls](../evidence/resources/production-phone.jpg). Site locations and army posts are simulated.
+
+The three existing views at [EU01](../evidence/resources/eu01.jpg), [EU02](../evidence/resources/eu02.jpg) and [EU03](../evidence/resources/eu03.jpg) kept division lights clear of the instruments. The [pan test](../evidence/resources/route.json) returned to Paris with a 33.4 ms median frame time and 50.1 ms at the 95th percentile in software WebGL. Cached polygon vertices reduce repeat work. The globe hides crowded lights, so use the provincial list to inspect every post.
