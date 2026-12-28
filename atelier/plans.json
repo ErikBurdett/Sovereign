@@ -10,6 +10,8 @@
   ["Playable","Map filters and wars","Press F to trace active wars, attacks, sanctions, treaties and missions in each power’s colors. Inspect the previous five turns or choose a recorded turn. Search the same activity in the log."],
   ["Playable","Joint invasions","Select a target and commit divisions from several neighboring regions. Each origin spends one order. The campaign resolves one battle and records casualties for each column."],
   ["Playable","Division lights and troop types","Recruit eight troop types. Select a light to start a plan with that division. Match forces to the approach, check each combat bonus and review the outcome by track number."],
+  ["Playable","Provincial battle plans","Choose entry provinces for each front, coordinate a pincer and see the cost, projected gains and casualties. Review the routes after the battle."],
+  ["Playable","Governor grants","Reserve a free local project, choose a different site or let the governor decide. Suggestions favor missing resources for national supply chains."],
   ["Playable","Provincial orders","Open Issue orders to see how territory and research set the next turn’s budget. Each attacking origin still needs its own order."],
   ["Playable","Strategic resources","Use the province map to find eight goods. Connect producers, trade for missing resources and complete four national supply chains."],
   ["Playable","Close(r) to Reality","Start with rosters scaled from public estimates. Each country has simulated local deployments. Power, Networks and Maritime use published national indicators."],

@@ -6,6 +6,7 @@
 @import './review.css';
 @import './industry.css';
 @import './intel.css';
+@import './battle-plan.css';
 @font-face {
   font-family: Host;
   font-weight: 100 900;

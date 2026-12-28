@@ -108,3 +108,9 @@ The three existing views at [EU01](../evidence/resources/eu01.jpg), [EU02](../ev
 Compare the [public map](../evidence/intel/no-imagery.jpg), [screened provinces](../evidence/intel/screen.jpg), [phone controls](../evidence/intel/phone.jpg) and [priority selection](../evidence/intel/priorities.jpg). The Intel layer reuses the provincial paths, garrison symbols and cameras. The [new banner](../evidence/intel/update.jpg) shifts the instruments down while leaving the globe in place.
 
 The existing [EU01](../evidence/intel/eu01.jpg), [EU02](../evidence/intel/eu02.jpg) and [EU03](../evidence/intel/eu03.jpg) cameras kept friendly lights clear of the instruments. The [software WebGL pan](../evidence/intel/route.json) returned to Paris with a 33.4 ms median and 83.3 ms at the 95th percentile. Distant provincial lines can merge at world scale. Use the atlas to select small areas precisely.
+
+## Provincial battle plans · v0.18.0
+
+The [two-front attack](../evidence/plans/pincer.jpg) uses the existing atlas outlines, unit labels, national anchors and interface icons. Dashed lines connect each origin to its chosen entry. Stripes mark potential gains. Compare the [390 × 844 controls](../evidence/plans/phone.jpg), [resolved positions](../evidence/plans/result.jpg) and [history](../evidence/plans/history.jpg) from the same prepared campaign. The grant example uses the existing geography of [Guadeloupe](../evidence/plans/grant.jpg).
+
+The [EU01](../evidence/plans/eu01.jpg), [EU02](../evidence/plans/eu02.jpg) and [EU03](../evidence/plans/eu03.jpg) cameras retained the opening framing and clearances. The [31-sample software WebGL pan](../evidence/plans/route.json) measured 49.9 ms median frame time and 66.7 ms at the 95th percentile. Physical phone performance is unmeasured.

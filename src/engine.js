@@ -14,6 +14,7 @@ import {
   provinces,
   frontline,
   advancePlan,
+  battleFronts,
   regroup,
   settle,
   occupy,
@@ -382,6 +383,7 @@ export const integration = (s, id, p) =>
   s.map[id].units * 4 -
   (s.factions[p].tech.includes('networks') ? 10 : 0) -
   (s.factions[p].tech.includes('civic') ? 8 : 0)
+export const retreatLoss = (units, f) => Math.ceil(units / (f.tech.includes('ghost') ? 3 : 2))
 function outcomeStats(attack, defense, units, f) {
   const odds = Math.min(1, Math.max(0, (1.2 - defense / attack) / 0.4))
   let losses = Math.min(units - 1, Math.ceil(defense * 0.5))
@@ -491,15 +493,21 @@ export function marchCost(s, p, from, id, move = false) {
 export function battlePower(s, a, p = s.player, cache) {
   if (!a.support?.length)
     return power(s, a.id, p, a.units, a.from, a.divisions, cache, a.province, a.tactic)
-  const columns = [a, ...a.support].map(({ from, units, divisions }) => ({
-    from,
-    units,
-    credits: marchCost(s, p, from, a.id),
-    ...power(s, a.id, p, units, from, divisions, cache, a.province),
-  }))
+  const fronts = s.local ? battleFronts(s, a, p) : null
+  const columns = [a, ...a.support].map(({ from, units, divisions }, i) => {
+    const province = fronts?.entries[i].province
+    const stats = power(s, a.id, p, units, from, divisions, cache, province)
+    return {
+      from,
+      units,
+      credits: marchCost(s, p, from, a.id),
+      ...(fronts ? { province } : {}),
+      ...stats,
+    }
+  })
   const sum = (fn) => columns.reduce((v, c) => v + fn(c), 0)
   const units = sum((c) => c.units),
-    attack = sum((c) => c.attack)
+    attack = sum((c) => c.attack) * (1 + (fronts?.pincer || 0) / 100)
   const weighted = (fn) => sum((c) => c.units * fn(c)) / units
   const defense = weighted((c) => c.defense)
   const modifiers = Object.fromEntries(
@@ -508,6 +516,7 @@ export function battlePower(s, a, p = s.player, cache) {
       Number(weighted((c) => c.modifiers[key]).toFixed(1)),
     ]),
   )
+  if (fronts) modifiers.pincer = fronts.pincer
   for (const key of ['armor', 'marines', 'artillery', 'engineers', 'aviation'])
     modifiers[key] = sum((c) => c.modifiers[key])
   return { attack, defense, modifiers, columns, ...outcomeStats(attack, defense, units, s.factions[p]) }
@@ -610,6 +619,11 @@ export function quote(s, a, p = s.player, cache) {
             if (!src || src.owner !== p || !regions[from].near.includes(id))
               return no('No adjacent origin')
             if (origins.has(from)) return no('Choose each origin once')
+            if (
+              column.province !== undefined &&
+              (!s.local || ally || !frontline(s, p, from, id).includes(column.province))
+            )
+              return no('Choose a reachable frontier province')
             origins.add(from)
             if (!Number.isInteger(units) || units < 1 || units >= src.units)
               return no('Leave at least one division')
@@ -617,11 +631,6 @@ export function quote(s, a, p = s.player, cache) {
               return no('Select available divisions at the origin')
             cost.credits += marchCost(s, p, from, id, ally)
           }
-          if (
-            a.province !== undefined &&
-            (!s.local || ally || !frontline(s, p, a.from, id).includes(a.province))
-          )
-            return no('Choose a reachable frontier province')
           break
         }
         case 'join':
@@ -754,7 +763,7 @@ export function execute(s, a, p = s.player) {
         const { attack, defense, losses } = forecast
         hostilities(s, p, old)
         won = attack * (0.8 + 0.4 * rand(s)) >= defense
-        const attackLoss = won ? losses : Math.ceil(committed / (f.tech.includes('ghost') ? 3 : 2))
+        const attackLoss = won ? losses : retreatLoss(committed, f)
         const plan = s.local && won ? advancePlan(s, a, p) : null
         const advance = plan && !plan.takes
         const defenseLoss = won && !advance ? t.units : Math.min(t.units - 1, Math.floor(attack * 0.4))
@@ -813,7 +822,8 @@ export function execute(s, a, p = s.player) {
             contact.columns.map((c) => name(c.from) + ' (' + c.sent.length + ')').join(', ') +
             ' · ' +
             q.cost.orders +
-            ' orders.'
+            ' orders.' +
+            (forecast.modifiers.pincer ? ' Pincer +10%.' : '')
         break
       }
     }

@@ -17,7 +17,10 @@ export function snapshot(s, territories = true) {
 
 function battle(row) {
   const { actor, action: a, contact: c } = row
-  const columns = [a, ...(a.support || [])].map(({ from, units }) => ({ from, units }))
+  const columns = [a, ...(a.support || [])].map(({ from, units, province }, i) => {
+    const entry = c?.forecast?.columns?.[i]?.province ?? province
+    return { from, units, ...(Number.isInteger(entry) ? { province: entry } : {}) }
+  })
   const committed = columns.reduce((sum, col) => sum + col.units, 0)
   const stats = row.battle || c
   // Older public bulletins only announced captures or a successful defense.

@@ -72,7 +72,20 @@ export function geometry(id, center = seats[id]) {
 
 const point = (x, y, r, color) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#091822" stroke-width="1.8"/>`
-export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter = '', intel = false) {
+export function mapContent(
+  s,
+  geo,
+  id,
+  pick,
+  entries,
+  moving,
+  from,
+  zoom,
+  filter = '',
+  intel = false,
+  plan = null,
+  result = null,
+) {
   const { shapes, pt, sizes, surround } = geo,
     local = districts[id],
     own = s.map[id].owner === s.player
@@ -150,7 +163,8 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter
       labels.push(point(x, y, 4 * unit, s.local.jobs[i] ? '#ffb149' : '#72f8ce'))
   }
   let path = ''
-  if ((moving != null && moving !== pick) || from) {
+  if (plan) path = `<g id="battle-routes">${routes(geo, plan, zoom, result)}</g>`
+  else if ((moving != null && moving !== pick) || (from && own)) {
     const [x, y] = pt[pick]
     let [a, b] = from ? geo.xy(regions[from].anchor) : pt[moving]
     const shorten = Math.max(1, (Math.hypot(x - a, y - b) * zoom) / 230)
@@ -160,6 +174,49 @@ export function mapContent(s, geo, id, pick, entries, moving, from, zoom, filter
     path = `<path d="${d}" fill="none" class="march-line"/><g transform="translate(${a} ${b}) scale(${unit})">${point(0, 0, 8, '#86e7ff')}${from ? `<text y="-18">${name(from)}</text>` : ''}</g>`
   }
   return `<g class="adjacent">${surround}</g>${shapesHtml}<g class="overprint"><path d="${shapes[pick]}" class="selection"/>${path}${labels.join('')}</g>`
+}
+
+// Refresh the SVG overlay independently when a slider changes. All paths
+// use the same projected shapes and zoom as the selectable provinces.
+export function routes(geo, plan, zoom, result = null) {
+  const { pt, shapes } = geo
+  const small = matchMedia('(max-width:760px)').matches
+  const scale = (small ? 1.55 : 1) / zoom
+  const gains = result === 'repelled' ? [] : plan.gains
+  const tint = result ? '#8af5cf' : '#ffe2a7'
+  const pattern = `<defs><pattern id="advance-fill" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="scale(${scale}) rotate(36)"><rect height="10" width="3" fill="${tint}" opacity=".44"/></pattern></defs>`
+  const areas = gains
+    .map(
+      (i) =>
+        `<path data-gain="${i}" fill="url(#advance-fill)" d="${shapes[i]}" stroke="${tint}" stroke-width="1.7"/>`,
+    )
+    .join('')
+  // Fan clustered origins apart, keeping the first bearing whenever there is space.
+  const tags = []
+  const track = plan.entries
+    .map(({ from, province, units }, i) => {
+      const [x, y] = pt[province],
+        [sx, sy] = geo.xy(regions[from].anchor)
+      const angle = Math.atan2(sy - y, sx - x)
+      const length = (small ? 139 : 203) * scale
+      let a, b
+      for (let step = 0; step < 24; step++) {
+        const bearing = angle + ((step % 2 ? 1 : -1) * Math.ceil(step / 2) * Math.PI) / 12
+        a = Math.max(60 * scale, Math.min(960 - 60 * scale, x + Math.cos(bearing) * length))
+        b = Math.max(62 * scale, Math.min(688 - 58 * scale, y + Math.sin(bearing) * length))
+        if (!tags.some(([u, v]) => Math.abs(a - u) < 102 * scale && Math.abs(b - v) < 40 * scale)) break
+      }
+      tags.push([a, b])
+      const line = `M${a} ${b} Q${(a + x) / 2 + Math.sin(angle) * 28 * scale} ${(b + y) / 2 - Math.cos(angle) * 28 * scale} ${x} ${y}`
+      const hue = result === 'repelled' ? '#ff9989' : i ? '#8cdbff' : '#9affde'
+      return `<g data-route="${from}" style="--hue:${hue}">
+  <path d="${line}" class="route-bed"/><path d="${line}" class="march-line" fill="none"/>
+  <circle cx="${x}" cy="${y}" r="${12 * scale}" fill="none" stroke="${hue}" stroke-width="2"/>
+  <g transform="translate(${a} ${b}) scale(${scale})"><rect x="-48" y="-17" width="96" height="34" rx="17" fill="#071729" stroke="${hue}" stroke-width="1.6"/>
+  <text y="6">${from} · ${units}</text></g></g>`
+    })
+    .join('')
+  return pattern + areas + track
 }
 
 // Cache against the projected national path. Camera changes replace that path.

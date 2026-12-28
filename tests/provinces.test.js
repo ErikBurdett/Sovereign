@@ -146,7 +146,13 @@ test('each column spends its own order, a counterattack costs a division and a l
     province,
     support: [{ from: 'BEL', units: 14 }],
   }
-  assert.ok(battlePower(s, a).modifiers.field >= 3)
+  const { columns, modifiers } = battlePower(s, a)
+  assert.ok(columns[0].modifiers.field >= 3)
+  assert.notEqual(columns[1].province, province)
+  assert.equal(
+    modifiers.field,
+    Number(((21 * columns[0].modifiers.field + 14 * columns[1].modifiers.field) / 35).toFixed(1)),
+  )
   const hit = execute(s, a)
   assert.equal(hit.contact.result, 'advanced')
   assert.equal(s.factions.FRA.orders, 4)

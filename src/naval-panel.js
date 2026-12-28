@@ -209,6 +209,7 @@ export function battleDetails(b, resolved = false) {
     list(m.aviation, 'aviation', false),
     list(m.motor, 'motor pool'),
     list(m.flank, 'flanking'),
+    list(m.pincer, 'pincer'),
     m.tactic === 25 ? '+25% breach' : m.tactic === -15 ? '−15% breakthrough' : '',
     list(m.armor, 'armor', false),
     list(m.artillery, 'artillery', false),

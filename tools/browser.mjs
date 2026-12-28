@@ -1,3 +1,4 @@
+import { checkBattlePlans } from './battle-browser.mjs'
 import { checkIntel } from './intel-browser.mjs'
 import { checkResources } from './resources-browser.mjs'
 import { checkProvinces } from './province-browser.mjs'
@@ -48,6 +49,7 @@ if (
     'privacy',
     'duration',
     'provinces',
+    'plans',
     'intel',
     'resources',
     'provincial-duration',
@@ -240,6 +242,11 @@ async function checkConstruction() {
 try {
   if (group === 'provincial-duration') {
     await checkDistance(page, screen, true)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
+  if (!group || group === 'plans') {
+    await checkBattlePlans(page, screen)
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
   }

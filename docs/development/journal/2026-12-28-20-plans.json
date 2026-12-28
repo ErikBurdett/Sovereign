@@ -1,0 +1,58 @@
+{
+  "id": "plans",
+  "date": "2026-12-28",
+  "category": "Orders and combat",
+  "title": "Two routes into Germany",
+  "summary": "Eleven divisions from France, seven from Belgium. Does splitting the attack justify a second order? Choose the crossings, see which provinces could fall and review what each column lost.",
+  "request": "Make everyday decisions easier to reach and give provincial campaigns more tactical choices on desktop and phone.",
+  "changes": [
+    "Open Issue orders for a list of fronts. Existing footholds and targets with several available origins rise to the top. In this test campaign France controls Belgium and has researched Orbital imaging.",
+    "Choose Advance and add a front. The dotted routes follow your chosen provinces. Stripes mark the ground you could take. A redoubt now strengthens only its own approach. Send at least two divisions through each of two distinct border provinces for a single 10% pincer bonus.",
+    "The attack cost stays visible as you adjust troops. Each origin needs one order and pays its own crossing cost. Check the scouting option if intelligence is incomplete. The report shows losses by origin, spending and the result. Press H and select Battles to revisit the routes.",
+    "At peace, pick a project for the next governor grant. Suggestions favor missing goods that would complete a supply chain. Reserve a vacant automatic site, move the reservation or leave it to the governor. The nation still gets one free project every three turns."
+  ],
+  "checks": [
+    "Ran 151 automated tests, including grant eligibility for all 177 opening nations. Verified separate defenses, invalid orders, concealed odds and the loss of a reserved site to occupation.",
+    "Checked the planner at five browser sizes from 320 to 1,440 pixels wide. The attack from France and Belgium spent two orders and 20 credits. Both entries and the grant reservation survived a reload.",
+    "A 400-turn provincial campaign in Chromium processed 239 orders and 53,619 events across two reloads."
+  ],
+  "limits": [
+    "Joint attacks use Advance. Breach and Breakthrough still need a single origin. Two columns entering the same province receive no pincer bonus. Classic campaigns keep their existing rules.",
+    "The 10% bonus is a game balance choice. These phone views use Chromium at narrow sizes. The example uses a prepared save so the two approaches can be compared on turn one."
+  ],
+  "next": [
+    "Compare the value of a second front against scouting and reinforcements over longer campaigns. Try the controls on physical phones."
+  ],
+  "views": [
+    [
+      "evidence/plans/pincer.jpg",
+      "Joint attack",
+      "France enters Baden-Württemberg while the Belgian column enters Rhineland-Palatinate. Both entries qualify for a pincer."
+    ],
+    [
+      "evidence/plans/phone.jpg",
+      "Phone",
+      "At 390 × 844, the cost stays above End turn while the orders scroll."
+    ],
+    [
+      "evidence/plans/result.jpg",
+      "Result",
+      "The two columns gain two provinces. Each loses four divisions. Nine provinces are needed to control Germany."
+    ],
+    [
+      "evidence/plans/history.jpg",
+      "Campaign review",
+      "The Battles tab preserves both crossings, the forecast and casualties after a reload."
+    ],
+    [
+      "evidence/plans/orders.jpg",
+      "Issue orders",
+      "Open a front, plan the next grant or check the order budget for the next turn."
+    ],
+    [
+      "evidence/plans/grant.jpg",
+      "Governor grant",
+      "Guadeloupe reserves a grain market for the turn 3 grant. It will be ready on turn 6."
+    ]
+  ]
+}

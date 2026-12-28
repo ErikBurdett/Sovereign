@@ -1,9 +1,10 @@
-import { picture, hint as intelHint, hasOrbit } from './intel.js'
+import { previewAttack, extraFronts, battleReport } from './battle-plan.js'
+import { picture, hasOrbit } from './intel.js'
 import { reference } from './strength.js'
 import { deposits, deposit, goods, produces } from './resources.js'
 import { resourceCard } from './resource-panel.js'
 import { mix } from './force-panel.js'
-import { geometry, mapContent } from './province-map.js'
+import { geometry, mapContent, routes } from './province-map.js'
 import {
   provinces,
   seats,
@@ -12,13 +13,15 @@ import {
   districts,
   posts,
   localWorks,
-  advancePlan,
+  suggestEntry,
   frontline,
   headquarters,
   threshold,
+  grantTurn,
+  eligibleGrant,
 } from './provinces.js'
 import { modern, regions, name, ids, calendar } from './modern.js'
-import { orders, quote, battlePower, recommend, visible, capital } from './engine.js'
+import { orders, quote, recommend, visible, capital } from './engine.js'
 import { flag } from './controls.js'
 import { icon } from './icons.js'
 import { record } from './activity.js'
@@ -51,6 +54,7 @@ export function provinceAtlas(
   initialFilter = '',
   research,
   intel = false,
+  focusSite = null,
 ) {
   const root = document.createElement('dialog')
   root.id = 'province-atlas'
@@ -61,7 +65,10 @@ export function provinceAtlas(
     l = s.local,
     f = s.factions[p]
   let filter = initialFilter,
-    tactic = ''
+    tactic = '',
+    support = {},
+    report = null,
+    plan = null
   let id,
     pick,
     from,
@@ -81,6 +88,9 @@ export function provinceAtlas(
   function open(next, origin) {
     id = next
     tactic = ''
+    support = {}
+    report = null
+    feedback = ''
     if (filter && filter !== 'all' && !districts[id].some((i) => deposits[i] === filter)) filter = 'all'
     from = origins().includes(origin) ? origin : own() ? null : origins()[0]
     line = from && !own() ? frontline(s, p, from, id) : []
@@ -96,6 +106,11 @@ export function provinceAtlas(
     zoom = 1
     cx = 480
     cy = 344
+    if (focusSite != null && districts[id].includes(focusSite)) {
+      const initial = focusSite
+      focusSite = null
+      return target(initial, true)
+    }
     if (filter && filter !== 'all') target(pick, true)
     else render()
   }
@@ -105,11 +120,25 @@ export function provinceAtlas(
   }
   function draw() {
     const svg = $('#local-map')
-    svg.innerHTML = mapContent(s, geo, id, pick, line, moving, from, zoom, filter, intel)
+    svg.innerHTML = mapContent(
+      s,
+      geo,
+      id,
+      pick,
+      line,
+      moving,
+      from,
+      zoom,
+      filter,
+      intel,
+      report?.plan ?? plan,
+      report?.contact.result,
+    )
     frame()
   }
   function target(i, focus = false) {
     pick = i
+    report = null
     feedback = ''
     if (
       (focus && geo.sizes[i] * zoom ** 2 < 210) ||
@@ -137,10 +166,24 @@ export function provinceAtlas(
       root.close()
       return
     }
-    if (result.ok) {
+    if (result.ok && action.kind === 'attack') {
+      report = { ...result, plan }
+      support = {}
+      tactic = ''
+      feedback = ''
+      amount = 0
+      if (own()) {
+        from = null
+        line = []
+      } else line = frontline(s, p, from, id)
+      render()
+      $('.local-desk').scrollTop = 0
+      return
+    }
+    if (result.ok && action.kind !== 'scan') {
       moving = null
       amount = 0
-      if (action.kind === 'move' || (action.kind === 'attack' && own())) return open(id)
+      if (action.kind === 'move') return open(id)
       if (from && !own()) {
         line = frontline(s, p, from, id)
         if (!line.includes(pick)) pick = line[0]
@@ -148,10 +191,27 @@ export function provinceAtlas(
     }
     render()
   }
+  function grant() {
+    if (!eligibleGrant(s, pick)) return ''
+    const q = quote(s, { kind: 'grant', id, province: pick })
+    if (!q.ok) return ''
+    const turn = grantTurn(s),
+      reserved = l.grant === pick
+    const label = reserved
+      ? 'Release reservation'
+      : l.grant != null
+        ? 'Move grant from ' + title(l.grant)
+        : 'Reserve next grant'
+    return `<section class="local-grant"><b>${icon('Clock3', 15)}${reserved ? 'Reserved' : 'Free'} · ${localWorks[deposit(pick).site][0]}</b>
+    <small>Funded at the end of turn ${turn} · Ready turn ${turn + 3}</small>
+    ${button('grant', icon(reserved ? 'Check' : 'Pin', 15) + label)}</section>`
+  }
   function operations() {
     const garrison = posts(s, id)
     if (moving != null && (!garrison.has(moving) || l.held[moving])) moving = null
     pending = null
+    plan = null
+    if (report) return battleReport(s, report)
     if (own() && l.held[pick]) {
       pending = { kind: 'liberate', id, province: pick }
       return `<h3>Occupied by ${name(l.held[pick])}</h3><p>Commit a division to restore local control. You need three in ${name(id)}.</p>${orderButton(pending, 'Liberate', true)}`
@@ -162,13 +222,11 @@ export function provinceAtlas(
       const maximum = internal ? garrison.get(moving) : s.map[from].units - 1
       let prompt = `<div class="march-summary"><b>${source}</b>${icon('ArrowRight')}<b>${internal || !own() ? title(pick) : name(id)}</b></div>`
       if (!internal) {
-        prompt =
-          `<label>From<select id="atlas-origin">${origins()
-            .map((n) => option(n, name(n) + ' · ' + s.map[n].units + ' divisions', from))
-            .join('')}</select></label>` + prompt
+        const chooseOrigin = `<label>From<select id="atlas-origin">${origins()
+          .map((n) => option(n, name(n) + ' · ' + s.map[n].units + ' DIV', from))
+          .join('')}</select></label>`
+        prompt = chooseOrigin + (own() ? prompt : '')
         if (!own()) {
-          const n = districts[id].filter((i) => l.held[i] === p).length
-          prompt += `<div class="line-count"><span>Control</span><b>${n} / ${threshold(id)} needed</b></div><progress max="${threshold(id)}" value="${n}"></progress>`
           if (!line.includes(pick))
             return (
               prompt +
@@ -191,7 +249,7 @@ export function provinceAtlas(
       amount = Math.min(maximum, amount || Math.max(1, Math.ceil(maximum * 0.65)))
       return (
         prompt +
-        `<div class="line-count"><b>Divisions</b><output id="local-amount">${amount} / ${maximum}</output></div>
+        `<div class="line-count"><b>${internal || own() ? 'Divisions' : 'Lead force'}</b><output id="local-amount">${amount} / ${maximum}</output></div>
         <input aria-label="Divisions to send" id="local-units" type="range" min="1" max="${maximum}" value="${amount}">
         <div class="local-presets">${[25, 50, 75, 100].map((n) => button('share:' + n, n === 100 ? 'Max' : n + '%')).join('')}</div>
         ${
@@ -202,8 +260,17 @@ export function provinceAtlas(
                 ['breach', 'Breach'],
                 ['push', 'Breakthrough'],
               ]
-                .map(([v, label]) => button('tactic:' + v, label, tactic === v ? 'on' : ''))
-                .join('')}</div>`
+                .map(([v, label]) =>
+                  button(
+                    'tactic:' + v,
+                    label,
+                    tactic === v ? 'on' : '',
+                    !!v && !!Object.keys(support).length,
+                  ),
+                )
+                .join(
+                  '',
+                )}</div>${extraFronts(s, id, from, origins(), support, tactic)}<div class="plan-control"></div>`
         }
         <div id="local-estimate"></div>${internal || own() ? button('cancel', 'Cancel move', 'plain-local') : ''}`
       )
@@ -219,6 +286,7 @@ export function provinceAtlas(
       : button('bring', icon('ArrowRight') + 'Send troops here', 'compact')
     return `<div class="line-count"><span>${icon('Military')} <b>${n}</b> stationed</span>${move}</div>
     ${n ? mix(s.roles, stationed(), true) : ''}
+    ${grant()}
     <div class="line-count"><b>Management</b><div class="local-switch">${button('auto', 'Auto', !manual ? 'on' : '')}${button('manual', 'Manual', manual ? 'on' : '')}</div></div>
     <p>${manual ? 'Choose the site yourself.' : 'One free project per nation every three turns. Governors only use vacant sites.'}</p>
     <div class="local-current">${job ? icon('Clock3') + localWorks[job.key][0] + ' · ' + job.remaining + ' turn' + (job.remaining === 1 ? '' : 's') + ' left' : works ? icon(industryGlyphs[l.sites[pick]]) + works[0] + ' · +' + siteYield(s, pick, l.sites[pick]) + ' ' + works[3] : 'Vacant site'}</div>
@@ -247,7 +315,7 @@ export function provinceAtlas(
     const roster = s.map[id].roster
     return assignments(s, id).flatMap((i, n) => (i === pick ? [roster[n]] : []))
   }
-  function estimate() {
+  function estimate(redraw = true) {
     const box = $('#local-estimate')
     if (!box) return
     const move = own()
@@ -264,30 +332,30 @@ export function provinceAtlas(
               units,
               province: pick,
               ...(tactic ? { tactic } : {}),
+              ...(Object.keys(support).length
+                ? {
+                    support: Object.entries(support).map(([n, c]) => ({
+                      from: n,
+                      ...c,
+                      divisions: recommend(s, n, id, c.units),
+                    })),
+                  }
+                : {}),
               divisions: recommend(s, from, id, units),
             }
     $('#local-amount').textContent = units + ' / ' + $('#local-units').max
-    let preview = ''
-    if (!move) {
-      const forecast = visible(s, id) ? battlePower(s, pending) : null
-      const plan = advancePlan(s, pending)
-      const hint =
-        tactic === 'breach'
-          ? '+25% attack · 2 munitions · one province'
-          : tactic === 'push'
-            ? f.tech.includes('combined')
-              ? 'Up to 2 extra provinces' + (f.tech.includes('command') ? '' : ' · −15% attack')
-              : 'Research Combined arms for deeper advances'
-            : 'Standard advance · no extra cost'
-      preview = !forecast
-        ? `<p class="tactic-detail">${hint}</p><p>Odds unknown · ${intelHint(s, id)}</p>
-        <p>On victory · ${plan.takes ? 'Take ' + name(id) : 'Secure ' + plan.gains.map(title).join(', ')}</p>`
-        : `<p class="tactic-detail">${hint}</p><div class="local-odds"><strong>${Math.round(forecast.odds * 100)}%</strong> victory chance</div>
-      <p>Attack ${forecast.attack.toFixed(1)} · Defense ${forecast.defense.toFixed(1)}${forecast.modifiers.motor ? ' · Motor pool +15%' : ''}</p>
-      <p>On victory · ${plan.takes ? 'Take ' + name(id) : 'Secure ' + plan.gains.map(title).join(', ') + '. Survivors regroup at the origin.'}</p>
-      ${forecast.modifiers.field || forecast.modifiers.flank ? `<p>Local defense +${forecast.modifiers.field} · Flanking +${forecast.modifiers.flank}%</p>` : ''}`
+    if (move) {
+      box.innerHTML = orderButton(pending, 'Move troops')
+      return
     }
-    box.innerHTML = preview + orderButton(pending, move ? 'Move troops' : 'Attack', !move)
+    const preview = previewAttack(s, pending, intel)
+    plan = preview.plan
+    box.innerHTML = preview.detail
+    $('#battle-dock').innerHTML = preview.dock
+    $('.plan-control').innerHTML = preview.control
+    for (const [n, c] of Object.entries(support))
+      $('[data-sent="' + n + '"]').textContent = c.units + ' DIV'
+    if (redraw) $('#battle-routes').innerHTML = routes(geo, plan, zoom)
   }
   function locator() {
     const counts = {}
@@ -354,6 +422,8 @@ export function provinceAtlas(
     const d = provinces[pick],
       list = districts[id]
     const controls = operations()
+    const attack = !!from && !own() && !report && line.includes(pick) && s.map[from].units > 1
+    root.classList.toggle('attacking', attack)
     const neighbors = sorted(regions[id].near)
     const country = sorted(ids)
     const view = picture(s, id)
@@ -369,9 +439,9 @@ export function provinceAtlas(
       <svg id="local-map" role="img" aria-label="Map of ${name(id)}" viewBox="0 0 960 688"></svg>
       <div class="atlas-zoom">${button('in', icon('Plus')) + button('out', icon('Minus')) + button('fit', icon('Crosshair'))}</div>
       <div class="atlas-layers">${filter ? locator() : ''}${filter || intel ? button(filter ? 'goods' : 'troops', icon('Military', 15) + 'Troops') : button('goods', icon('Layers', 15) + 'Resources')}${filter ? '' : button('intel', icon('Satellite', 15) + (intel ? 'Intel on' : 'Intel'), intel ? 'show-intel' : '')}</div>
-      <div class="atlas-caption">${moving != null ? 'Select a destination' : from && !own() ? 'Amber · reachable front' : 'Select a province'} · Drag to pan</div>
+      <div class="atlas-caption">${moving != null ? 'Select a destination' : report ? 'Battle report' : attack ? 'Striped · projected gains' : from && !own() ? 'Amber · reachable front' : 'Select a province'} · Drag to pan</div>
       </div>
-      <div class="local-desk">
+      <div class="desk-stack"><div class="local-desk">
       ${
         filter
           ? `<div class="goods-key">${Object.entries(goods)
@@ -386,6 +456,7 @@ export function provinceAtlas(
               .join('')}</div>`
           : ''
       }
+      ${report ? controls : ''}
       <label>${d.kind}${d.seat ? ' · Capital' : ''}<select aria-label="Province" id="local-province">${[
         ...list,
       ]
@@ -412,12 +483,12 @@ export function provinceAtlas(
       ${intel ? briefing(view) : ''}
       ${feedback ? `<div role="status">${feedback}</div>` : ''}
       ${moving == null && (!from || filter) ? resourceCard(s, pick, view.known(pick)) : ''}
-      ${controls}
+      ${report ? '' : controls}
       ${from && !filter ? resourceCard(s, pick, view.known(pick)) : ''}
       <div class="force-source"><b>National reference · Factbook</b><p>${reference(id)}<br>Game formations and locations are simulated.</p></div>
       <div class="line-count"><b>Neighboring countries</b></div>
       <div class="local-routes">${neighbors.map((n) => button('neighbor:' + n, flag(n) + name(n) + icon('ChevronRight', 14))).join('')}</div>
-      </div></div>
+      </div><div id="battle-dock" aria-live="polite" ${attack ? '' : 'hidden'}></div></div></div>
       <div class="atlas-footer">${button('home', icon('Crosshair') + name(p), 'home-base')}<span>Turn ${s.turn} · ${calendar(s.turn)}</span>${button('end', 'End turn' + icon('ChevronsRight'), 'local-end')}</div>`
     for (const [key, label] of [
       ['in', 'Zoom in'],
@@ -426,7 +497,7 @@ export function provinceAtlas(
       ['close', 'Close provincial command'],
     ])
       $('[data-local="' + key + '"]').setAttribute('aria-label', label)
-    estimate()
+    estimate(false)
     draw()
   }
   const phone = matchMedia('(max-width:760px)')
@@ -445,12 +516,24 @@ export function provinceAtlas(
     e.stopPropagation()
     feedback = ''
     const { id: key, value } = e.target
+    const n = e.target.dataset.entry
+    if (n && support[n]) {
+      support[n].province = Number(value)
+      estimate()
+      return
+    }
     if (key === 'goods-filter') return locate(value)
     if (key === 'local-country') open(value)
     if (key === 'local-province') target(Number(value), true)
     if (key === 'atlas-origin') open(id, value)
   }
   root.oninput = (e) => {
+    const n = e.target.dataset.troops
+    if (n && support[n]) {
+      support[n].units = Number(e.target.value)
+      estimate()
+      return
+    }
     if (e.target.id === 'local-units') {
       amount = Number(e.target.value)
       estimate()
@@ -518,11 +601,27 @@ export function provinceAtlas(
       return draw()
     }
     if (op === 'in' || op === 'out') return resize(op === 'in' ? 1.6 : 1 / 1.6)
-    if (op === 'tactic') {
-      tactic = key
+    if (op === 'nextPlan') {
+      report = null
+      if (own()) return open(id)
+      if (s.map[from].units < 2 && origins().some((n) => s.map[n].units > 1)) return open(id)
+      return target(line.includes(pick) ? pick : line[0], true)
+    }
+    if (op === 'support' || op === 'tactic') {
+      if (op === 'support') {
+        if (support[key]) delete support[key]
+        else {
+          const selected = new Set([pick, ...Object.values(support).map((c) => c.province)])
+          support[key] = {
+            units: Math.ceil((s.map[key].units - 1) * 0.65),
+            province: suggestEntry(s, p, key, id, selected),
+          }
+        }
+      } else tactic = key
       const saved = $('.local-desk').scrollTop
       render()
       $('.local-desk').scrollTop = saved
+      $('[data-local="' + op + ':' + key + '"]')?.focus({ preventScroll: true })
       return
     }
     if (op === 'study') {
@@ -530,6 +629,7 @@ export function provinceAtlas(
       research?.(key)
       return
     }
+    if (op === 'grant') return dispatch({ kind: 'grant', id, province: pick })
     if (op === 'priority') return dispatch({ kind: 'priority', id, province: pick })
     if (op === 'scan') return dispatch({ kind: 'scan', id })
     if (op === 'intel' || op === 'troops') {

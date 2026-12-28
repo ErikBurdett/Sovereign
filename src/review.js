@@ -1,3 +1,4 @@
+import { provinces } from './provinces.js'
 import { hiddenPowers } from './intel.js'
 import { strikeName } from './strikes.js'
 import { ordered, timeline } from './review-data.js'
@@ -81,6 +82,7 @@ function engagements(frame, focus, selected, mine) {
             : `<button class="battle-row" data-history="fight:${i}" aria-pressed="${selected === i}">
  <span>${flag(actor)}${name(actor)} ${icon('ArrowRight', 14)} ${flag(defender || to)}${name(to)}</span>
  <span><strong class="${won ? 'taken' : 'held'}">${advanced ? 'Advanced' : won ? 'Captured' : 'Repelled'}</strong> ${columns.map((col) => col.from + ' × ' + col.units).join(' + ')}</span>
+ ${columns.some((c) => provinces[c.province]) ? `<span>${forecast?.modifiers?.pincer ? 'Pincer +10% · ' : ''}${columns.map((c) => c.from + ' → ' + (provinces[c.province]?.name || name(to))).join(' · ')}</span>` : ''}
  <span>${name(defender)} defending · ${committed} sent${defenders != null ? ' vs ' + defenders : ''}</span>
  <span>Attacker lost ${show(attackLoss)} · Defender lost ${show(defenseLoss)}</span>
  ${forecast ? `<span>Power ${+forecast.attack.toFixed(1)} vs ${+forecast.defense.toFixed(1)} · ${pct(forecast.odds)} forecast</span>` : ''}

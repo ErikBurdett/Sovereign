@@ -1,7 +1,8 @@
 import { hint, hiddenPowers } from './intel.js'
 import { gameUpdates } from './game-updates.js'
 import { forecastOrders, orderResearch, orderGain } from './orders.js'
-import { resourceLedger } from './resource-panel.js'
+import { resourceLedger, grantCard } from './resource-panel.js'
+import { frontsList } from './battle-plan.js'
 import { provinceAtlas } from './province-panel.js'
 import { districts, newDistricts, advancePlan, provinces, deployPosts } from './provinces.js'
 import project from '../package.json' with { type: 'json' }
@@ -650,6 +651,8 @@ function panelBody() {
            </section>`
         : ''
       return (
+        grantCard(s) +
+        frontsList(s, adjacent) +
         budget +
         note(
           f().orders +
@@ -1105,7 +1108,7 @@ function guide() {
       (s.local
         ? subhead('Provinces · P') +
           note(
-            'Orders refresh each turn. Start with four and gain one at 25, 100, 300 and 800 controlled provinces. Joint logistics, Automation and Machine command add one each, doubling at 50, 150 and 450 provinces respectively. Open Issue orders for your forecast. Select a country twice or press P. The Resources layer highlights local goods. Build the suggested site to unlock production. Adjacent producers of different goods each gain one more yield. The Economy panel lists active bonuses and trade partners. Governors fund one vacant site per power every three turns. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
+            'Orders refresh each turn. Start with four and gain one at 25, 100, 300 and 800 controlled provinces. Joint logistics, Automation and Machine command add one each, doubling at 50, 150 and 450 provinces respectively. Open Issue orders for your forecast. Select a country twice or press P. The Resources layer highlights local goods. Build the suggested site to unlock production. Adjacent producers of different goods each gain one more yield. The Economy panel lists active bonuses and trade partners. Governors fund one vacant site per power every three turns. Open Issue orders to reserve the next free project or let the governor choose. To move a local garrison, select its province, choose Move troops and pick a destination. Select a neighboring country to invade. Secure a majority of its provinces to take control. Survivors regroup at the origin between advances.',
           )
         : '') +
       subhead('Opening moves') +
@@ -1122,7 +1125,7 @@ function guide() {
       ) +
       subhead('Expand') +
       note(
-        'Use Additional fronts to bring in other neighboring garrisons. Each participating territory pays one order and its own crossing costs. The defenders fight once against the combined strength. Losses alternate between columns. Combat orders resolve immediately. Choose the destination and commit divisions from a neighbor. Sea crossings cost 12 extra. Armies roll between 80% and 120% of attack strength. Original capitals gain 3 defense while held by their founder.',
+        'Use Additional fronts to bring in other neighboring garrisons. In provincial games, send at least two divisions through each of two different border provinces for a 10% pincer bonus. Stripes mark the territory you could gain. Each participating territory pays one order and its own crossing costs. The defenders fight once against the combined strength. Losses alternate between columns. Combat orders resolve immediately. Choose the destination and commit divisions from a neighbor. Sea crossings cost 12 extra. Armies roll between 80% and 120% of attack strength. Original capitals gain 3 defense while held by their founder.',
       ) +
       subhead('Develop') +
       note(
@@ -1689,13 +1692,21 @@ function act(command) {
       changed()
       act('atlas')
       break
+    case 'grantSite':
     case 'intelAtlas':
     case 'resources':
     case 'atlas': {
       if (!s.local || s.outcome || s.event !== null || $('#province-atlas[open]')) break
       if ($modal.open) $modal.close()
       const place = regions[k] ? k : regions[selected] ? selected : capital(s)
-      const from = op === 'resources' ? null : regions[item] ? item : origin
+      const from =
+        op === 'resources' || op === 'grantSite'
+          ? null
+          : regions[item]
+            ? item
+            : origin && s.map[origin]?.units > 1
+              ? origin
+              : null
       setPanel()
       update()
       provinceAtlas(
@@ -1713,7 +1724,9 @@ function act(command) {
         },
         op === 'resources' ? item || 'all' : '',
         (key) => act('intelStudy:' + key),
-        op === 'intelAtlas' || (globe.camera().mode === 'Intel' && op !== 'resources'),
+        op === 'intelAtlas' ||
+          (globe.camera().mode === 'Intel' && op !== 'resources' && op !== 'grantSite'),
+        op === 'grantSite' ? Number(item) : null,
       )
       break
     }

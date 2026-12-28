@@ -20,7 +20,7 @@ export const localWorks = {
   fort: ['Redoubt', null, 3, 'defense here'],
 }
 export const newDistricts = () => ({ sites: {}, jobs: {}, manual: {}, posts: {}, held: {} })
-export const localOrders = new Set(['develop', 'govern', 'post', 'liberate'])
+export const localOrders = new Set(['develop', 'govern', 'post', 'liberate', 'grant'])
 export const threshold = (id) => Math.floor(districts[id].length / 2) + 1
 export const governor = (s, i) => s.local?.held[i] || s.map[atlas[i].country].owner
 export function headquarters(s, id) {
@@ -128,6 +128,7 @@ export function validDistricts(s, powers) {
     (l.priority !== undefined &&
       !valid(l.priority, (v, i) => v === true && !l.held[i] && !!s.map[atlas[i].country].owner)) ||
     !valid(l.manual, (v) => v === true) ||
+    (l.grant !== undefined && !eligibleGrant(s, l.grant)) ||
     !valid(
       l.posts,
       (v, i) => Number.isSafeInteger(v) && v > 0 && !l.held[i] && v <= s.map[atlas[i].country].units,
@@ -193,10 +194,27 @@ export function frontline(s, p, from, id) {
     )
   return [...legal]
 }
+// A column can support an existing foothold inland. Only separate border
+// crossings with at least two divisions each earn the pincer bonus.
+export function battleFronts(s, a, p = s.player) {
+  const assigned = new Set(),
+    borders = new Set()
+  const entries = [a, ...(a.support || [])].map(({ from, units, province }) => {
+    const target = province ?? suggestEntry(s, p, from, a.id, assigned)
+    assigned.add(target)
+    if (units >= 2 && gateways(from, a.id).includes(target)) borders.add(target)
+    return { from, units, province: target }
+  })
+  return { entries, pincer: borders.size > 1 ? 10 : 0 }
+}
+export function suggestEntry(s, p, from, id, assigned) {
+  const options = frontline(s, p, from, id)
+  return options.find((i) => !assigned.has(i)) ?? options[0]
+}
 export function advancePlan(s, a, p = s.player) {
-  const { id, from } = a
-  const line = frontline(s, p, from, id)
-  const start = a.province ?? line[0]
+  const { id } = a
+  const { entries, pincer } = battleFronts(s, a, p)
+  const start = entries[0].province
   const all = districts[id],
     majority = threshold(id)
   const held = all.filter((i) => s.local.held[i] === p).length
@@ -206,8 +224,7 @@ export function advancePlan(s, a, p = s.player) {
     majority - held,
     a.tactic === 'breach' ? 1 : base + (a.tactic === 'push' ? 2 : 0),
   )
-  const next = new Set([start])
-  for (const col of a.support || []) next.add(frontline(s, p, col.from, id)[0])
+  const next = new Set(entries.map((e) => e.province))
   const gains = []
   for (const i of next) {
     gains.push(i)
@@ -216,7 +233,7 @@ export function advancePlan(s, a, p = s.player) {
   }
   const takes =
     held + gains.length >= majority || all.every((i) => s.local.held[i] || gains.includes(i))
-  return { start, gains, takes, held, majority }
+  return { start, gains, takes, held, majority, entries, pincer }
 }
 export function lineBonus(s, id, p, from, province) {
   if (!s.local || !from || !districts[id] || !regions[from].near.includes(id) || s.map[id].owner === p)
@@ -230,6 +247,7 @@ export function lineBonus(s, id, p, from, province) {
   return { field, flank }
 }
 function transfer(l, i) {
+  if (l.grant === i) delete l.grant
   delete l.jobs[i]
   delete l.posts[i]
   delete l.manual[i]
@@ -268,6 +286,21 @@ export function provincialIncome(s, id, totals, forecast = false) {
     if (resource && !s.local.held[i]) totals[resource] += siteYield(s, i, key, forecast)
   }
 }
+export const grantTurn = (s) => Math.ceil(s.turn / 3) * 3
+export function eligibleGrant(s, i) {
+  const l = s.local,
+    d = atlas[i]
+  return !!(
+    l &&
+    Number.isInteger(i) &&
+    d &&
+    s.map[d.country].owner === s.player &&
+    !l.held[i] &&
+    !l.manual[i] &&
+    !l.jobs[i] &&
+    !l.sites[i]
+  )
+}
 export function priceLocal(s, a, p, cost) {
   const l = s.local,
     { id, province: i, kind, key } = a
@@ -280,7 +313,12 @@ export function priceLocal(s, a, p, cost) {
     return
   }
   if (l.held[i]) return 'Liberate this province first'
-  if (kind === 'develop') {
+  if (kind === 'grant') {
+    if (p !== s.player || !eligibleGrant(s, i)) return 'Choose a vacant auto site'
+    if (l.grant !== i && !s.extended && grantTurn(s) + 3 > s.turnLimit)
+      return 'Project would finish after the deadline'
+    cost.orders = 0
+  } else if (kind === 'develop') {
     if (typeof key !== 'string' || !Object.hasOwn(localWorks, key)) return 'Unknown provincial project'
     if (l.jobs[i]) return 'Already under construction'
     if (l.sites[i] === key) return 'Already built'
@@ -306,7 +344,23 @@ export function localAction(s, a, p) {
   const l = s.local,
     { id, province: i, key } = a,
     label = atlas[i].name
+  if (a.kind === 'grant') {
+    if (l.grant === i) {
+      delete l.grant
+      return 'Grant released · Governor will choose the next site.'
+    }
+    l.grant = i
+    return (
+      label +
+      ' · ' +
+      localWorks[deposit(i).site][0] +
+      ' reserved for the turn ' +
+      grantTurn(s) +
+      ' grant.'
+    )
+  }
   if (a.kind === 'develop') {
+    if (l.grant === i) delete l.grant
     l.jobs[i] = { key, remaining: 2 }
     l.manual[i] = true
     return label + ' · ' + localWorks[key][0] + ' started. Ready in two turns.'
@@ -314,8 +368,10 @@ export function localAction(s, a, p) {
   if (a.kind === 'govern') {
     for (const j of a.all ? districts[id] : [i]) {
       if (l.held[j]) continue
-      if (key === 'manual') l.manual[j] = true
-      else delete l.manual[j]
+      if (key === 'manual') {
+        if (l.grant === j) delete l.grant
+        l.manual[j] = true
+      } else delete l.manual[j]
     }
     return (
       (a.all ? name(id) : label) +
@@ -354,6 +410,20 @@ export function develop(s) {
   // grants and empty sites, never national resources or player orders.
   if (s.turn % 3 !== 0) return
   const funded = new Set()
+  function fund(p, i, key) {
+    l.jobs[i] = { key, remaining: 2 }
+    funded.add(p)
+    record(
+      s,
+      'construction',
+      atlas[i].name + ' · Governor funded a ' + localWorks[key][0].toLowerCase() + '.',
+      { actor: p, id: atlas[i].country, hidden: p !== s.player },
+    )
+  }
+  if (l.grant !== undefined) {
+    if (eligibleGrant(s, l.grant)) fund(s.player, l.grant, deposit(l.grant).site)
+    delete l.grant
+  }
   const offset = (Math.floor(s.turn / 3) * 37) % ids.length
   for (let k = 0; k < ids.length; k++) {
     const id = ids[(k + offset) % ids.length]
@@ -369,14 +439,7 @@ export function develop(s) {
       )
         ? 'fort'
         : deposit(i).site
-      l.jobs[i] = { key, remaining: 2 }
-      funded.add(p)
-      record(
-        s,
-        'construction',
-        atlas[i].name + ' · Governor funded a ' + localWorks[key][0].toLowerCase() + '.',
-        { actor: p, id, hidden: p !== s.player },
-      )
+      fund(p, i, key)
       break
     }
   }

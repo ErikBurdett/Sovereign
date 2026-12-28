@@ -8,12 +8,56 @@ import {
   partnerSite,
   produces,
 } from './resources.js'
-import { districts, localWorks, provinces, siteYield } from './provinces.js'
+import { districts, localWorks, provinces, siteYield, grantTurn, eligibleGrant } from './provinces.js'
 import { owned, capital } from './world.js'
 import { name } from './modern.js'
 import { icon } from './icons.js'
 import { btn } from './controls.js'
 
+// Suggest a missing input, preferring a completed pair and linked producers.
+// Planning never changes construction or spends an order.
+export function grantSuggestion(s) {
+  const l = s.local
+  if (!l || s.outcome || (!s.extended && grantTurn(s) + 3 > s.turnLimit)) return
+  if (l.grant != null) return l.grant
+  const { home, imports } = access(s)
+  const available = new Set([...home, ...imports.keys()])
+  const vacant = []
+  for (const id of owned(s))
+    for (const i of districts[id]) {
+      if (eligibleGrant(s, i)) vacant.push(i)
+      else if (l.jobs[i]?.key === deposit(i).site) available.add(deposits[i])
+    }
+  const missing = new Set(
+    chains.flatMap((c) =>
+      c.pair.filter((k) => !available.has(k) && c.pair.some((j) => available.has(j))),
+    ),
+  )
+  let best,
+    score = -1
+  for (const i of vacant) {
+    const k = deposits[i],
+      g = deposit(i)
+    const priority = (missing.has(k) ? 100 : available.has(k) ? 0 : 20) + siteYield(s, i, g.site)
+    if (priority > score) {
+      score = priority
+      best = i
+    }
+  }
+  return best
+}
+export function grantCard(s) {
+  const i = grantSuggestion(s)
+  if (i == null) return ''
+  const g = deposit(i),
+    label = s.local.grant === i ? 'Reserved' : 'Suggested',
+    key = g.site
+  return btn(
+    'grantSite:' + provinces[i].country + ':' + i,
+    `<span>Governor grant · Turn ${grantTurn(s)}<em>${label}</em></span><b>${icon(g.icon, 16)}${provinces[i].name} · ${localWorks[key][0]}${icon('ChevronRight', 16)}</b><small>+${siteYield(s, i, key)} ${localWorks[key][1]} per turn · No cost</small>`,
+    'grant-card',
+  )
+}
 export function resourceLedger(s) {
   const { home, imports, active } = access(s)
   const land = owned(s)

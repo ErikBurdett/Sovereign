@@ -1,0 +1,432 @@
+.desk-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.desk-stack .local-desk {
+  flex: 1;
+}
+#battle-routes .route-bed {
+  fill: none;
+  stroke: #061524b8;
+  stroke-width: 6px;
+}
+#battle-routes .march-line {
+  stroke: var(--hue);
+  stroke-dasharray: 9 5;
+  stroke-width: 3px;
+}
+#battle-routes text {
+  font: 600 16px Mono;
+  fill: var(--hue);
+  stroke: none;
+}
+#battle-dock {
+  border: 1px solid #98c4e238;
+  border-width: 1px 0 0 1px;
+  background: linear-gradient(105deg, #142838, #0c1e2f);
+  padding: 12px 18px 16px;
+  box-shadow: 0 -8px 15px #0002;
+  z-index: 1;
+}
+.plan-status,
+.plan-control > div,
+.front-list h3,
+.support-plan > div,
+.front-troops > div,
+.loss-row,
+.paid,
+.battle-report strong,
+#province-atlas .front-brief p:has(svg),
+#province-atlas #battle-dock button span,
+#province-atlas .scout-now span,
+.front-troops span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.plan-status,
+.plan-control > div,
+.front-list h3,
+.support-plan > div:first-child,
+.loss-row {
+  justify-content: space-between;
+}
+#province-atlas #battle-dock button {
+  margin-top: 8px;
+  gap: 6px;
+  justify-content: space-between;
+  width: 100%;
+}
+#province-atlas #battle-dock button:disabled {
+  opacity: 1;
+  background: #253848;
+  color: #c1d0df;
+}
+#province-atlas #battle-dock button:disabled span {
+  color: #ffce9f;
+  text-align: right;
+  font: 13px Host;
+}
+.plan-status span,
+.support-plan small,
+.loss-row small,
+.plan-control span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.plan-status b {
+  font: 13px Mono;
+  color: var(--mint);
+}
+.plan-status {
+  flex-wrap: wrap;
+}
+#province-atlas #battle-dock button:disabled {
+  text-align: left;
+  color: #ffce9f;
+}
+#province-atlas #battle-dock .commit:not(:disabled) {
+  background: linear-gradient(100deg, #ffc485, #ffb97a);
+  font-size: 16px;
+  min-height: 46px;
+}
+#province-atlas #battle-dock .commit:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.plan-control {
+  margin-top: 15px;
+}
+.plan-control strong {
+  color: #ffcb8d;
+}
+.plan-control .capture-track {
+  background: #293c4b;
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin-top: 7px;
+  justify-content: flex-start;
+  gap: 0;
+}
+.capture-track i {
+  background: #61ccff;
+  height: 100%;
+}
+.capture-track i + i {
+  background: repeating-linear-gradient(-45deg, #ffb675, #ffb675 4px, #ffd3a1 4px, #ffd3a1 7px);
+}
+#province-atlas.attacking .line-count {
+  margin: 12px 0 6px;
+}
+#province-atlas.attacking #local-units {
+  margin-bottom: 7px;
+}
+#province-atlas.attacking .local-tactics {
+  margin: 9px 0 10px;
+}
+#province-atlas .front-brief {
+  margin: 12px 0 8px;
+}
+#province-atlas .front-brief p {
+  margin: 6px 0;
+}
+#province-atlas .front-brief svg {
+  flex: none;
+}
+#province-atlas .front-brief b {
+  color: #e1ecf7;
+}
+#province-atlas .front-brief .recon-active {
+  color: var(--mint);
+}
+#province-atlas .front-brief button {
+  margin-top: 4px;
+  font-size: 13px;
+  padding: 6px 9px;
+}
+#province-atlas .front-brief .route-study {
+  border: 0;
+  background: none;
+  color: #8be3ff;
+}
+#province-atlas .front-brief .scout-now {
+  color: var(--mint);
+  border-color: #62eac366;
+}
+#province-atlas .front-brief .scout-now span {
+  font: 12px Mono;
+  gap: 3px;
+}
+.support-plan {
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.front-add {
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+#province-atlas .front-add button {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 6px 8px;
+}
+#province-atlas .front-add button[aria-pressed='true'] {
+  border-color: #77d8ff87;
+  background: #13425a;
+  color: #b4edff;
+}
+.front-add .flag {
+  width: 18px;
+  height: 14px;
+}
+#province-atlas .support-plan .front-troops {
+  flex-direction: column;
+  align-items: stretch;
+  background: #091724;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 8px;
+}
+#province-atlas .front-troops label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+#province-atlas .front-troops select {
+  flex: 1 0 120px;
+  margin: 0;
+  font-size: 14px;
+  height: 35px;
+}
+.front-troops > div {
+  font: 12px Mono;
+  color: #8bdbff;
+}
+.front-troops input {
+  flex: 1;
+  min-width: 25px;
+  width: 100%;
+  accent-color: #8bdbff;
+}
+.front-troops span {
+  color: #ffd396;
+}
+.front-troops output {
+  white-space: nowrap;
+}
+.battle-report {
+  padding: 16px;
+  border: 1px solid #61e6c955;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #13433e, #0b2029);
+  --accent: #93f5d5;
+}
+.battle-report.repelled {
+  background: linear-gradient(150deg, #46292b, #201e29);
+  border-color: #ff9a8a55;
+  --accent: #ffb2a4;
+}
+.battle-report strong {
+  font-size: 18px;
+  color: var(--accent);
+}
+#province-atlas .battle-report p {
+  color: #dbe6e7;
+}
+.battle-numbers {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0;
+  margin: 12px 0;
+  border-block: 1px solid #a1fbe730;
+}
+.battle-numbers span {
+  flex: 1;
+  font: 19px Mono;
+}
+.battle-numbers small {
+  display: block;
+  font: 12px Host;
+  color: #b6cbd5;
+  margin-top: 2px;
+}
+.loss-row {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.loss-row small {
+  flex: none;
+}
+.paid {
+  color: var(--accent);
+  margin-top: 12px;
+  font: 12px Mono;
+  flex-wrap: wrap;
+}
+.paid span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+#panel .front-list {
+  margin-bottom: 16px;
+}
+#panel .front-list h3 {
+  margin: 0 0 6px;
+}
+.front-list h3 small {
+  font: 12px Mono;
+  color: #90e8c9;
+}
+#panel .front-go {
+  width: 100%;
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: 5px 0;
+  border: 1px solid #91b9df28;
+  background: #192f40a6;
+  border-radius: 9px;
+}
+#panel .front-go:hover {
+  background: #244358;
+}
+#panel .front-go span {
+  flex: 1;
+  text-align: left;
+  font-size: 15px;
+}
+#panel .front-go .flag {
+  width: 28px;
+  height: 21px;
+}
+#panel .front-go small {
+  font: 12px Host;
+  color: #aec4d3;
+  display: block;
+}
+#panel .front-list summary {
+  color: #8bdfff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px;
+}
+@media (max-width: 760px) {
+  #battle-dock {
+    padding: 9px 14px 10px;
+  }
+  #province-atlas.attacking .atlas-body {
+    grid-template-rows: minmax(115px, 36%) minmax(0, 1fr);
+  }
+  #province-atlas.attacking .local-desk {
+    padding-top: 9px;
+  }
+  #province-atlas.attacking .local-desk > label:has(#local-province),
+  #province-atlas.attacking .local-desk > label:has(#atlas-origin) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  #province-atlas.attacking .local-desk select:is(#local-province, #atlas-origin) {
+    margin: 0;
+    flex: 1;
+    height: 37px;
+  }
+  #province-atlas.attacking .local-desk > label:has(#local-province) {
+    font-size: 0;
+  }
+  #province-atlas.attacking .local-desk > label:has(#local-province):before {
+    content: 'Target';
+    font-size: 13px;
+  }
+  #province-atlas.attacking .local-desk > label:has(#atlas-origin) {
+    gap: 18px;
+  }
+  #province-atlas.attacking .local-presets button {
+    padding-inline: 4px;
+  }
+  #province-atlas .local-tactics button {
+    font-size: 13px;
+  }
+  .plan-status b {
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) and (max-width: 760px) {
+  #province-atlas.attacking .atlas-body {
+    grid-template-columns: 42% 58%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #province-atlas.attacking .atlas-key {
+    display: none;
+  }
+  #province-atlas.attacking .atlas-zoom {
+    top: 6px;
+    bottom: auto;
+    flex-direction: row;
+  }
+}
+#panel button.grant-card,
+#province-atlas .local-grant {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 13px;
+  border: 1px solid #77ebc344;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #163939d9, #12262e);
+  text-align: left;
+  margin: 0 0 14px;
+}
+#panel button.grant-card:hover {
+  background: #19443f;
+}
+.grant-card span,
+.local-grant b,
+.grant-card b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.grant-card span,
+.local-grant b {
+  color: var(--mint, #9beace);
+  font-size: 13px;
+}
+.grant-card em {
+  margin-left: auto;
+  font: 11px Mono;
+}
+.grant-card b {
+  font-size: 16px;
+  font-weight: 580;
+}
+.grant-card b svg:last-child {
+  margin-left: auto;
+}
+#panel .grant-card small,
+.local-grant small {
+  color: #c7dfdf;
+  font: 13px Host;
+}
+#province-atlas .local-grant {
+  margin: 12px 0;
+}
+#province-atlas .local-grant button {
+  color: #b2fbe0;
+  background: #113333;
+  border-color: #74d6cc66;
+  justify-content: center;
+}
+#province-atlas .local-grant button:hover {
+  background: #205551;
+}
