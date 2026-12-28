@@ -10,6 +10,7 @@ try {
   mkdirSync(out, { recursive: true })
   const views = []
   await page.goto(pathToFileURL('dist/index.html').href + '?view=eu01')
+  await page.click('#picker [data-act=start]')
   await page.waitForSelector('body[data-ready]')
   await page.addStyleTag({
     content: 'main > :not(canvas,#map-lights,#flow-marks){visibility:hidden!important}',

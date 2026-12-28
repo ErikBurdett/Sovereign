@@ -1,3 +1,4 @@
+import { checkFirstVisit } from './first-browser.mjs'
 import { checkNations } from './nations-browser.mjs'
 import { checkReview } from './review-browser.mjs'
 import { checkBeacons } from './beacons-browser.mjs'
@@ -36,11 +37,12 @@ if (
     'beacons',
     'review',
     'nations',
+    'first',
   ].includes(group)
 )
   throw Error('Unknown browser group')
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
-const page = async (width, height) => {
+const page = async (width, height, { setup = false } = {}) => {
   const p = await b.newPage({ viewport: { width, height } })
   p.setDefaultTimeout(15000)
   p.on('pageerror', (e) => errors.push(String(e)))
@@ -51,6 +53,9 @@ const page = async (width, height) => {
     if (req.url().startsWith('http')) requests.push(req.url())
   })
   await p.goto(root + 'index.html')
+  await p.waitForSelector('dialog[open] #picker')
+  if (setup) return p
+  await p.click('#picker [data-act=start]')
   await p.waitForSelector('body[data-ready]')
   return p
 }
@@ -215,6 +220,11 @@ async function checkConstruction() {
   )
 }
 try {
+  if (!group || group === 'first') {
+    await checkFirstVisit(page, screen)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+  }
   if (!group || group === 'nations') {
     await checkNations(page, screen)
     assert.deepEqual(errors, [])
@@ -436,6 +446,7 @@ try {
       }
     })
     await fallback.goto(root + 'index.html')
+    await fallback.click('#picker [data-act=start]')
     await fallback.locator('body[data-ready]').waitFor()
     assert.ok(await fallback.locator('#earth').isHidden())
     await fallback.mouse.click(500, 360)

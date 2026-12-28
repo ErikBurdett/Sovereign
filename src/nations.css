@@ -1,5 +1,5 @@
 dialog:has(#picker) {
-  width: min(812px, 96vw);
+  width: min(852px, 96vw);
   max-height: 94dvh;
 }
 dialog:has(#picker) .scroll {
@@ -14,7 +14,7 @@ dialog:has(#picker) .scroll {
 .picker-settings {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 1.55fr 1fr 1fr;
+  grid-template-columns: 1.55fr 1fr 1fr minmax(154px, 1fr);
   gap: 10px;
 }
 #picker label {
@@ -24,6 +24,7 @@ dialog:has(#picker) .scroll {
   color: #b7cadb;
   min-width: 0;
 }
+#picker #campaign-seed,
 #picker input[type='search'],
 #picker select {
   display: block;
@@ -145,6 +146,73 @@ dialog:has(#picker) .scroll {
   font-size: clamp(24px, 3vw, 42px);
   overflow-wrap: anywhere;
 }
+dialog:has(.first-campaign)::backdrop {
+  background:
+    linear-gradient(115deg, #02081452, #010916ae),
+    url('../evidence/nations/FRA.jpg') center / cover;
+  backdrop-filter: none;
+}
+dialog:has(.first-campaign) {
+  border-color: #7fcbf74a;
+  background: linear-gradient(130deg, #13283af5, #081521fb 40%, #08131ffc);
+  box-shadow: 0 24px 100px #010511aa;
+}
+#dialog-title {
+  outline: none;
+}
+#dialog-title small {
+  display: block;
+  font: 11px Mono;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.campaign-date {
+  margin-left: auto;
+  color: var(--sub);
+  font: 12px Mono;
+  letter-spacing: 0;
+}
+.campaign-date span::before {
+  content: ' · ';
+}
+.seed-field {
+  min-width: 0;
+}
+.seed-field > div {
+  position: relative;
+}
+#picker #campaign-seed {
+  font: 14px Mono;
+  padding-right: 36px;
+}
+#picker .seed-field .tool {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  height: 34px;
+  color: var(--blue);
+}
+#picker .seed-field [aria-invalid='true'] {
+  border-color: #fbb56e;
+}
+#picker:has([aria-invalid='true']) #seed-note {
+  color: #fbb56e;
+}
+#picker .country-card .strong:not(:disabled) {
+  background: linear-gradient(100deg, #90e8ff, #52c6fc);
+  color: #032033;
+  font-weight: 650;
+  font-size: 16px;
+  border: none;
+  min-height: 46px;
+}
+#picker .country-card .strong:hover:not(:disabled) {
+  background: #bceffe;
+}
+#picker .country-card [data-act='resumeManual'] {
+  margin: 8px 0 0;
+}
 @media (max-width: 700px) {
   #picker {
     display: block;
@@ -153,12 +221,33 @@ dialog:has(#picker) .scroll {
     grid-template-columns: 1fr 1fr;
     margin-bottom: 14px;
   }
-  .picker-settings label:first-child {
-    grid-column: 1/-1;
+  .campaign-date {
+    text-align: right;
+    font-size: 11px;
+  }
+  .campaign-date span {
+    display: block;
+  }
+  .campaign-date span::before {
+    content: none;
+  }
+  #picker #campaign-seed {
+    font-size: 13px;
+    padding-left: 6px;
+  }
+  #picker input[type='search'],
+  #picker select {
+    font-size: 16px;
+  }
+  dialog:has(#picker) .scroll {
+    padding: 10px 13px 14px;
+  }
+  .picker-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(138px, 1fr);
   }
   #picker .countries {
     height: auto;
-    max-height: clamp(120px, 30dvh, 256px);
+    max-height: clamp(116px, 100dvh - 535px, 234px);
     margin-bottom: 12px;
   }
   #picker canvas {
@@ -181,5 +270,36 @@ dialog:has(#picker) .scroll {
   #overview .long-nation {
     max-width: 47vw;
     font-size: clamp(18px, 5vw, 27px);
+  }
+}
+@media (max-width: 370px) {
+  .campaign-date {
+    display: none;
+  }
+  #picker select {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  #picker .country-card p {
+    margin: 5px 0;
+  }
+  #picker .choice {
+    min-height: 48px;
+    padding-block: 5px;
+  }
+  #picker .country-name strong {
+    font-size: 17px;
+  }
+  #picker .country-facts {
+    font-size: 12px;
+  }
+  #picker .picker-settings {
+    margin-bottom: 8px;
+  }
+  #picker .country-count {
+    gap: 4px;
+  }
+  dialog:has(#picker) {
+    max-width: 97vw;
   }
 }

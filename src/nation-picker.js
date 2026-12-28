@@ -1,5 +1,5 @@
 import { ids, name, modern, regions } from './modern.js'
-import { flag, btn } from './controls.js'
+import { flag, btn, tool } from './controls.js'
 import { icon } from './icons.js'
 import { worldShapes } from './review-map.js'
 
@@ -15,20 +15,79 @@ export function matches(id, query, area, minor) {
   )
 }
 
-export function picker(level) {
-  return `<div id="picker">
- <div class="picker-settings"><label>Search nations<input id="country-search" type="search" placeholder="Country, code or capital" autocomplete="off"></label>
+const randomSeed = () => Math.floor(Math.random() * 4294967296)
+
+export function picker(level, first, manual, warning) {
+  return `<div id="picker" class="${first ? 'first-campaign' : ''}">
+ <div class="picker-settings"><label>Search nations<input id="country-search" type="search" placeholder="${matchMedia('(max-width: 700px)').matches ? 'e.g. Suva' : 'Country, code or capital'}" title="Search by country, code or capital" autocomplete="off"></label>
  <label>Region<select id="country-area"><option value="">Worldwide</option>${continents.map((c) => '<option>' + c + '</option>').join('')}</select></label>
- <label>AI difficulty<select id="difficulty">${['Relaxed', 'Standard', 'Veteran'].map((k) => '<option ' + (level === k ? 'selected' : '') + '>' + k + '</option>').join('')}</select></label></div>
+ <label>AI difficulty<select id="difficulty">${['Relaxed', 'Standard', 'Veteran'].map((k) => '<option ' + (level === k ? 'selected' : '') + '>' + k + '</option>').join('')}</select></label>
+ <div class="seed-field"><label for="campaign-seed">World seed</label><div>
+ <input type="text" id="campaign-seed" inputmode="numeric" autocomplete="off" aria-describedby="seed-note" value="${first ? 2027 : randomSeed()}">
+ ${tool('rollSeed', 'RefreshCw', 'Randomize world seed')}</div></div></div>
  <div class="country-list">
  <div class="country-count"><span id="country-total" aria-live="polite"></span><label><input type="checkbox" id="minors"> Minor nations only</label></div>
  <div class="countries"></div></div>
  <div class="country-card"><div id="country-summary" aria-live="polite"></div>
- <p>Starting replaces your autosave. Your manual checkpoint stays separate.</p>
- ${btn('start', '', 'order strong')}</div></div>`
+ <p id="seed-note" aria-live="polite"></p>
+ ${first ? '' : '<p>Starting replaces your autosave. Your manual checkpoint stays separate.</p>'}
+ ${warning ? '<p>' + warning + '</p>' : ''}
+ ${btn('start', '', 'order strong')}
+ ${manual ? btn('resumeManual', icon('RotateCcw') + 'Load checkpoint · ' + name(manual.player) + ' · Turn ' + Number(manual.turn), 'order') : ''}
+ </div></div>`
+}
+
+export function connectPicker(initial, start) {
+  const root = document.querySelector('#picker')
+  const seed = $('#campaign-seed')
+  const confirm = $('[data-act=start]')
+  let nation = filterNations(initial)
+  function validate() {
+    const valid = /^\d{1,10}$/.test(seed.value) && Number(seed.value) <= 4294967295
+    seed.setAttribute('aria-invalid', String(!valid))
+    $('#seed-note').textContent = valid
+      ? 'Reuse a seed and nation to repeat the starting garrisons.'
+      : 'Enter a whole number from 0 to 4294967295.'
+    confirm.disabled = !valid || !$('.choice[aria-pressed=true]')
+  }
+  function choose(id) {
+    nation = id
+    selectNation(id)
+    validate()
+  }
+  root.oninput = (e) => {
+    if (['country-search', 'country-area', 'minors'].includes(e.target.id))
+      nation = filterNations(nation)
+    validate()
+  }
+  root.onclick = (e) => {
+    const button = e.target.closest('button')
+    if (!button || button.disabled) return
+    const [action, id] = button.dataset.act.split(':')
+    if (action === 'nation') choose(id)
+    if (action === 'rollSeed') {
+      seed.value = randomSeed()
+      validate()
+    }
+    if (action === 'start') {
+      validate()
+      if (!confirm.disabled) start(nation, $('#difficulty').value, Number(seed.value))
+    }
+  }
+  // Only the active nation is a tab stop, so the Play button stays within easy reach.
+  root.onkeydown = (e) => {
+    if (!e.target.matches('.choice') || !['ArrowUp', 'ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const next = e.key === 'ArrowUp' ? e.target.previousElementSibling : e.target.nextElementSibling
+    if (next) {
+      choose(next.dataset.act.split(':')[1])
+      next.focus()
+    }
+  }
+  validate()
 }
 const $ = (q) => document.querySelector('#picker ' + q)
-export function filterNations(nation) {
+function filterNations(nation) {
   const options = order.filter((id) =>
     matches(id, $('#country-search').value, $('#country-area').value, $('#minors').checked),
   )
@@ -41,9 +100,10 @@ export function filterNations(nation) {
           `<button class="choice" data-act="nation:${id}" aria-pressed="${id === nation}" style="--hue:${modern.colors[id]}">${flag(id)}<span>${name(id)}<small>${regions[id].capital}</small></span><i></i></button>`,
       )
       .join('') || '<p>No match. Try a country code or clear the region filter.</p>'
-  list.scrollTop = 0
   const current = options.includes(nation) ? nation : options[0]
-  $('[data-act=start]').disabled = !current
+  const chosen = list.querySelector('[aria-pressed=true]')
+  const step = list.children[1]?.offsetTop || list.clientHeight || 1
+  list.scrollTop = chosen ? chosen.offsetTop - Math.floor(list.clientHeight / (2 * step)) * step : 0
   if (!current) {
     $('#country-summary').innerHTML = ''
     $('[data-act=start]').textContent = 'Select a nation'
@@ -81,11 +141,14 @@ function locator(id) {
   ctx.arc(x, -y, 3.4, 0, Math.PI * 2)
   ctx.fill()
 }
-export function selectNation(id) {
+function selectNation(id) {
   const r = regions[id]
   const minor = !modern.powers[id]
-  for (const b of $('.countries').querySelectorAll('button'))
-    b.setAttribute('aria-pressed', b.dataset.act === 'nation:' + id)
+  for (const b of $('.countries').querySelectorAll('button')) {
+    const selected = b.dataset.act === 'nation:' + id
+    b.setAttribute('aria-pressed', selected)
+    b.tabIndex = selected ? 0 : -1
+  }
   $('#country-summary').innerHTML =
     `<div class="country-name">${flag(id)}<div><small style="color:${modern.colors[id]}">${minor ? 'Minor nation' : 'Major power'} · ${continent(id)}</small><strong>${name(id)}</strong></div></div>
  <canvas width="720" height="314" aria-label="Capital location of ${r.capital}"></canvas>

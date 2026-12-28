@@ -2,7 +2,7 @@
 
 Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
 
-[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.11.1/Sovereign-v0.11.1.zip) · [Contribution guide](CONTRIBUTING.md)
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/download/v0.12.0/Sovereign-v0.12.0.zip) · [Contribution guide](CONTRIBUTING.md)
 
 [![The opening map of Western Europe in Sovereign](evidence/nations/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
 
@@ -12,7 +12,13 @@ Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/
 
 ## First campaign
 
-Begin as France, or select **Your nation** to choose any of 177 nations and a difficulty. Drag or use arrow keys to move, pinch or scroll to zoom, and press `/` to find a country or capital. The crosshair returns to your seat of government. Select **2D** for a flat atlas. The layers button controls daylight, routes, labels and the strength, economy, supply and relations overlays. Press `?` for the guide.
+On your first visit, [New campaign](evidence/first/welcome.jpg) opens automatically. Choose any of 177 nations, set **AI difficulty** to Relaxed, Standard or Veteran, then press **Play as**. France, Standard and world seed 2027 are preselected for the opening below. No campaign is saved until you press Play.
+
+Use the same nation and **World seed** to repeat the starting garrisons. Enter a number from 0 to 4294967295 or select the circular arrows to roll a seed. The gear menu shows the original seed for games created in v0.12 and later.
+
+Returning players resume their autosave automatically. Select **Your nation** or **Campaign menu → New campaign** to start over. If the autosave is missing or unreadable and you have a checkpoint, the opening screen offers to load it.
+
+Drag or use arrow keys to move, pinch or scroll to zoom, and press `/` to find a country or capital. The crosshair returns to your seat of government. Select **2D** for a flat atlas. The layers button controls daylight, routes, labels and the strength, economy, supply and relations overlays. Press `?` for the guide.
 
 Search the [nation picker](evidence/nations/picker.jpg) by country, capital or three-letter code. Choose a region or check **Minor nations only** for the 157 additional starts. You can also click a territory and choose **New campaign as…**. Review the capital, routes and difficulty, then select **Play as**. Starting a campaign replaces your autosave and keeps your manual checkpoint.
 
@@ -26,7 +32,7 @@ Try this opening on the initial France map.
 2. Select Belgium, set the force to eight divisions from France and **Launch attack**. Watch the frontier move north.
 3. Choose **Build → France → Research campus**. End the turn, then spend 34 science on **Robotics**. Your next recruitment raises five divisions.
 
-A new campaign randomizes independent garrisons. Check the costs before repeating this opening. Armies move immediately. Facilities take one to three turns to complete. An independent neighbor may join by treaty. Taking an active rival's territory requires force. A trade pact blocks attacks both ways for five turns. The flag on each map counter shows the occupying power and the number is the local garrison. A question mark means you lack intelligence. Select **Scout** for three turns of coverage and a temporary attack bonus.
+Different seeds can change independent garrisons. Check the costs before repeating this opening. Armies move immediately. Facilities take one to three turns to complete. An independent neighbor may join by treaty. Taking an active rival's territory requires force. A trade pact blocks attacks both ways for five turns. The flag on each map counter shows the occupying power and the number is the local garrison. A question mark means you lack intelligence. Select **Scout** for three turns of coverage and a temporary attack bonus.
 
 Control 40 territories or lead after 60 monthly turns. Total divisions break ties, then research. If your last territory falls, the campaign ends. A winner can continue toward all 177 territories. The **Objectives** panel shows the standings and your territory count over time.
 
@@ -239,7 +245,7 @@ The [host-level crawl rules](https://erikburdett.github.io/robots.txt) allow Goo
 
 ## Keep the journal current
 
-Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=nations`, `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.10 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all ten versions in a disposable browser.
+Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=first` for the opening screen and save recovery, or `--group=nations`, `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.10 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all ten versions in a disposable browser.
 
 ## Scope and next work
 

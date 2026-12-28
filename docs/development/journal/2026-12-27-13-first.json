@@ -1,0 +1,40 @@
+{
+  "id": "first",
+  "date": "2026-12-27",
+  "category": "Campaign setup",
+  "title": "Choose a nation before the first turn",
+  "summary": "A first visit opens New campaign. Search for a country or capital, set the difficulty and choose a world seed. The first save and campaign history begin when you press Play.",
+  "request": "Let new players choose their nation and game options as soon as they open the game.",
+  "changes": [
+    "The opening screen shows all 177 nations. Filter by region or show only minor nations, then review your capital, routes and rivals. France is selected for the tutorial opening.",
+    "The world seed sets the starting garrisons. Reuse the same nation and seed for another attempt, or roll a new seed. The campaign menu shows the starting seed for new games.",
+    "Returning players resume their latest autosave. If the autosave is unavailable and a checkpoint survives, the opening screen offers to load it."
+  ],
+  "checks": [
+    "Reloaded setup before starting and checked that no autosave or campaign archive existed. Chose Belgium on Veteran with seed 4301, played a turn and reloaded into February. Only Belgium appeared in the campaign archive.",
+    "Tested an unreadable autosave with a valid checkpoint, a browser with storage blocked and a keyboard selection. Checked the opening controls at 320 and 390 pixels wide and started Fiji from a search for Suva."
+  ],
+  "limits": [
+    "Saves belong to the current browser and site. Without storage, progress ends when you leave the page. Older saves can resume, but their original world seed was never recorded."
+  ],
+  "next": [
+    "Try the opening controls on physical phones with the keyboard open."
+  ],
+  "views": [
+    [
+      "evidence/first/welcome.jpg",
+      "New campaign",
+      "First launch at 1440 × 900. Choose a nation, difficulty and world seed before the first turn."
+    ],
+    [
+      "evidence/first/suva.jpg",
+      "Fiji on mobile",
+      "A search for Suva on a 390 × 844 phone selects Fiji. Relaxed difficulty and seed 42 are ready to play."
+    ],
+    [
+      "evidence/first/resume.jpg",
+      "Resume",
+      "Belgium in February after a turn and a browser reload. Returning players go straight to the map."
+    ]
+  ]
+}

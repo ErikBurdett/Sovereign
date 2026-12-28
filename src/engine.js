@@ -105,6 +105,7 @@ export function fresh(player = 'FRA', level = 'Standard', seed = 2027) {
     sandbox: false,
     era: era.id,
     seed,
+    startSeed: seed,
     player,
     level,
     turn: 1,

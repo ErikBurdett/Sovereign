@@ -1,8 +1,12 @@
 {
   "title": "Sovereign",
   "updated": "2026-12-27",
-  "summary": "Belgium starts with four land borders. Fiji relies on three sea routes. Lesotho has a single neighbor. Choose any of the 177 nations and plan your opening around its geography.",
+  "summary": "A first visit opens New campaign. Search for a country or capital, set the difficulty and choose a world seed. The first save and campaign history begin when you press Play.",
   "status": [
+    [
+      "Choose a nation before the first turn",
+      "A first visit opens New campaign. Search for a country or capital, set the difficulty and choose a world seed. The first save and campaign history begin when you press Play."
+    ],
     [
       "From Brussels to Suva, every nation is playable",
       "Belgium starts with four land borders. Fiji relies on three sea routes. Lesotho has a single neighbor. Choose any of the 177 nations and plan your opening around its geography."

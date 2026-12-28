@@ -70,3 +70,9 @@ The instrument overlap check covers the update banner at [EU01](../evidence/revi
 The [EU01](../evidence/nations/eu01.jpg), [EU02](../evidence/nations/eu02.jpg) and [EU03](../evidence/nations/eu03.jpg) views keep the same projection, terrain and night lights. Independent nations use distinct fills and subdued borders. The existing 20 national colors stay fixed. The palette favors contrast across borders. Compare [Belgium](../evidence/nations/belgium.jpg) and [Fiji](../evidence/nations/fiji.jpg). On small islands, names and counters still occupy much of the territory.
 
 The [country picker](../evidence/nations/picker.jpg) reuses the review map's Natural Earth geometry for a small locator. The refreshed home page uses [these opening positions](../evidence/nations/views.json). The capture script defaults to this release's directory and accepts another folder for future revisions. The [camera sweep](../evidence/nations/route.json) returned to the original location without instrument overlap. The software renderer recorded a 33.3 ms median with some slower frames.
+
+## First launch · v0.12
+
+The [new campaign screen](../evidence/first/welcome.jpg) uses the existing [France globe capture](../evidence/nations/FRA.jpg) as its backdrop while the player chooses a country. The desktop locator reuses the Natural Earth paths. The [phone view](../evidence/first/suva.jpg) keeps the route counts and play button visible. The campaign map starts at the selected capital. [Returning to Belgium](../evidence/first/resume.jpg) shows the saved campaign.
+
+Checked the original camera positions at [EU01](../evidence/first/eu01.jpg), [EU02](../evidence/first/eu02.jpg) and [EU03](../evidence/first/eu03.jpg) after confirming the France opening. The [camera sweep](../evidence/first/route.json) returned to Paris and recorded a 33.3 ms median frame time in software WebGL.

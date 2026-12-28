@@ -1,5 +1,5 @@
 import project from '../package.json' with { type: 'json' }
-import { picker, filterNations, selectNation } from './nation-picker.js'
+import { picker, connectPicker } from './nation-picker.js'
 import { instructions, credit, showUpdates, dismissUpdates } from './releases.js'
 import { campaignReview } from './review.js'
 import { scanBonus } from './technology.js'
@@ -98,12 +98,23 @@ function tab(x) {
 const $modal = $('dialog')
 const STORE = 'sovereign-' + era.id
 let blocked = false
+let unreadableAuto = false
 function read(key) {
+  let text
   try {
-    return restore(JSON.parse(localStorage.getItem(STORE + key)))
+    text = localStorage.getItem(STORE + key)
   } catch {
     blocked = true
+    return
   }
+  if (text === null) return
+  try {
+    const saved = restore(JSON.parse(text))
+    if (saved) return saved
+  } catch {
+    // Leave a damaged save in place until the player confirms a replacement.
+  }
+  if (key === 'auto') unreadableAuto = true
 }
 let filters = defaults(),
   activity,
@@ -122,12 +133,11 @@ function changeFilters(options) {
   update()
 }
 const resumed = read('auto')
-let s = resumed || fresh(),
+let s = resumed,
   archive,
   logPanel,
   review,
   switching = false
-if (!s.factions[filters.nation]) filters.nation = ''
 let globe,
   panel = '',
   draft = {},
@@ -135,9 +145,7 @@ let globe,
   origin = '',
   count = 0,
   feedIndex = 0,
-  timer,
-  nation = s.player,
-  difficulty = s.level
+  timer
 const f = () => s.factions[s.player]
 function save(key = 'auto') {
   try {
@@ -865,7 +873,7 @@ function go(id, tab = 'Territory') {
 }
 function modal(title, html, required = false) {
   $modal.innerHTML =
-    '<div class="panelTitle"><h2>' +
+    '<div class="panelTitle"><h2 id="dialog-title" tabindex="-1">' +
     title +
     '</h2>' +
     (required ? '' : tool('dismiss', 'X', 'Close dialog')) +
@@ -879,7 +887,16 @@ function settings() {
   const manual = read('manual')
   modal(
     'Campaign menu',
-    note(name(s.player) + ' · ' + s.level + ' · Turn ' + s.turn + ' · ' + calendar(s.turn)) +
+    note(
+      name(s.player) +
+        ' · ' +
+        s.level +
+        ' · Turn ' +
+        s.turn +
+        ' · ' +
+        calendar(s.turn) +
+        (Number.isInteger(s.startSeed) ? ' · Seed ' + s.startSeed : ''),
+    ) +
       btn('new', icon('Flag') + 'New campaign', 'order strong') +
       btn('save', icon('Save') + 'Save checkpoint', 'order') +
       btn(
@@ -918,13 +935,21 @@ function settings() {
       '<br>Map data by Natural Earth · Imagery NASA Earth Observatory</small>',
   )
 }
-function setup() {
-  modal('New campaign', picker(difficulty))
-  nation = filterNations(nation)
-  const current = $('#picker [aria-pressed=true]')
-  if (current)
-    current.closest('.countries').scrollTop =
-      current.offsetTop - current.closest('.countries').clientHeight / 2
+function setup(nation, start) {
+  const first = !s
+  const manual = first && read('manual')
+  const title = first
+    ? logo +
+      `<span><small>Sovereign</small>New campaign</span><span class="campaign-date">January ${era.year}<span>${era.turns} turns</span></span>`
+    : 'New campaign'
+  const warning = blocked
+    ? 'Storage unavailable. Progress here may be temporary.'
+    : first && unreadableAuto
+      ? 'Your autosave could not be opened. Starting a campaign will replace it.'
+      : ''
+  modal(title, picker(s?.level ?? 'Standard', first, manual, warning), first)
+  connectPicker(nation, (id, level, seed) => start(fresh(id, level, seed)))
+  if (manual) $('#picker [data-act=resumeManual]').onclick = () => start(manual, true)
 }
 function guide() {
   modal(
@@ -1051,6 +1076,9 @@ function changed(showDialogs = true) {
   update()
   if (showDialogs) checkDialogs()
 }
+function openingLabel(next, checkpoint) {
+  return checkpoint ? 'Checkpoint restored · history continues from turn ' + next.turn : 'New campaign'
+}
 async function reset(next, checkpoint = false) {
   if (switching) return
   switching = true
@@ -1058,11 +1086,7 @@ async function reset(next, checkpoint = false) {
   const missing = !next.archiveId
   record(s, 'system', checkpoint ? 'Loading a manual checkpoint.' : 'Leaving for a new campaign.')
   try {
-    await archive.attach(
-      next,
-      checkpoint ? 'Checkpoint restored · history continues from turn ' + next.turn : 'New campaign',
-      checkpoint,
-    )
+    await archive.attach(next, openingLabel(next, checkpoint), checkpoint)
     s = next
     filters = {
       ...filters,
@@ -1469,22 +1493,30 @@ function act(command) {
       }
       break
     case 'new':
-      nation = ids.includes(k) ? k : s.player
-      difficulty = s.level
-      setup()
-      break
-    case 'nation':
-      if (ids.includes(k)) {
-        nation = k
-        selectNation(nation)
-      }
-      break
-    case 'start':
-      reset(fresh(nation, difficulty, Math.floor(Math.random() * 4294967296)))
+      setup(ids.includes(k) ? k : s.player, reset)
       break
   }
 }
 async function boot() {
+  $modal.addEventListener('cancel', (e) => {
+    if ($modal.dataset.required === 'yes') e.preventDefault()
+    else record(s, 'ui', 'Dismissed dialog.')
+  })
+  // The picker owns the first screen. Nothing is saved or archived until confirmation.
+  let checkpoint = false
+  if (!resumed) {
+    $('#loader').hidden = true
+    s = await new Promise((resolve) => {
+      setup('FRA', (chosen, manual = false) => {
+        checkpoint = manual
+        $modal.close()
+        $modal.replaceChildren()
+        resolve(chosen)
+      })
+    })
+    $('#loader').hidden = false
+  }
+  if (!s.factions[filters.nation]) filters.nation = ''
   const updates = $('#updates')
   updates.innerHTML =
     btn('updates', icon('Radio', 15) + 'Get updates') +
@@ -1495,8 +1527,9 @@ async function boot() {
     () => logPanel?.onAppend(),
   )
   const missing = !s.archiveId
-  await archive.attach(s, resumed ? 'Campaign resumed' : 'New campaign')
-  if (missing) save()
+  await archive.attach(s, resumed ? 'Campaign resumed' : openingLabel(s, checkpoint), checkpoint)
+  if (missing && checkpoint) save('manual')
+  if (missing || checkpoint) save()
   review = campaignReview(archive, () => s)
   logPanel = createLogPanel({
     archive,
@@ -1581,8 +1614,6 @@ async function boot() {
     if (b && !b.disabled) act(b.dataset.act)
   })
   document.addEventListener('input', (e) => {
-    if (['country-search', 'country-area', 'minors'].includes(e.target.id))
-      nation = filterNations(nation)
     if (e.target.dataset.join) {
       e.target.nextElementSibling.value = e.target.value
       draft.support = [...document.querySelectorAll('#panel [data-join]')]
@@ -1664,11 +1695,6 @@ async function boot() {
     }
     if (e.target.id === 'home-port') act('navy:' + e.target.value)
     if (e.target.id === 'construction-country') go(e.target.value, 'Build')
-    if (e.target.id === 'difficulty') difficulty = e.target.value
-  })
-  $modal.addEventListener('cancel', (e) => {
-    if ($modal.dataset.required === 'yes') e.preventDefault()
-    else record(s, 'ui', 'Dismissed dialog.')
   })
   document.addEventListener('keydown', (e) => {
     if (review.visible() || $modal.open || e.ctrlKey || e.metaKey || e.altKey) return
@@ -1729,6 +1755,10 @@ async function boot() {
   if (blocked) toast('Browser storage unavailable. Progress is temporary.')
 }
 boot().catch((err) => {
-  $('#loader').textContent = 'Map initialization failed. Reload to retry.'
+  $modal.close()
+  if ($('#loader')) {
+    $('#loader').hidden = false
+    $('#loader').textContent = 'Map initialization failed. Reload to retry.'
+  }
   console.error(err)
 })

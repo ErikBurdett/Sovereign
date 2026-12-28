@@ -13,6 +13,8 @@ try {
   const views = JSON.parse(fs.readFileSync('art/cameras.json'))
   for (const [key, c] of Object.entries(views)) {
     await p.goto(url + '?view=' + key)
+    await p.waitForSelector('body[data-ready], dialog[open] #picker')
+    if (await p.isVisible('#picker')) await p.click('#picker [data-act=start]')
     await p.waitForSelector('body[data-ready]')
     const label = await p.innerText('#coords')
     assert.equal(label, c.center[1].toFixed(2) + '°N  ' + c.center[0].toFixed(2) + '°E')
