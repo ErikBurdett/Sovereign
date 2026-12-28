@@ -1,0 +1,12 @@
+# Sovereign · credits and licenses
+
+Developed by Dharma Web Solutions. Erik Burdett is the lead developer. The original game code is available under the MIT license in LICENSE. The data, artwork, fonts and other third-party materials retain their own terms.
+
+## Map and interface
+
+- [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · Blue Marble Next Generation with topography and bathymetry, July 2004. Reto Stöckli, NASA Earth Observatory.
+- [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) · Black Marble 2016, 3 km color composite. NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. Both imagery products were reduced to 8192 × 4096 for the globe. The depicted date belongs to the simulation.
+- Made with [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/). The public-domain [1:50m country and populated place vectors](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) provide geographic outlines and place names. Boundaries, disputed areas, routes, seats of government and omissions are abstractions for a fictional game. No endorsement is implied.
+- Three.js (MIT), milsymbol (MIT, tactical unit graphics), TopoJSON client and build-time server (ISC), flag-icons (MIT), Lucide (ISC and MIT), Host Grotesk and JetBrains Mono (SIL Open Font License). The build bundles their runtime license texts with the offline files.
+- The interface takes design cues from [Cuba Sitrep](https://cubasitrep.com/). The orbital horizon, navigation and report placement inspired the composition. No site code, map tiles, reports or game assets from commercial strategy titles are bundled.
+- EU01 is a Blender study made here from NASA imagery. The built-in image model produced the separate lighting target from this view. The journal distinguishes it from the Chromium captures. The playable globe uses geographic textures, programmatic light and vector overlays.

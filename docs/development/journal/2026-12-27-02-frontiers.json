@@ -1,0 +1,21 @@
+{
+  "id":"frontiers",
+  "date":"2026-12-27",
+  "title":"Three orders to change a border",
+  "category":"Campaign",
+  "summary":"France opened with a treaty in Switzerland, sent eight divisions to Belgium and built a research campus at home. When the next month arrived, the new campus made robotics affordable. The French army could now recruit five divisions at once.",
+  "request":"Make expansion a series of choices and let rivals redraw the map in response.",
+  "changes":[
+    "Peaceful integration costs influence and preserves the existing garrison. An attack spends money and risks divisions. Sea routes give island powers a way out, at a premium until they develop joint logistics.",
+    "The first AI could sweep several exposed borders in a single month. The revised staff schedules time to consolidate after invasions. On standard difficulty each power can launch one invasion against another power every third turn, with different powers moving on different turns. Independents remain open to expansion.",
+    "A player who reaches 40 territories wins. If nobody gets there, the standings decide the result after 60 months. The winner can keep playing for the entire map."
+  ],
+  "checks":["A scripted Spanish campaign reached 40 territories on turn 34 at standard difficulty. All 60 simulated games finished.","The browser test integrated Switzerland and captured Belgium. It reloaded the March autosave and restored the earlier February checkpoint, including the same AI state."],
+  "limits":["One scripted policy tried each starting nation once per difficulty. It skipped trade pacts and rarely defended its rear. Its record says little about how often a person will win.","Divisions fight at the territory level. There are no tactical battle scenes, separate fleets or air wings yet."],
+  "next":["Test several strategies and opening seeds. Compare how long exposed European capitals and island starts survive."],
+  "views":[
+    ["evidence/frontier.jpg","February","Turn 2 in Chromium. France now controls Belgium and Switzerland. The UK has expanded to Iceland."],
+    ["evidence/switzerland.jpg","Before the treaty","January in Chromium. Switzerland offers the player a choice between integration and attack."],
+    ["evidence/mobile.jpg","Phone layout","A 390 × 844 Chromium viewport. Device hardware still needs testing."]
+  ]
+}

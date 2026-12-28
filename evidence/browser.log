@@ -1,0 +1,4 @@
+Desktop passed · map pick, integration, battle, construction, rivals, research, recruitment, autosave, checkpoint, layers, navigation, event, standings, restart, diplomacy
+Journal opened from the game. Images and navigation passed.
+Canvas fallback passed without WebGL.
+Five viewport checks and mobile orders passed. No external requests or page errors.

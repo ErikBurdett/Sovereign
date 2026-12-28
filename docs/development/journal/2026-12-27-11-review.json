@@ -1,0 +1,51 @@
+{
+  "id": "chronicle",
+  "date": "2026-12-27",
+  "title": "Rewind the campaign",
+  "category": "Leaderboard and battle history",
+  "summary": "France and Belgium sent seven divisions into Luxembourg. Six months later, you can still see which troops came from each direction, how many fell and where that left France on the leaderboard.",
+  "request": "Make the map, rankings and battle statistics available throughout the campaign and after the last turn.",
+  "changes": [
+    "Press H or select Review. Scroll over the historical map, drag the timeline or play the months in sequence. Closing the review returns to the same live position.",
+    "Choose a power and compare its territory, troop strength, technology and victories. Select a battle to inspect participating columns, losses and changes of control. Events record orders, production and diplomacy.",
+    "The game keeps campaign records in this browser. Loading a checkpoint follows the restored campaign history. The new public home page shows three opening positions and lets players explore combat, research and past campaigns."
+  ],
+  "checks": [
+    "Compared every recorded month of a 60-turn South African campaign with its live standings and ownership. Verified the history excludes hidden rosters.",
+    "Played a two-front invasion, scrolled back to its opening, changed playback speed, inspected the result and reopened the saved game. Tested layouts from 320 to 1440 pixels wide in Chromium."
+  ],
+  "limits": [
+    "Some earlier archives can only reconstruct territorial changes. A dash marks an unknown value. Imported games may start mid-campaign.",
+    "The leaderboard compares simulated nations. Browser storage holds your personal records. Clearing that storage removes them."
+  ],
+  "next": [
+    "Test long histories on physical phones and explore sharing a campaign replay without exposing private orders."
+  ],
+  "views": [
+    [
+      "evidence/review/leaders.jpg",
+      "Leaderboard",
+      "Nigeria and South Africa each hold seven territories in June 2027. Their division counts break the tie."
+    ],
+    [
+      "evidence/review/battle.jpg",
+      "Battle",
+      "Three divisions from France and four from Belgium enter Luxembourg on the first turn."
+    ],
+    [
+      "evidence/review/opening.jpg",
+      "Opening",
+      "The starting borders before either invasion."
+    ],
+    [
+      "evidence/review/phone.jpg",
+      "Phone",
+      "Scroll or swipe over the map to inspect a month at 390 × 844."
+    ],
+    [
+      "evidence/review/result.jpg",
+      "Result",
+      "The end-of-campaign review keeps recorded engagements available."
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id":"air",
+  "date":"2026-12-27",
+  "title":"Holding the far shore",
+  "category":"Air cover and supply",
+  "summary":"Twelve French divisions crossed the Channel under air cover. Seven held the United Kingdom after the landing. With one order left and no fleet, I could keep the wing overhead for a counterattack or use it to bring in supplies.",
+  "request":"Keep improving the modern campaign and give construction choices a role in expansion.",
+  "changes":[
+    "An airfield takes two turns to build. Press A to assign its wing. Cover adds 25% strength to your divisions attacking or defending the destination. An airlift can supply a friendly territory up to two borders or crossings away. Upgrading the airfield extends both missions by one step and raises cover to 40%.",
+    "Trace supply from your capital across friendly land, escorted crossings and airlifts. A single delivery can supply a whole group of connected territories. Rivals can fly supplies to their own cut-off positions.",
+    "Isolated garrisons pay 10 extra credits and 4 extra industry to recruit. Attacks from there lose 20% of base strength. The Supply layer marks the break in red and Air & supply offers ways to reconnect. Before you recall, reassign or demolish, the game warns you which territories would lose supply.",
+    "Try Spain on seed 2027 in the journal’s Tests section. The scripted airfield opening took 40 territories on turn 23. With a research campus first, Spain held 13 when Mexico won on turn 60."
+  ],
+  "checks":[
+    "All 44 simulation tests passed. They cover contested crossings, supply after a capital falls, alternative routes, grounded wings and saved missions. Two isolated airfields cannot resupply each other.",
+    "We ran 328 scripted campaigns. Among the 16 powers that could try all five plans on Standard, industrial parks won 12 of 48 starts, research campuses 10, fortifications 7, airfields 6 and naval bases 4.",
+    "In Chromium we built the French airfield, landed in the UK, switched the wing to supply and reloaded the campaign. At phone width we canceled a recall, then confirmed it and restored the manual checkpoint.",
+    "We loaded autosaves and manual checkpoints from the original v0.1, v0.2 and v0.3 archives. The offline browser checks also covered the journal, ten viewport sizes and the supply panel with WebGL disabled."
+  ],
+  "limits":[
+    "Range counts borders and marked crossings. The game models connections to the capital without measuring fuel, cargo capacity or distance in kilometers. One wing can fly one mission at a time.",
+    "Three seeds and a scripted player give a limited comparison. Later construction also varies by plan. The results do not predict a human player’s odds.",
+    "Phone tests used browser viewports. A physical device check is still open."
+  ],
+  "next":[
+    "Give rival powers reasons to negotiate with a growing neighbor. Test how trade and alliances affect a campaign with an exposed overseas position."
+  ],
+  "views":[
+    ["evidence/air/isolated.jpg","Isolated","March 2027. The attack succeeded, but the French wing is still flying cover. The seven divisions in the United Kingdom have no supply route."],
+    ["evidence/air/airlift.jpg","Airlift","The same turn after switching to an airlift. The purple flight connects the UK to the French capital. Both territories now have supply."],
+    ["evidence/air/cover.jpg","Air cover","Before the landing, France assigned its wing to the United Kingdom. Twelve attacking divisions fight with 15 strength."],
+    ["evidence/air/mobile-air.jpg","Phone","The active airlift after reloading the game in Chromium at 390 × 844. Switching back to cover would cut supply."]
+  ]
+}

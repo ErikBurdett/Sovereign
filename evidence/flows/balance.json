@@ -1,0 +1,546 @@
+{
+  "seed": 2027,
+  "policy": "tests/playthrough.js",
+  "rows": [
+    {
+      "player": "FRA",
+      "level": "Relaxed",
+      "winner": "FRA",
+      "turn": 26,
+      "land": 40,
+      "rank": 1,
+      "result": "France reached the control target."
+    },
+    {
+      "player": "FRA",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 22,
+      "rank": 2,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "FRA",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 2,
+      "rank": 19,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "DEU",
+      "level": "Relaxed",
+      "winner": "DEU",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Germany reached the control target."
+    },
+    {
+      "player": "DEU",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 22,
+      "rank": 2,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "DEU",
+      "level": "Veteran",
+      "winner": "ITA",
+      "turn": 44,
+      "land": 0,
+      "rank": 19,
+      "result": "Your last territory fell."
+    },
+    {
+      "player": "GBR",
+      "level": "Relaxed",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 17,
+      "rank": 3,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "GBR",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 3,
+      "rank": 20,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "GBR",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 5,
+      "rank": 12,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "ESP",
+      "level": "Relaxed",
+      "winner": "ESP",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Spain reached the control target."
+    },
+    {
+      "player": "ESP",
+      "level": "Standard",
+      "winner": "ESP",
+      "turn": 28,
+      "land": 40,
+      "rank": 1,
+      "result": "Spain reached the control target."
+    },
+    {
+      "player": "ESP",
+      "level": "Veteran",
+      "winner": "NGA",
+      "turn": 60,
+      "land": 7,
+      "rank": 8,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "ITA",
+      "level": "Relaxed",
+      "winner": "ITA",
+      "turn": 24,
+      "land": 40,
+      "rank": 1,
+      "result": "Italy reached the control target."
+    },
+    {
+      "player": "ITA",
+      "level": "Standard",
+      "winner": "ITA",
+      "turn": 42,
+      "land": 40,
+      "rank": 1,
+      "result": "Italy reached the control target."
+    },
+    {
+      "player": "ITA",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 49,
+      "land": 5,
+      "rank": 13,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "TUR",
+      "level": "Relaxed",
+      "winner": "TUR",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Türkiye reached the control target."
+    },
+    {
+      "player": "TUR",
+      "level": "Standard",
+      "winner": "TUR",
+      "turn": 60,
+      "land": 24,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "TUR",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 12,
+      "rank": 6,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "RUS",
+      "level": "Relaxed",
+      "winner": "RUS",
+      "turn": 20,
+      "land": 40,
+      "rank": 1,
+      "result": "Russia reached the control target."
+    },
+    {
+      "player": "RUS",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 17,
+      "rank": 2,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "RUS",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 45,
+      "land": 4,
+      "rank": 20,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "EGY",
+      "level": "Relaxed",
+      "winner": "EGY",
+      "turn": 20,
+      "land": 40,
+      "rank": 1,
+      "result": "Egypt reached the control target."
+    },
+    {
+      "player": "EGY",
+      "level": "Standard",
+      "winner": "EGY",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Egypt reached the control target."
+    },
+    {
+      "player": "EGY",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 8,
+      "rank": 9,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "NGA",
+      "level": "Relaxed",
+      "winner": "NGA",
+      "turn": 19,
+      "land": 40,
+      "rank": 1,
+      "result": "Nigeria reached the control target."
+    },
+    {
+      "player": "NGA",
+      "level": "Standard",
+      "winner": "NGA",
+      "turn": 31,
+      "land": 40,
+      "rank": 1,
+      "result": "Nigeria reached the control target."
+    },
+    {
+      "player": "NGA",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 56,
+      "land": 2,
+      "rank": 17,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "ZAF",
+      "level": "Relaxed",
+      "winner": "ZAF",
+      "turn": 19,
+      "land": 40,
+      "rank": 1,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "ZAF",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 22,
+      "land": 40,
+      "rank": 1,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "ZAF",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 21,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "USA",
+      "level": "Relaxed",
+      "winner": "USA",
+      "turn": 25,
+      "land": 40,
+      "rank": 1,
+      "result": "United States reached the control target."
+    },
+    {
+      "player": "USA",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 12,
+      "rank": 6,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "USA",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 2,
+      "rank": 18,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "MEX",
+      "level": "Relaxed",
+      "winner": "MEX",
+      "turn": 25,
+      "land": 40,
+      "rank": 1,
+      "result": "Mexico reached the control target."
+    },
+    {
+      "player": "MEX",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 12,
+      "rank": 6,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "MEX",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 3,
+      "rank": 16,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "BRA",
+      "level": "Relaxed",
+      "winner": "BRA",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Brazil reached the control target."
+    },
+    {
+      "player": "BRA",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 11,
+      "rank": 7,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "BRA",
+      "level": "Veteran",
+      "winner": "BRA",
+      "turn": 60,
+      "land": 27,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "ARG",
+      "level": "Relaxed",
+      "winner": "ARG",
+      "turn": 23,
+      "land": 40,
+      "rank": 1,
+      "result": "Argentina reached the control target."
+    },
+    {
+      "player": "ARG",
+      "level": "Standard",
+      "winner": "ARG",
+      "turn": 60,
+      "land": 35,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "ARG",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 55,
+      "land": 5,
+      "rank": 12,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "IND",
+      "level": "Relaxed",
+      "winner": "IND",
+      "turn": 25,
+      "land": 40,
+      "rank": 1,
+      "result": "India reached the control target."
+    },
+    {
+      "player": "IND",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 23,
+      "rank": 2,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "IND",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 9,
+      "rank": 9,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "CHN",
+      "level": "Relaxed",
+      "winner": "CHN",
+      "turn": 21,
+      "land": 40,
+      "rank": 1,
+      "result": "China reached the control target."
+    },
+    {
+      "player": "CHN",
+      "level": "Standard",
+      "winner": "CHN",
+      "turn": 60,
+      "land": 27,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "CHN",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 52,
+      "land": 6,
+      "rank": 13,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "JPN",
+      "level": "Relaxed",
+      "winner": "JPN",
+      "turn": 60,
+      "land": 30,
+      "rank": 1,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "JPN",
+      "level": "Standard",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 13,
+      "rank": 4,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "JPN",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 3,
+      "rank": 17,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "AUS",
+      "level": "Relaxed",
+      "winner": "AUS",
+      "turn": 36,
+      "land": 40,
+      "rank": 1,
+      "result": "Australia reached the control target."
+    },
+    {
+      "player": "AUS",
+      "level": "Standard",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 6,
+      "rank": 15,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "AUS",
+      "level": "Veteran",
+      "winner": "ESP",
+      "turn": 60,
+      "land": 8,
+      "rank": 10,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "IDN",
+      "level": "Relaxed",
+      "winner": "IDN",
+      "turn": 26,
+      "land": 40,
+      "rank": 1,
+      "result": "Indonesia reached the control target."
+    },
+    {
+      "player": "IDN",
+      "level": "Standard",
+      "winner": "IDN",
+      "turn": 35,
+      "land": 40,
+      "rank": 1,
+      "result": "Indonesia reached the control target."
+    },
+    {
+      "player": "IDN",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 7,
+      "rank": 10,
+      "result": "South Africa reached the control target."
+    },
+    {
+      "player": "IRN",
+      "level": "Relaxed",
+      "winner": "IRN",
+      "turn": 22,
+      "land": 40,
+      "rank": 1,
+      "result": "Iran reached the control target."
+    },
+    {
+      "player": "IRN",
+      "level": "Standard",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 25,
+      "rank": 2,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    },
+    {
+      "player": "IRN",
+      "level": "Veteran",
+      "winner": "ZAF",
+      "turn": 60,
+      "land": 2,
+      "rank": 17,
+      "result": "Time limit reached. Territories, divisions and technologies decide the standings."
+    }
+  ]
+}

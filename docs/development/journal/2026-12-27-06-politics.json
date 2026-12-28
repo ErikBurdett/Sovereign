@@ -1,0 +1,35 @@
+{
+  "id":"politics",
+  "date":"2026-12-27",
+  "title":"An offer from Berlin",
+  "category":"Diplomacy and stability",
+  "summary":"One month after France took Belgium, Germany offered an alliance. I asked for 20 credits, signed the treaty and used 15 of those credits to finish a cultural center and restore Belgium to full stability. Both French territories now had German support against an attack.",
+  "request":"Continue the modern campaign with negotiations, alliances and a reason to consolidate after expanding.",
+  "changes":[
+    "Press D to open Diplomacy. A gold badge means you have an offer. You get two turns to respond. Ask for aid, accept the proposed terms or decline for free. A distant or smaller partner may ask for credits or industry.",
+    "A defensive alliance guarantees eight turns of peace and trade. Allies share intelligence about their territory and its neighbors. Divisions defending next to an ally gain 20% strength. Each power can maintain one alliance at a time.",
+    "An attack suspends talks between the two powers for three turns, even if the defenders hold. Rivals facing a larger common neighbor can agree to defend each other.",
+    "A conquest begins at 40% stability and costs four credits a turn during recovery. Open Stability to see the effects of supply, local divisions and cultural centers. Fund relief to gain up to 40 points immediately and advance the first local project by one turn. Peaceful integration preserves full stability."
+  ],
+  "checks":[
+    "All 57 automated tests passed. They cover aid and payments, defense forecasts, shared intelligence, treaty expiry, changes of capital, occupation costs, AI alliances and saved decisions.",
+    "Chromium loaded both an autosave and a manual checkpoint from each release from v0.1 through v0.4. We checked the offline game, its journal, ten viewport sizes and the Canvas map with WebGL disabled.",
+    "We ran 388 scripted campaigns. In 60 matched Standard starts, the industrial plan won 14 times when accepting affordable invitations and 16 times when ignoring them. Six defeats became victories and eight victories became defeats.",
+    "Try Spain on seed 2027 under Tests. The industrial opening finished with eight territories when it ignored offers. With the same opening projects and a policy of accepting affordable invitations, Spain reached 40 territories on turn 33."
+  ],
+  "limits":[
+    "These are bilateral defensive treaties. Partners keep their own armies and supply networks. Aid and contributions have fixed terms. There is no joint command or open-ended bargaining.",
+    "The campaign comparisons use three seeds. Different orders also change the subsequent sequence of events. The results describe these scripted games and cannot predict a human player’s odds.",
+    "The phone capture uses a Chromium viewport. Touch ergonomics on physical devices still need review."
+  ],
+  "next":[
+    "Give each power a choice of regional objectives so that an alliance or a vulnerable crossing can matter to the campaign before the final territory count."
+  ],
+  "views":[
+    ["evidence/politics/proposal.jpg","Proposal","February 2027. Germany has offered an eight-turn alliance. The aid option costs 12 more influence and brings 20 credits into the French treasury."],
+    ["evidence/politics/alliance.jpg","Alliance","The same camera after signing. The German garrisons in Czechia and Austria are visible. France and Belgium both qualify for the defensive bonus."],
+    ["evidence/politics/recovery.jpg","Recovery","January 2027. France has just captured Belgium. The five divisions there and the supply link to France give 30 stability points per turn."],
+    ["evidence/politics/rebuilding.jpg","Rebuilding","February 2027. Funding relief will finish Belgium’s cultural center immediately and restore the last 30 stability points. The queue marker shows one turn of work remaining."],
+    ["evidence/politics/phone.jpg","Phone","The same proposal in Chromium at 390 × 844. The player can review the terms and request aid before committing an order."]
+  ]
+}

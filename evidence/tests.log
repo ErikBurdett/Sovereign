@@ -1,0 +1,21 @@
+✔ one connected world, including islands and the date line (17.257473ms)
+✔ every starting power has an opening move (4.968531ms)
+✔ invalid and unaffordable orders are atomic (2.905647ms)
+✔ recon and orbital imaging uncover distant forces, temporary boost expires (5.43162ms)
+✔ peaceful integration retains troops and enables transfers (0.167433ms)
+✔ attacks resolve with garrisons and losses on both outcomes (0.24235ms)
+✔ trade income and ceasefire are bilateral and expire (6.998353ms)
+✔ logistics removes the sea surcharge, operations expand (0.267531ms)
+✔ building slots, incomes and research prerequisites matter (1.547917ms)
+✔ save and resume produce identical AI decisions with event required (9.69422ms)
+✔ complete legal standard campaign and optional continued play (72.192078ms)
+✔ turn limit scores standings and a losing power cannot continue (129.842898ms)
+✔ losing the last territory ends the campaign immediately (0.154058ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.968591

@@ -1,0 +1,21 @@
+{
+  "id":"orbit",
+  "date":"2026-12-27",
+  "title":"An atlas after sunset",
+  "category":"Cartography",
+  "summary":"The first test was whether you could read the shape of a front and still recognize the Alps. Open the three views below to follow the same camera from layout to browser.",
+  "request":"Build an original modern strategy map with the orbital perspective and quiet navigation of Cuba Sitrep.",
+  "changes":[
+    "A single sphere in Blender set the opening sightline. Paris sits almost directly below the English Channel. The Alps run behind the Swiss border and the Mediterranean fills the foreground.",
+    "The lighting study suggested a narrow blue horizon and warm city lights. The browser reconstructs those effects with a shader and two NASA maps. Only the geographic textures reach the game. Country boundaries and counters move independently as you drag.",
+    "The first Russian border cut through the sunrise. Fading the ownership overlay at the horizon cleared it. The compass now reserves space among the sea labels."
+  ],
+  "checks":["Matched the 1440 × 900 camera to the Blender layout. Tested the alternate flat projection, dragging and zoom in Chromium.","Checked that all 177 campaign territories are reachable from France, including island starts."],
+  "limits":["This is a simplified political map for a fictional campaign. A country generally occupies one game space. Some small territories are omitted. The imagery predates the scenario.","At extreme zoom, the shoreline and city lights look softer than the concept. The artwork is a lighting reference and contains geographic deviations."],
+  "next":["Compare the next camera pass at the Strait of Malacca and in the Caribbean. Check island selection on small screens."],
+  "views":[
+    ["evidence/opening.jpg","Browser · turn 1","The playable map. The colors show control and the counters mark garrisons."],
+    ["art/eu01.png","Blender layout","Camera EU01. The public Earth texture establishes the framing."],
+    ["art/eu01-concept.png","Lighting study","Image-model concept based on EU01. This image is separate from the playable map."]
+  ]
+}

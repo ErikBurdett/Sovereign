@@ -1,0 +1,33 @@
+{
+  "id":"naval",
+  "date":"2026-12-27",
+  "title":"A fleet in the Channel",
+  "category":"Naval command",
+  "summary":"France can blockade the Channel to weaken a rival, back an amphibious landing or sign a pact and earn escort income. A British fleet on the same crossing can break the blockade. Each side has a reason to care about the water between them.",
+  "request":"Continue improving the modern campaign and give construction more strategic consequences.",
+  "changes":[
+    "A completed naval base now fields one fleet. Press N or choose the ship on the map. Each patrol covers one crossing. Redeploy to switch routes, or recall the fleet for free.",
+    "Escorts earn six credits per turn. A blockade cuts the rival’s income by eight and gives your divisions a 30% combat bonus on that crossing. Trade pacts convert hostile assignments to escorts. Opposing fleets contest the route and cancel both patrol bonuses.",
+    "Choose Plan crossing to see attack strength, defense, the odds of taking the territory and likely losses. The combat preview separates the contribution of the naval base from that of its fleet.",
+    "The Tests section lets you compare opening plans by nation and seed. France finished second with a naval opening on seed 2027. On seed 2039, it won with fortifications and finished last with the naval opening."
+  ],
+  "checks":[
+    "All 33 simulation tests passed. We checked the 69 route pairs, AI countermeasures, blockade income, the effect of a pact, base loss and saved orders. We also loaded autosaves and manual checkpoints from both earlier releases.",
+    "In 48 matched maritime starts per plan on Standard, early fortifications won 12 times, naval bases 9, industrial parks 8 and research campuses 8. Across the opening and difficulty comparisons, 268 distinct campaigns finished.",
+    "Chromium tests covered the Channel and Pacific, the flat map, desktop and phone controls, the journal filters and the offline Canvas fallback."
+  ],
+  "limits":[
+    "A fleet represents the force attached to a naval base. Individual vessels, fuel consumption and air cover are still outside the simulation. The 69 crossings are scenario choices and some terminals represent stretches of coastline.",
+    "The benchmark uses three seeds and a scripted player. The opening plans also differ in later construction choices. The results cannot isolate the value of one building or predict a human win rate.",
+    "Phone checks used browser viewport sizes. Crowded counters can hide route markers at low zoom. Every assignment remains available in Naval command."
+  ],
+  "next":[
+    "Test air cover on one contested route and compare two ways of supplying a distant garrison. Try the map and fleet controls on a physical phone."
+  ],
+  "views":[
+    ["evidence/naval/channel.jpg","Channel","March 2027 in Chromium. The French fleet is blockading the Channel. The yellow ship opens the route controls."],
+    ["evidence/naval/landing.jpg","Landing odds","Six divisions would attack with 9.3 strength against 10 defense. A successful landing would leave a single division to hold the territory."],
+    ["evidence/naval/escort.jpg","Trade pact","The same fleet after a five-turn trade agreement. The French treasury now earns six extra credits per turn from the escort. Chromium at 390 × 844."],
+    ["evidence/naval/pacific.jpg","Pacific","Japan patrols the Pacific crossing to the United States. The route crosses the date line between coastal terminals."]
+  ]
+}

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+
+export async function checkAir(page, screen) {
+  const p = await page(1440, 900)
+  const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('sovereign-modern-01auto')))
+  const click = (cmd) =>
+    p
+      .locator('[data-act="' + cmd + '"]:visible')
+      .first()
+      .click()
+  const settle = async (name) => {
+    await p.waitForSelector('#notification.show', { state: 'detached', timeout: 5500 })
+    await screen(p, name, true)
+  }
+  await click('panel:Military')
+  await p.locator('#panel [data-act="air"]').click()
+  await click('build:FRA')
+  await p.locator('.catalog').filter({ hasText: 'Airfield' }).click()
+  await click('go:FRA')
+  await p.locator('#panel button').filter({ hasText: 'Recruit 3' }).click()
+  await click('end')
+  await click('end')
+  await p.keyboard.press('a')
+  await p.selectOption('#air-target', 'GBR')
+  await p.locator('.air-order').filter({ hasText: 'Assign cover' }).click()
+  assert.deepEqual((await state()).map.FRA.wing, { kind: 'cover', to: 'GBR' })
+  await settle('cover')
+  await click('go:FRA')
+  assert.match(await p.innerText('#panel'), /Air cover → United Kingdom/)
+  await click('air:FRA')
+  await click('go:GBR')
+  await p.locator('#units').fill('12')
+  assert.match(await p.innerText('.battle-stats'), /25% air cover/)
+  await p.locator('#panel button').filter({ hasText: 'Launch attack' }).click()
+  assert.equal((await state()).map.GBR.owner, 'FRA')
+  await click('air:GBR')
+  assert.match(await p.innerText('.cutoff'), /Supply cut/)
+  await settle('isolated')
+  await p.locator('.air-order').filter({ hasText: 'Airlift from France' }).click()
+  const backed = await state()
+  assert.deepEqual(backed.map.FRA.wing, { kind: 'airlift', to: 'GBR' })
+  assert.match(await p.innerText('.path-list'), /Airlift/)
+  await settle('airlift')
+  await click('settings')
+  await click('save')
+  await p.reload()
+  await p.waitForSelector('body[data-ready]')
+  await p.keyboard.press('a')
+  await p.selectOption('#air-home', 'GBR')
+  assert.match(await p.innerText('.path-list'), /Airlift/)
+  for (const width of [320, 360, 390, 768, 1280]) {
+    await p.setViewportSize({ width, height: 844 })
+    assert.ok(
+      await p.evaluate(() => {
+        const el = document.querySelector('#panel .scroll')
+        return el.scrollWidth <= el.clientWidth + 1
+      }),
+      width + 'px supply panel overflow',
+    )
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.selectOption('#air-home', 'FRA')
+  assert.equal(await p.inputValue('#air-target'), 'GBR')
+  await settle('mobile-air')
+  await p.locator('.current-wing button').click()
+  assert.match(await p.innerText('dialog'), /isolate United Kingdom/)
+  await p.locator('dialog .strong').click()
+  assert.deepEqual(await state(), backed)
+  await p.locator('.current-wing button').click()
+  await p.locator('dialog .warn').click()
+  assert.equal((await state()).map.FRA.wing, null)
+  await p.selectOption('#air-home', 'GBR')
+  assert.match(await p.innerText('.cutoff'), /Supply cut/)
+  await click('settings')
+  await click('load')
+  assert.deepEqual(await state(), backed)
+  await click('panel:Layers')
+  await click('mode:Supply')
+  await click('close')
+  await click('flat')
+  await p.locator('#earth').waitFor({ state: 'hidden' })
+  await click('air')
+  await click('task:cover')
+  await p.selectOption('#air-target', 'BEL')
+  assert.equal(await p.inputValue('#air-target'), 'BEL')
+  await click('task:airlift')
+  assert.equal(await p.inputValue('#air-target'), 'GBR')
+  await p.close()
+  console.log(
+    'Cover, landing, supply loss, airlift, recall, saved missions, mobile controls and flat supply map passed.',
+  )
+}

@@ -1,0 +1,44 @@
+{
+  "id":"flows",
+  "date":"2026-12-27",
+  "title":"Two fronts, one battle",
+  "category":"War map and coordinated invasions",
+  "summary":"Three divisions in France and four in French-held Belgium could take Luxembourg together. Each column spent one order and ten credits. The defenders fought once. Four French divisions survived to occupy the territory.",
+  "request":"Show war, attacks, sanctions and diplomacy in national colors. Use a shared map and activity filter, keep five turns of attack history visible and let several neighboring garrisons fight one battle.",
+  "changes":[
+    "Press F for Map filters. Choose a power and combine any of 15 categories. Select a map symbol or activity row to inspect it. Log searches the same results. The campaign archive still records the full history.",
+    "A striped red front follows the land border between powers at war. Two colors identify both parties to a relationship. Attack arrows use the sender’s color. The turn number stays visible as an attack fades. A dotted radio link marks an opportunity to talk.",
+    "Live + 5 turns includes this turn’s strikes and the previous five turns. Select a numbered turn to review orders against today’s borders. Every recorded attack remains in the list even when several arrows share a path.",
+    "An attack on a rival opens a war. Three turns without another attack end it. Sanctions are a separate diplomatic order. Spend 12 influence and one order to cost the target eight credits per turn and yourself two. Sanctions expire after four turns or you can lift them early.",
+    "Open a target or choose it in SIGINT. Use Additional fronts to send divisions from other neighboring territories. Each origin must leave a garrison and pay for its own order and crossing. The forecast adds their strengths and counts the defenders once.",
+    "Losses alternate between columns, starting at the lead origin. Survivors occupy the target together or fall back to their respective regions. Replay shows the divisions from each origin. Rivals can combine attacks when a single column is unlikely to win."
+  ],
+  "checks":[
+    "87 automated tests passed, including a three-origin attack, a combined sea and land approach, insufficient orders, custom division selections, rival coordination, counter-sanctions and the ceasefire clock.",
+    "Chromium exercised the territory and SIGINT controls. In the Germany test both columns lost two divisions. Reloading and replaying the action left the saved position unchanged. The turn-one strike appeared on turn six and left the live view on turn seven.",
+    "Real autosaves and manual checkpoints from v0.1 through v0.7 loaded. The latest import retained the full division rosters. A separate 60-turn campaign retained 7,561 log records through reload and export.",
+    "The opening comparison covers 388 scripted campaigns. The standard research opening won 28 of 60 starts, up from 8 in v0.7. Spain’s seed 2027 industrial opening won with 25 territories. The same opening with alliance invitations finished with nine and South Africa won."
+  ],
+  "limits":[
+    "The history view uses current borders. Older saves without recorded orders cannot reconstruct earlier attack routes. The map omits private rival operations. Expanding the full log still shows abandoned branches after a rewind.",
+    "An origin is a territory controlled by the attacking nation. Allied armies keep their own command. Sea crossings follow the scenario links. Crowded views can hide individual symbols, especially on small screens. The activity list and combat report keep the details.",
+    "The comparison tests scripted opponents and fixed openings. Changes in rival choices change later rolls. The results cannot establish human win rates. Phone checks used browser viewports."
+  ],
+  "next":[
+    "Review whether rivals overcommit forces to joint attacks, especially while defending a second frontier. Compare human openings with and without economic sanctions.",
+    "Test larger invasions on physical phones and examine the readability of distant crossings with several actions on the same turn."
+  ],
+  "views":[
+    ["evidence/flows/combined.jpg","Joint attack","Three divisions from France and four from Belgium converge on Luxembourg. Each origin costs one order and ten credits."],
+    ["evidence/flows/filters.jpg","Filters","Fifteen categories, one power selection and a shared list. France is fighting Germany, imposing sanctions and trading with Italy."],
+    ["evidence/flows/front.jpg","Front","The striped land border and the WAR arc link France and Germany. The cyan strike points to Germany and the ban symbol marks separate sanctions."],
+    ["evidence/flows/strike.jpg","Strike","The focused turn-one attack opens the result, the defending territory and its replay."],
+    ["evidence/flows/sanctions.jpg","Sanctions","France pays two credits per turn. Germany loses eight. Lifting sanctions leaves the war in place."],
+    ["evidence/flows/history.jpg","History","Turn six. The attack against Germany is five turns old. Its replay remains available after the ceasefire."],
+    ["evidence/flows/invasion.jpg","Deployment","A second campaign against Germany. France sends three divisions and Belgium sends four. Together they face a defense of fifteen."],
+    ["evidence/flows/columns.jpg","Losses","Germany held. Both attacking columns lost two divisions. Three survivors returned to their origins."],
+    ["evidence/flows/routes.jpg","Routes","One attack into Belgium followed by two approaches to Germany. Both German approaches lead to one battle report."],
+    ["evidence/flows/mobile-invasion.jpg","Mobile battle","The same deployment at 390 × 844. Two arrows connect the committed units to the German defenders."],
+    ["evidence/flows/phone.jpg","Phone","At 390 × 844, the flat map and inspector show the turn-one strike against present borders on turn six."]
+  ]
+}

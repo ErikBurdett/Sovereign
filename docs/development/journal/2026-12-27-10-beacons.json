@@ -1,0 +1,77 @@
+{
+  "id": "beacons",
+  "date": "2026-12-27",
+  "title": "Eight divisions, two different attacks",
+  "category": "Army composition and research",
+  "summary": "On the Belgian border, eight French infantry have eight attack strength. Replace two of them with armor and the same order delivers ten. Cross the Channel instead and marines earn their place in the column.",
+  "request": "Give armies more variety, show individual units and their actions as lights on the map, improve the graphics and expand the technology trees.",
+  "changes": [
+    "Select a pulsing light to start a SIGINT plan with that division. The center color shows the troop type. Smaller lights identify other visible forces. Their outer rings use national colors. Open Filters to hide division lights or focus on one power.",
+    "Open a friendly territory to recruit infantry, armor, artillery, marines, guards or engineers. Armor needs supplied land. Artillery helps against capitals and forts. Marines favor crossings. Guards strengthen defense. Engineers breach forts and help captured territories recover.",
+    "Choose Match troops to target to select specialists at every origin. Review the forecast before spending orders. You can still pick individual divisions at the lead origin. Each attacking territory pays one order. The first troops in each column take losses first.",
+    "Follow the moving lights during a replay. The log preserves each division’s specialty even after it falls. Rival governments now save for research and recruit for their local fronts.",
+    "Press R to open 20 technologies in four branches. Select Trace path to see which steps are missing, what they cost together and how long they might take. The goal carries over when you reload. You choose when to spend science."
+  ],
+  "checks": [
+    "95 automated tests passed. They cover all six troop types, the four technology trees, combat forecasts, role retention, orders for each origin, hidden enemy formations and income.",
+    "In Chromium, the player selected FRA-09 on the globe, changed targets, matched the force to Belgium and sent six infantry and two armor divisions. Five reached the destination, including both armor divisions. The replay also worked with reduced motion.",
+    "The technology and recruitment controls passed checks down to 320 pixels wide. The original v0.1 through v0.8 archives supplied working autosaves and checkpoints. A separate 60-turn campaign retained 7,434 records through reload and export.",
+    "The opening comparison covers 388 scripted campaigns. On Standard, research won 36 of 60 starts and defense won 37. In Spain’s 2027 start, the industrial plan took 40 territories on turn 38. Accepting alliance invitations brought that forward to turn 30."
+  ],
+  "limits": [
+    "Lights represent a position within a territory for display. Only the territory affects movement. The map shows up to 32 lights per garrison and fewer where symbols overlap. SIGINT provides the full selectable roster at the origin.",
+    "Existing divisions and older replays default to infantry. Start a new campaign for mixed opening forces or recruit specialists in an existing save.",
+    "The research estimate assumes current science income continues. The scripted openings use the same research priorities as the last comparison. They do not measure human play. Phone checks used browser viewports."
+  ],
+  "next": [
+    "Compare players who choose specialist troops by hand with those who use the suggested force. Check whether the deployment preview makes loss order clear.",
+    "Try the map on physical phones and review how easy it is to select individual lights near small borders."
+  ],
+  "views": [
+    [
+      "evidence/beacons/eu01.jpg",
+      "Division lights",
+      "The twelve French divisions include two amber armor lights, a coral artillery light and one mint marine light. Countries with unknown strength have no division lights."
+    ],
+    [
+      "evidence/beacons/column.jpg",
+      "Land attack",
+      "Six infantry and two armor divisions give France ten attack strength against Belgium. The two amber markers identify FRA-09 and FRA-10."
+    ],
+    [
+      "evidence/beacons/channel.jpg",
+      "Sea crossing",
+      "With the same eight slots, the Channel plan selects marines and artillery for a landing against the British capital."
+    ],
+    [
+      "evidence/beacons/arrival.jpg",
+      "After battle",
+      "France holds Belgium with five survivors. The arrow traces this turn’s attack. The map legend now counts nine French divisions across two territories."
+    ],
+    [
+      "evidence/beacons/flat.jpg",
+      "Flat map",
+      "The flat atlas keeps the role colors and plots the action against the same borders."
+    ],
+    [
+      "evidence/beacons/recruit.jpg",
+      "Engineers",
+      "With Specialist training, two engineers cost 24 credits and ten industry. They add 15 recovery points per garrison."
+    ],
+    [
+      "evidence/beacons/research.jpg",
+      "Research",
+      "Both routes in Forces lead to Rapid deployment. Completing the entire branch costs 246 science."
+    ],
+    [
+      "evidence/beacons/recruit-phone.jpg",
+      "Phone recruitment",
+      "At 390 × 844 the six troop choices fit above the price and construction controls."
+    ],
+    [
+      "evidence/beacons/research-phone.jpg",
+      "Phone tree",
+      "At 390 × 844 the branch shortcuts sit below the saved goal and its remaining steps."
+    ]
+  ]
+}

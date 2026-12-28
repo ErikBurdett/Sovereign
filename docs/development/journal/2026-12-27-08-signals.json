@@ -1,0 +1,39 @@
+{
+  "id":"signals",
+  "date":"2026-12-27",
+  "title":"Which divisions made it across?",
+  "category":"SIGINT and combat",
+  "summary":"France sent eight divisions to Belgium. I left FRA-02 behind and selected FRA-10 in its place. The attack cost three divisions. The five survivors appeared in Belgium with the same numbers they carried out of France.",
+  "request":"Show the forces involved in combat on the map through a signals intelligence display.",
+  "changes":[
+    "Press S or select the radar on the map. Blue rectangles identify your divisions, green marks allies, red diamonds mark rivals and amber squares mark independent forces. Each expanded symbol represents one division. Its number follows it between territories.",
+    "Choose an origin and a contact. Tap symbols to include specific divisions or use the slider to set the size of the force. Dim symbols stay at home. At least one division must remain. The first selected take losses first.",
+    "Follow the column as it moves. Red slashes mark divisions lost in the engagement. The map then shows the surviving garrisons. Compare Losses and Final positions or replay the action. The original combat roll stands.",
+    "Open the campaign log and filter by SIGINT replays. Search for a division such as FRA-10 to find battles and transfers involving it. The log also records rival attacks on your territories.",
+    "Try /sigint JPN from France. A question mark hides the Japanese garrison. Scout to reveal the divisions for three turns. Neighboring territory, allied intelligence and orbital imaging can also provide coverage."
+  ],
+  "checks":[
+    "All 73 automated tests passed. We verified reserve selection, losses on both sides, transfers, reinforcement numbers, combat history, expiring intelligence and save validation.",
+    "Chromium restored real autosaves and checkpoints from v0.1 through v0.6. Replaying the Belgian action after reloading preserved the exact saved position.",
+    "We checked the opening formations of all 20 powers at 1440 × 900, 390 × 844 and 320 × 660. The review included crossings between Japan, Russia and the United States. We also tested flat projection and reduced motion.",
+    "In 388 scripted games, all opening and difficulty results matched v0.6. Ten French divisions facing the British capital had no chance of success unaided. A completed naval base and a fleet on the crossing brought the displayed odds to 58%."
+  ],
+  "limits":[
+    "Divisions have individual identities and share the same base strength. Symbols use representative map positions within a territory. They do not describe real military activity.",
+    "Large groups show up to 24 symbols per side, or 12 in the compact layout. The order of march provides the rest of the selectable roster. The phone captures use Chromium viewports.",
+    "Replays use the recorded formations over the current borders. Older saves get IDs when imported. Their previous battles lack the individual records needed for replay."
+  ],
+  "next":[
+    "Test whether players can identify the divisions most at risk before they commit, especially when using a small touchscreen."
+  ],
+  "views":[
+    ["evidence/signals/contact.jpg","Contact","France has 12 divisions. Eight are selected to attack Belgium. The four dim symbols stay behind. Ringed markers connect the formations to their map positions."],
+    ["evidence/signals/losses.jpg","Losses","The first three divisions in the column fell. FRA-02 stayed in reserve and FRA-10 took its place. All five Belgian defenders were lost."],
+    ["evidence/signals/positions.jpg","Positions","The five surviving French divisions now hold Belgium. Four remain in France. This replay can be opened from the campaign log without spending another order."],
+    ["evidence/signals/channel.jpg","Channel","Flat projection. Ten divisions face the British capital. France has no fleet on the route. The attack strength of 10 cannot overcome a defense of 15."],
+    ["evidence/signals/blockade.jpg","Fleet support","A second opening with the same force sizes. The French naval base and active fleet raise attack strength to 15.5. The ship beneath the French roster shows the fleet’s contribution."],
+    ["evidence/signals/unknown.jpg","Unknown","A remote contact in Japan before scouting. The map shows ownership and withholds the strength and IDs."],
+    ["evidence/signals/recon.jpg","Recon","The same camera after spending one order and eight credits. The Japanese garrison resolves into twelve division tracks."],
+    ["evidence/signals/phone.jpg","Phone","The initial French deployment at 390 × 844. The map keeps both formations above the order controls."]
+  ]
+}

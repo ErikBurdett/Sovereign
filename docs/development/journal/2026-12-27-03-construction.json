@@ -1,0 +1,32 @@
+{
+  "id":"construction",
+  "date":"2026-12-27",
+  "title":"What should France build first?",
+  "category":"Construction",
+  "summary":"An industrial park takes two turns. A research campus takes one. Queue both in France and you have to choose which benefit arrives first. Expand into Switzerland and the two territories can build at the same time.",
+  "request":"Make construction easier to find and give it a larger role in the modern campaign.",
+  "changes":[
+    "The old Construction button lost the selected country before opening its panel. We fixed that route and added Build to the main navigation. Press B to open it. A gold hammer on the globe counts down the current job.",
+    "Each territory has three sites. A new project reserves a site and costs an order up front. Move another project to the front without losing progress, rush the current one or cancel for the value of the remaining work.",
+    "Training centers raise more divisions. Naval bases improve attacks along sea routes. Power stations increase the output of local resource facilities. Research unlocks a second level for each of the eight facilities.",
+    "Rivals build and upgrade too. When a territory changes hands, the winner inherits working facilities. The unfinished projects disappear. A border industrial park can become a gift to your opponent."
+  ],
+  "checks":[
+    "We opened construction from the globe, the main navigation and Economy. A phone-sized browser finished a Swiss trade hub while the industrial park in France reached its halfway point.",
+    "All 24 simulation tests passed. An autosave and a checkpoint made in the v0.1 release kept their research campus after the update. Reloading a v0.2 campaign preserved a partially completed queue.",
+    "All 60 scripted campaigns finished. The player won 16 of 20 on Relaxed, 5 on Standard and none on Veteran. The earlier run recorded 14, 5 and 0 respectively."
+  ],
+  "limits":[
+    "The benchmark uses one seed and one expansion strategy. It cannot tell us which construction strategy works best.",
+    "A naval base helps divisions cross marked routes. Independent fleets and shipping interdiction remain future work. Phone checks used Chromium viewport sizes."
+  ],
+  "next":[
+    "Compare a fortified opening with early industrial investment across several seeds. Test whether a frontier power should rush a fort or save its industry for recruitment."
+  ],
+  "views":[
+    ["evidence/construction/queue.jpg","The queue","February 2027 in the browser. France’s industrial park is due in March. Moving the campus ahead would bring the science income forward by a month."],
+    ["evidence/construction/catalog.jpg","Eight facilities","January in France. Each row shows the local benefit, credits, industry and time required. Select a row to spend one order."],
+    ["evidence/construction/upgrade.jpg","Level II","With Smart grids, the French industrial park produces 12 industry per turn. The upgrade raises this to 20 and keeps the park operating during the work."],
+    ["evidence/construction/phone.jpg","Phone layout","A separate campaign at 390 × 844. Switzerland’s trade hub has opened. France has one turn left on its industrial park."]
+  ]
+}

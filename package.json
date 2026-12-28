@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "@fontsource-variable/host-grotesk": "6.0.0",
+    "@fontsource/jetbrains-mono": "6.0.1",
+    "flag-icons": "7.10.0",
+    "lucide": "1.96.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "milsymbol": "3.0.7",
+    "playwright": "1.61.1",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6",
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1"
+  },
+  "name": "sovereign",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node tools/browser.mjs",
+    "maps": "node tools/maps.mjs",
+    "start": "python3 -m http.server --bind 127.0.0.1 --directory dist 4197",
+    "balance": "node tools/balance.mjs",
+    "site": "npm run build && node tools/pages.mjs"
+  },
+  "license": "MIT",
+  "author": "Erik Burdett",
+  "repository": "github:ErikBurdett/Sovereign",
+  "homepage": "https://erikburdett.github.io/Sovereign/",
+  "description": "Modern turn-based 4X browser game by Dharma Web Solutions"
+}

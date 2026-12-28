@@ -1,0 +1,429 @@
+#flow-bar {
+  position: absolute;
+  right: var(--pad);
+  top: 88px;
+}
+.flow-summary,
+.flow-summary span,
+.flow-pin,
+.flow-presets button,
+.flow-grid button,
+.flow-heading button,
+.flow-inspect button,
+.flow-inspect b,
+.flow-row,
+.flow-ends {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-summary {
+  border-radius: 24px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.flow-summary > svg,
+.flow-summary:hover,
+.flow-heading button {
+  color: var(--blue);
+}
+.flow-summary span {
+  font: 12px Mono;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  margin-left: 4px;
+}
+.flow-summary.fighting .war-count,
+.flow-summary span:last-child {
+  color: #ffb697;
+}
+.flow-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 7px;
+  min-width: 28px;
+  height: 28px;
+  justify-content: center;
+  gap: 4px;
+  color: white;
+  font: 11px Mono;
+  border-radius: 22px;
+  background:
+    linear-gradient(#07131efc, #09131efc) padding-box,
+    linear-gradient(110deg, var(--a) 25%, var(--b) 75%) border-box;
+  border: 2px solid transparent;
+  box-shadow:
+    0 2px 6px #02050ade,
+    0 0 0 1px #060c12;
+}
+.flow-pin:has(svg:only-child) {
+  padding: 0 4px;
+}
+.flow-pin[data-flow='attack'],
+.flow-pin[data-flow='war'] {
+  background:
+    linear-gradient(#571f15, #331010) padding-box,
+    linear-gradient(120deg, var(--a) 25%, var(--b) 75%) border-box;
+  color: #fff1d6;
+  box-shadow:
+    0 0 0 1px #1e0302,
+    0 0 13px #ff5a2c80;
+}
+.flow-pin[data-flow='channels'] {
+  color: #bdd4e1;
+  opacity: 0.86;
+}
+.flow-pin:hover,
+.flow-pin.focused {
+  z-index: 1;
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#panel.glass.layers {
+  left: var(--pad);
+  right: auto;
+  top: 116px;
+  transform: none;
+  width: min(380px, 42vw);
+  max-height: calc(100dvh - 136px - var(--bar));
+}
+#panel.layers .scroll {
+  padding: 14px 16px 20px;
+}
+.flow-select,
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.flow-select label {
+  position: relative;
+}
+.flow-select select {
+  background: #131f2c;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 100%;
+  height: 36px;
+  padding: 0 5px;
+  font: 500 13px Host;
+  color: var(--white);
+}
+.flow-select label:first-child select {
+  padding-left: 21px;
+}
+.flow-select label:first-child:before {
+  content: '';
+  background: var(--tone);
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  left: 9px;
+  top: 14px;
+}
+.flow-presets,
+.flow-heading,
+.flow-inspect > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.flow-presets {
+  margin: 10px 0;
+}
+.flow-presets button,
+.flow-inspect button {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 500 12px Host;
+}
+.flow-presets button:last-child,
+.flow-inspect small {
+  margin-left: auto;
+  color: var(--sub);
+}
+.flow-grid button {
+  height: 33px;
+  font-size: 13px;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+  padding: 0 9px;
+  color: #a2b4c4;
+  gap: 7px;
+}
+.flow-grid b {
+  margin-left: auto;
+  font: 11px Mono;
+}
+.flow-grid button[aria-pressed='true'] {
+  background: #239edc1f;
+  color: #b6edff;
+  border-color: #47c9ff73;
+}
+.flow-grid button:nth-child(-n + 2)[aria-pressed='true'] {
+  background: #ff713d21;
+  color: #ffbfab;
+  border-color: #ff816875;
+}
+.flow-grid button:hover,
+.flow-presets button:hover,
+.flow-inspect button:hover,
+.flow-row:hover {
+  background: #95bcdc22;
+}
+.flow-key {
+  color: var(--sub);
+  line-height: 1.4;
+  font-size: 12px;
+  margin: 12px 1px;
+}
+.flow-heading {
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.flow-heading button {
+  font-size: 13px;
+}
+.flow-row {
+  width: 100%;
+  gap: 10px;
+  padding: 9px 1px;
+  text-align: left;
+  border-bottom: 1px solid #ffffff15;
+}
+.flow-row > i {
+  padding: 6px;
+  display: flex;
+  border-radius: 10px;
+  background:
+    linear-gradient(#10202e, #10202e) padding-box,
+    linear-gradient(100deg, var(--a) 15%, var(--b) 85%) border-box;
+  border: 1px solid transparent;
+}
+.flow-row > span,
+.flow-ends span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.flow-ends {
+  margin-top: 2px;
+  font-size: 13px;
+  gap: 5px;
+}
+.flow-ends .flag {
+  width: 16px;
+  height: 11px;
+}
+.flow-ends i {
+  font-style: normal;
+  color: var(--sub);
+}
+.flow-row em {
+  margin-left: auto;
+  font: 11px Mono;
+  color: var(--sub);
+}
+.flow-inspect {
+  padding: 12px;
+  margin-top: 10px;
+  background: #132433;
+  border-radius: 10px;
+  border-left: 3px solid var(--a);
+}
+.flow-inspect b {
+  font-size: 14px;
+  color: var(--a);
+}
+.flow-inspect small {
+  margin-bottom: 0;
+}
+.flow-inspect div:first-child button {
+  border: none;
+  padding: 3px;
+}
+.flow-inspect strong {
+  display: block;
+  font-size: 16px;
+  margin: 6px 0;
+}
+.flow-inspect p {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.flow-inspect div:last-child {
+  flex-wrap: wrap;
+}
+#flow-base {
+  margin-top: 16px;
+}
+main:has(#panel.layers:not([hidden])) #readout {
+  display: none;
+}
+@media (max-width: 1000px) {
+  #flow-bar {
+    top: 135px;
+  }
+}
+@media (max-width: 700px) {
+  #flow-bar {
+    right: 12px;
+    top: 148px;
+  }
+  .flow-summary {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  #panel.glass.layers {
+    left: 9px;
+    right: 9px;
+    width: auto;
+    bottom: calc(var(--bar) + 6px);
+    top: auto;
+    max-height: min(47dvh, 100dvh - var(--bar) - 172px);
+  }
+  main:has(#panel.layers:not([hidden])) #controls {
+    display: none;
+  }
+  .flow-grid button {
+    font-size: 12px;
+    height: 36px;
+    gap: 5px;
+  }
+  #panel.layers .scroll {
+    padding: 10px 12px 16px;
+  }
+  .flow-presets button {
+    padding: 7px;
+  }
+}
+@media (max-width: 360px), (min-width: 701px) and (max-width: 850px) {
+  .flow-presets button,
+  .flow-grid button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .flow-presets button svg {
+    display: none;
+  }
+  .flow-grid button {
+    gap: 4px;
+  }
+}
+@media (max-height: 570px) {
+  #panel.glass.layers {
+    top: 83px;
+    bottom: 62px;
+    left: 8px;
+    max-height: none;
+    width: min(365px, 75vw);
+  }
+  #flow-bar {
+    top: 76px;
+  }
+}
+.flow-pin.dim:not(:hover) {
+  opacity: 0.52;
+}
+.impact {
+  position: absolute;
+  pointer-events: none;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border: 2px solid #ff8748;
+  border-radius: 50%;
+  box-shadow: 0 0 7px #ff361e;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .impact {
+    animation: impact 1.8s ease-out infinite;
+  }
+  @keyframes impact {
+    0% {
+      transform: scale(0.75);
+      opacity: 0.85;
+    }
+    90%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+.flow-timeline {
+  display: flex;
+  gap: 3px;
+  margin: 0 0 10px;
+}
+.flow-timeline button {
+  font: 11px Mono;
+  padding: 7px 0;
+  flex: 1;
+  border-radius: 6px;
+  background: #fff1;
+  color: var(--sub);
+}
+.flow-timeline button.chosen,
+.flow-timeline button:hover {
+  background: #60c9ff24;
+  color: var(--blue);
+}
+#panel .invasion {
+  margin: 5px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #192531;
+  padding: 10px 12px;
+}
+#panel .invasion strong {
+  font: 550 14px Host;
+}
+#panel .invasion small {
+  display: block;
+  margin: 1px 0 6px;
+  font-size: 12px;
+}
+#panel .invasion label {
+  display: grid;
+  grid-template-columns: 20px 1fr 38% 23px;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid #ffffff20;
+}
+#panel .invasion label small {
+  font-size: 11px;
+}
+#panel .invasion input {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+#panel .invasion output {
+  text-align: center;
+  color: var(--blue);
+  font: 13px Mono;
+}
+#tracks.joint.compact .track-stack {
+  padding: 4px;
+}
+#tracks.joint.compact .track-state {
+  font-size: 9px;
+}
+.front-cost {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+  line-height: 1.35;
+}

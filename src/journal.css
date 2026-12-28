@@ -1,0 +1,389 @@
+@import './home.css';
+@font-face {
+  font-family: Host;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2');
+}
+@font-face {
+  font-family: Mono;
+  src: url('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2');
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  background: #060c13;
+  color: #eaf2fa;
+  font:
+    16px/1.6 Host,
+    Arial,
+    sans-serif;
+  max-width: 1230px;
+  padding: 0 5%;
+  --line: #253443;
+  --blue: #7cdcfe;
+}
+nav,
+header,
+.row,
+.title,
+nav a,
+button,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+nav {
+  gap: 28px;
+  height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+nav a,
+button {
+  font-size: 14px;
+  gap: 7px;
+  font-weight: 520;
+  cursor: pointer;
+}
+nav a:first-child {
+  margin-right: auto;
+  font-size: 23px;
+  letter-spacing: -1px;
+  font-weight: 610;
+}
+nav a:last-child {
+  border: 1px solid #435565;
+  border-radius: 32px;
+  padding: 8px 16px;
+}
+a:hover,
+button:hover,
+summary:hover {
+  color: var(--blue);
+}
+header {
+  padding: 65px 0 50px;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+small,
+.tag,
+time {
+  color: var(--blue);
+  font: 12px Mono;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(42px, 5.4vw, 77px);
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+  font-weight: 500;
+  margin-top: 10px;
+}
+header p {
+  color: #adbdcd;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+h2 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  letter-spacing: -0.035em;
+  font-weight: 510;
+  line-height: 1.13;
+}
+h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 560;
+  letter-spacing: -0.4px;
+  margin-bottom: 9px;
+}
+article,
+#roadmap,
+#checks {
+  border-top: 1px solid var(--line);
+  padding: 44px 0 54px;
+  scroll-margin-top: 16px;
+}
+time {
+  color: #97aabd;
+}
+.title {
+  margin-bottom: 18px;
+  gap: 20px;
+}
+.title b {
+  color: #8394a8;
+  margin-left: auto;
+  font: 13px Mono;
+}
+p,
+li,
+figcaption {
+  color: #b4c3d3;
+}
+.intro {
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 18px 0 28px;
+  max-width: 775px;
+}
+figure {
+  margin: 20px 0;
+}
+figure img {
+  width: 100%;
+  max-height: 670px;
+  object-fit: contain;
+  display: block;
+  background: #02070d;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+[hidden] {
+  display: none;
+}
+figcaption {
+  font-size: 14px;
+  margin: 12px 0;
+}
+button {
+  font: 500 14px Host;
+  color: #b8cadb;
+  background: transparent;
+  padding: 9px 17px;
+  border-radius: 40px;
+  border: 1px solid var(--line);
+}
+button[aria-pressed='true'] {
+  color: #8edfff;
+  background: #123145;
+  border-color: #375669;
+}
+.row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 6%;
+  margin-top: 36px;
+}
+.cols p {
+  margin-bottom: 14px;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+summary {
+  font-weight: 550;
+  cursor: pointer;
+}
+ul {
+  padding-left: 18px;
+  margin-bottom: 5px;
+}
+li {
+  margin-bottom: 9px;
+}
+#roadmap > div {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 20px;
+  margin-top: 28px;
+}
+#roadmap small {
+  padding-top: 4px;
+}
+#checks .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 24px;
+}
+.grid b {
+  color: var(--blue);
+  font-size: 38px;
+  font-weight: 460;
+}
+.grid span {
+  color: #9aafc2;
+  font-size: 17px;
+}
+.grid h3 {
+  font-size: 16px;
+}
+footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 26px 0 40px;
+  font-size: 14px;
+  color: #adbdcd;
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  header {
+    display: block;
+    padding: 38px 0;
+  }
+  header p {
+    margin-top: 17px;
+  }
+  nav {
+    gap: 12px;
+    height: 70px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  nav a:first-child {
+    font-size: 19px;
+  }
+  nav a:first-child svg {
+    width: 29px;
+  }
+  nav a:last-child {
+    padding: 6px 10px;
+  }
+  .cols {
+    display: block;
+  }
+  article,
+  #roadmap,
+  #checks {
+    padding: 30px 0;
+  }
+  .intro {
+    font-size: 16px;
+  }
+  button {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  #roadmap > div {
+    display: block;
+  }
+  #roadmap h3 {
+    margin-top: 6px;
+  }
+  .title b {
+    display: none;
+  }
+  small,
+  time,
+  .tag {
+    font-size: 11px;
+  }
+}
+@media (max-width: 490px) {
+  nav a:nth-child(2),
+  nav a:last-child svg {
+    display: none;
+  }
+  .grid b {
+    font-size: 30px;
+  }
+}
+
+.experiment {
+  margin: 54px 0 0;
+}
+.experiment .intro {
+  font-size: 17px;
+}
+.filters {
+  display: flex;
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+.filters label {
+  display: grid;
+  gap: 5px;
+  color: #b6c9db;
+  font-size: 14px;
+  min-width: 0;
+}
+.filters select {
+  color: #eef6fc;
+  background: #102234;
+  padding: 10px 14px;
+  border: 1px solid #385470;
+  border-radius: 8px;
+  min-width: 0;
+  font: 500 15px Host;
+  cursor: pointer;
+}
+.trial {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.trial b {
+  font-size: 17px;
+  font-weight: 530;
+}
+.trial span {
+  display: block;
+  color: #aebfd1;
+  font-size: 14px;
+}
+.result {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 27px;
+}
+.result b {
+  font: 14px Mono;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.result > i {
+  flex: 1;
+  background: #162839;
+  height: 10px;
+  border-radius: 8px;
+}
+.result i i {
+  display: block;
+  background: linear-gradient(90deg, #419bbc, var(--blue));
+  height: 100%;
+  border-radius: 8px;
+}
+.experiment a {
+  color: var(--blue);
+  font-size: 15px;
+}
+@media (max-width: 650px) {
+  .trial {
+    grid-template-columns: auto;
+    gap: 7px;
+  }
+  .filters label:first-child {
+    flex: 1;
+  }
+  .filters select {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  .trial span {
+    font-size: 13px;
+  }
+}

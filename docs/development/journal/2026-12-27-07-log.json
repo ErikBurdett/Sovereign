@@ -1,0 +1,36 @@
+{
+  "id":"log",
+  "date":"2026-12-27",
+  "title":"From order to outcome",
+  "category":"Campaign log and commands",
+  "summary":"France sent eight divisions into Belgium. Five stayed to protect a new industrial park. Two turns later, the park opened and stability reached 100%. A search for Belgium now shows each step that earned France 30 science and 30 industry.",
+  "request":"Keep a history of campaign events and interactions, with a place to issue player and admin commands.",
+  "changes":[
+    "Press L or select Campaign log below the map. Search for a country or action, filter by turn or activity and select an entry with an arrow to find it on the map. A checkpoint rewind leaves both histories in the archive. Earlier campaigns stay available for review.",
+    "Type /help for editable examples. Try /status, /inspect BEL or /build FRA factory. Use the up and down arrows to recall commands. The same rules govern orders from the console and the map. Rejected commands show what went wrong.",
+    "Use /save before trying /admin on. Confirming reveals private rival activity and marks the save Sandbox. Try /admin give credits 100 or /admin units BEL 15. Enter /admin off to lock the tools. Reloading also locks them. To undo the edits, load the earlier checkpoint.",
+    "Each of the 20 powers can choose one regional objective for free. Control and supply three territories for 60 credits and 25 influence, or develop a stable neighboring territory for 30 science and 30 industry. Rival moves resolve before the reward check. Open Objectives to see what remains."
+  ],
+  "checks":[
+    "All 66 automated tests passed. They cover command parsing, costs, intelligence, admin limits, regional targets, rewards and saves. The same South Africa campaign produced identical game states with recording on and off.",
+    "At the end of turn 60, the browser had stored 6,702 entries for South Africa. We reopened the game and exported the log. It included the research campus order on turn 1 and the final result. We also tested export with archive storage disabled.",
+    "Reloading immediately after a build could preserve the queue but lose its log entry. The game now requests a commit as soon as each batch is ready. Ten consecutive immediate reloads kept every submitted command and both construction completions in Chromium.",
+    "Chromium restored an autosave and a manual checkpoint from each release from v0.1 to v0.5. The v0.5 game kept Spain’s outstanding offer. We checked the console from 320 to 1440 pixels wide.",
+    "The 388 scripted campaigns left the new goals unselected. Their opening and difficulty results matched the previous release exactly."
+  ],
+  "limits":[
+    "History lives in this browser. The download includes all turns and ignores search filters. Only an admin export includes private activity. Anyone playing this single-player game can confirm admin mode.",
+    "The archive imports up to 250 surviving reports from older saves. It cannot recover discarded events. It records submitted commands and deliberate interactions, groups repeated gestures and skips hovers and individual keystrokes.",
+    "The phone view uses a simulated viewport. We still need to try commands with a physical phone keyboard."
+  ],
+  "next":[
+    "Let players name campaigns, replay an opening from a chosen seed and compare several checkpoints without overwriting them."
+  ],
+  "views":[
+    ["evidence/log/log.jpg","Console","January 2027. France chose local development and sent eight divisions to Belgium. The inspection shows five divisions, a supply link, 40% stability and an industrial park under construction."],
+    ["evidence/log/objective.jpg","Objective","France meets its supply requirement. Belgium still needs to recover and finish the industrial park. Green and gold outlines match the checklist in Objectives."],
+    ["evidence/log/search.jpg","Search","Search for Belgium. The industrial park opened and recovery ended on turn 2. France earned the one-time reward of 30 science and 30 industry."],
+    ["evidence/log/admin.jpg","Admin","March 2027. Two admin commands increased the French treasury from 142 to 242 credits and set the Belgian garrison to 15 divisions. The Sandbox label stays with the edited save."],
+    ["evidence/log/mobile.jpg","Phone","After loading the January checkpoint, Your orders shows the objective, the battle and the factory order. The later turns remain in the log. Chromium at 390 × 844."]
+  ]
+}

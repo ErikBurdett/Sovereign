@@ -1,0 +1,230 @@
+# Sovereign
+
+Sovereign is a single-player, turn-based strategy game for a browser. The first campaign starts in January 2027. Its wars, alliances, force strengths and economic outputs are fictional.
+
+[**Play now**](https://erikburdett.github.io/Sovereign/play.html) · [Game and journal](https://erikburdett.github.io/Sovereign/) · [Offline ZIP](https://github.com/ErikBurdett/Sovereign/releases/latest/download/Sovereign-v0.10.zip) · [Contribution guide](CONTRIBUTING.md)
+
+[![The opening map of Western Europe in Sovereign](evidence/showcase/home-1440.jpg)](https://erikburdett.github.io/Sovereign/)
+
+Developed by **Dharma Web Solutions**. **Erik Burdett** is the lead developer. The original code is available under the [MIT license](LICENSE). Keep its copyright and license notice when redistributing it. See [credits and third-party terms](CREDITS.md).
+
+Download the [latest release](https://github.com/ErikBurdett/Sovereign/releases/latest), extract the ZIP and open `index.html`. Keep `journal.html` and `credits.txt` beside it. No server, sign-in, API key or environment variables are required to play. To receive updates, sign in on GitHub and select **Watch → Custom → Releases → Apply** on this repository. Change your choices there at any time.
+
+## First campaign
+
+Begin as France, or select **Your nation** to choose another of 20 powers and a difficulty. Drag or use arrow keys to move, pinch or scroll to zoom, and press `/` to find a country or capital. The crosshair returns to your seat of government. Select **2D** for a flat atlas. The layers button controls daylight, routes, labels and the strength, economy, supply and relations overlays. Press `?` for the guide.
+
+Try this opening on the initial France map.
+
+1. Select Switzerland and **Integrate peacefully**. This spends 37 influence and keeps three Swiss divisions.
+2. Select Belgium, set the force to eight divisions from France and **Launch attack**. Watch the frontier move north.
+3. Choose **Build → France → Research campus**. End the turn, then spend 34 science on **Robotics**. Your next recruitment raises five divisions.
+
+A new campaign randomizes independent garrisons. Check the costs before repeating this opening. Armies move immediately. Facilities take one to three turns to complete. An independent neighbor may join by treaty. Taking an active rival's territory requires force. A trade pact blocks attacks both ways for five turns. The flag on each map counter shows the occupying power and the number is the local garrison. A question mark means you lack intelligence. Select **Scout** for three turns of coverage and a temporary attack bonus.
+
+Control 40 territories or lead after 60 monthly turns. Total divisions break ties, then research. If your last territory falls, the campaign ends. A winner can continue toward all 177 territories. The **Objectives** panel shows the standings and your territory count over time.
+
+The browser stores an autosave and a separate manual checkpoint in local storage. Use the gear menu to manage them. Starting again replaces only the autosave. Use the same browser profile and opening location to return. Storage for local files depends on the browser. Moving the files, changing to a server address or clearing browser data can make a save unavailable.
+
+## Leaderboard and campaign review
+
+Press **H** or choose **Review** while playing. Scroll over the map, swipe, drag the timeline or play the recorded turns. Change playback speed or use the arrow keys, Home and End. The live campaign stays where you left it. The final result also links to the review.
+
+- [Leaderboard](evidence/review/leaders.jpg) compares the 20 powers by land, strength, research and victories. Select a power to follow it through the months.
+- [Battles](evidence/review/battle.jpg) shows the route, troops committed, casualties and outcome. Select a fight to inspect its front. The Events tab follows the other orders and production changes.
+- Records are saved in this browser. A checkpoint follows its own branch of events. Incomplete archives can show fewer months. A dash means the older log did not record the number. Personal records are local and are never uploaded.
+
+## Division lights and recruitment
+
+A new power starts with eight infantry, two armor, one artillery and one marine division. **Select a pulsing light** to start a SIGINT plan with that division. Change the target, adjust the size and compare the forecast. Select **Match troops to target** to pick specialists for the approach and put line infantry ahead of them. This is a suggestion. You can still change the lead column one unit at a time in SIGINT.
+
+The light’s center identifies the troop type. Smaller lights mark other visible forces, with the owner’s color around the edge. Moving lights trace the divisions involved in a recorded attack or transfer. Disabling **Divisions** under **F** hides standing lights and transfer routes. **Base map → Division lights** hides only the standing lights. Zoom in or use SIGINT for crowded and small territories. Locations are illustrative within each territory. The garrison counter gives the full strength.
+
+Select a friendly territory or use **Military → Garrisons** to recruit. Each batch costs one order. The following prices assume supply and no upgrades.
+
+| Troop type | Light | Batch | Credits | Industry | Benefit |
+| --- | --- | ---: | ---: | ---: | --- |
+| Infantry | Cyan | 3 | 20 | 12 | Low cost per division. Robotics increases the batch to five. |
+| Armor | Amber | 2 | 32 | 22 | +1 attack per division on supplied land approaches. |
+| Artillery | Coral | 2 | 28 | 18 | +1 attack per division against forts or original capitals held by their founders. |
+| Marines | Mint | 2 | 26 | 16 | +1.5 attack per division on a sea crossing. |
+| Guards | Violet | 2 | 24 | 16 | +1 defense per division. |
+| Engineers | Lime | 2 | 24 | 15 | +1.5 attack per division against forts. A garrison with engineers restores 15 more stability per turn. |
+
+## Technology tree
+
+Press **R** to open four branches with five technologies each. Researching an available card spends science immediately and costs no orders. Select **Trace path** or **Set goal** for the missing steps, total cost and an estimate at current income. The goal is saved with the campaign. The next step appears on the desktop map. You choose when to spend science. Both routes in a branch must be complete to unlock its final technology.
+
+- **Operations** improves recruitment, orders, casualty care and resupply. Field medicine saves one division when a victory would cost three or more.
+- **Intelligence** reveals forces, improves recon and unlocks precision guidance, integrated defense and stronger air cover.
+- **Industry** improves industrial parks, trade hubs, influence and income from agreements.
+- **Forces** cuts specialist batch costs by five industry, rewards mixed columns and improves amphibious and siege attacks. Rapid deployment removes the order cost of friendly transfers. Attacks still cost one order per origin.
+
+## Map filters and war history
+
+Press **F**, choose **Filters** or enter `/filters` in the console. Choose a power to see both incoming and outgoing activity. **All** enables the 15 activity categories. **Clear** hides them and **Reset** restores the opening view. The same panel controls the base map, labels, division counters, capital routes and lighting. Nation and category preferences stay in this browser. Dedicated command screens keep their planning guides.
+
+- **Wars & attacks** shows active conflicts, their shared land borders and individual attack routes. A strike against another power starts a war. Renewed fighting postpones the ceasefire for another three turns. An independent garrison can be attacked without starting a war between powers.
+- **Live + 5 turns** shows active links, attacks from this turn and the previous five, and recent movements and diplomatic decisions. For example, a turn-one attack is visible through turn six. **Live only** shows active links and this turn’s actions. The numbered turn buttons and **All orders** show recorded actions against current borders. A × count groups repeated actions on one route. Each is separately selectable in the activity list.
+- Arrows carry the acting power’s color. Two colors mark mutual relationships. Dotted radio links are opportunities to open talks. Choose a marker or row to inspect it. **Log** opens the synchronized, searchable **Map activity** view. The full archive still contains abandoned turns after a rewind. Earlier checkpoints without a log position resume map history from the restore.
+- **Sanctions** cost one order and 12 influence. Each turn for four turns, you lose 2 credits and your target loses 8. Talks are blocked. Lift your sanction for free at any time. You may target one power at a time, and treaty partners are protected. A rival you recently fought can retaliate.
+
+## SIGINT and combat
+
+Press **S**, use the radar on the map, or open **Military → SIGINT**. Choose your starting territory and a neighboring destination. The display frames both formations, shows where intelligence came from and traces the route on the globe or the flat map. Use the crosshair in the panel to bring the selected formations back into view.
+
+| Map symbol | Meaning |
+| --- | --- |
+| Blue rectangle | Your divisions |
+| Green rectangle | Allied divisions |
+| Red diamond | Rival divisions |
+| Amber square | Independent divisions |
+| Gray contact with a question mark | Strength unknown |
+| Plane or ship with a percentage | Active support for this engagement |
+
+**Attack from several regions.** Choose the target on the map or in SIGINT, then choose a lead origin. Under **Additional fronts**, raise the slider for each other neighboring territory you want to commit. Leave one division at each origin. Every participating region costs **one order and 10 credits**, plus 12 credits for each uncovered sea crossing without Logistics. The launch button shows the total. If any part of the order is invalid or unaffordable, no one moves.
+
+Each column uses its own supply and naval modifiers. Crossing defense is weighted by the number of divisions committed on each approach. The combined attack rolls once against a single garrison. Losses alternate between origins, starting with the lead column. Supporting regions send divisions in roster order unless you use **Match troops to target**. Survivors occupy the target together on victory, or return to their own origins on defeat. Each attack arrow leads to the same replay. Rival nations can plan joint attacks too.
+
+Each expanded symbol represents a division. The two small crosses above the frame indicate division size. An ID such as `FRA-10` follows the unit when it moves. The prefix identifies where the division was raised. The flag identifies its current owner. Each division contributes one base strength before specialist and percentage bonuses.
+
+- Select individual symbols or use the slider. Dim symbols stay behind. A transfer needs a friendly destination. An attack uses the same combat forecast and resource costs as the territory panel. You must leave at least one division at the origin.
+- The first divisions selected take losses first. The default order follows the roster. To protect a unit, deselect it or add it back at the end. The map shows up to 24 symbols per formation, or 12 on compact screens. The paged roster lets you choose from the full force.
+- Red slashes mark losses. Surviving attackers enter the captured territory or return to their origin if repelled. **Final positions** shows both garrisons after the action. Reduced motion skips the animation.
+- When an AI attacks you, the radar highlights the latest incoming action. Press **S** from the map to review it. **Campaign log → SIGINT replays** lists your battles and transfers. Search by location or division ID. Replay uses the recorded formations and current borders. It costs nothing and does not repeat the combat roll.
+- To inspect a distant territory, select it and open **SIGINT** or try `/sigint JPN`. Scouting costs one order and eight credits. Recon drones halve the credit cost and raise the attack bonus from 25% to 40%. It reveals the force and boosts attacks for three turns. Frontier, allied and orbital intelligence can also identify divisions.
+
+On the opening France map press **S**, deselect 02 and add 10. Launch the attack on Belgium. Review the three losses, then switch to the final positions to see which five divisions crossed the border. Look for `FRA-10` in the log.
+
+## Campaign log and commands
+
+Press **L** or select **Campaign log** below the map. Entries show the turn, time in UTC, actor, result and any costs. Search by territory, power or action. Filter by turn or activity and select an entry with an arrow to locate it on the current map. The log records orders, decisions, income, construction, battles, treaties, supply changes, recovery, objectives, victories, defeats, controls and map interactions. It groups continuous gestures and skips pointer hovers and individual keystrokes. Submitted commands are saved verbatim, including rejected ones.
+
+Use **Commands** or `/help` for editable examples. Press Enter to submit and ↑ or ↓ to recall previous commands. The slash is optional. Use territory codes, capitals or quoted names such as `"United Kingdom"`. Player orders follow the same costs, restrictions and confirmations as the buttons.
+
+| Command | Effect |
+| --- | --- |
+| `/status` | Review resources and remaining orders. |
+| `/inspect BEL` | Check what your intelligence reveals about Belgium. |
+| `/sigint BEL` | Frame a deployment or inspect a remote contact. |
+| `/replay` | Review the last battle or transfer involving your forces. |
+| `/goto BEL` | Open Belgium on the map. |
+| `/build FRA factory` | Queue an industrial park in France. |
+| `/recruit FRA engineers` | Raise engineers. Omit the type to recruit infantry. |
+| `/research specialist training` | Spend 20 science to reduce specialist costs. |
+| `/attack FRA BEL 8` | Send eight divisions from France to Belgium. |
+| `/attack FRA LUX 3 BEL 4` | Send three divisions from France and four from French-held Belgium to Luxembourg in one battle for two orders. |
+| `/filters` | Inspect routes and the current map selection. |
+| `/sanction DEU` and `/lift DEU` | Impose or lift sanctions on the power holding Germany. |
+| `/save` and `/load` | Save a checkpoint or confirm a rewind. |
+| `/end` | End the turn. |
+| `/export` | Download the campaign history as JSON. |
+
+**Local admin tools.** Save a checkpoint first if you want to return to regular play. Select **Player** or enter `/admin on` and confirm. This marks the save **Sandbox**, reveals private rival activity and enables direct changes. Try `/admin give credits 100`, `/admin units BEL 15`, `/admin finish FRA`, `/admin orders 5` or `/admin inspect JPN`. These tools are for a single player on this device. Anyone with access to the game can enable them. The console accepts only the listed game commands. `/admin off`, reopening the game, loading a checkpoint or starting a new campaign locks the tools. Locking keeps edits and the Sandbox label. Loading an earlier regular checkpoint restores its state.
+
+**History and storage.** IndexedDB stores each campaign separately from the two save slots. Rewinding adds a checkpoint entry and retains the abandoned turns. Starting a new campaign keeps earlier logs available for read-only review. Export includes the entire selected campaign regardless of search filters. Player exports omit private activity. Admin exports include it. Storage depends on the browser profile, location and available space. If the archive is unavailable, export your session before closing the tab. An exported history is for review and cannot resume a campaign.
+
+Close older tabs before reopening a v0.1 through v0.8 save. Existing queues, deployed forces and diplomatic progress carry over. Versions before v0.5 begin at full stability with no penalties for past wars. The archive imports up to 250 surviving reports from old saves. Earlier interactions cannot be recovered. Saves before v0.7 receive division IDs on import and lack earlier replays. Existing v0.7 and v0.8 divisions retain their IDs. Pre-v0.9 divisions and old replays start as infantry. Recruit specialists in the same campaign or begin a new one for mixed starting forces. New saves require v0.9 or later.
+
+## Regional objectives
+
+Open **Objectives** to choose one optional goal per campaign. It costs no orders. Green borders mark ready territories and gold borders highlight remaining work. Each goal pays once after rival moves, construction and recovery. The global victory conditions stay the same.
+
+- **Regional control** (`/objective reach`) requires control and supply of your homeland and two regional targets. Earn 60 credits and 25 influence.
+- **Local development** (`/objective develop`) requires supply at home and in a specified territory, full stability there and a particular facility. Earn 30 science and 30 industry.
+
+Try the initial France campaign. Enter `/objective develop` and confirm, then use `/attack FRA BEL 8` and `/build BEL factory`. End two turns and search for Belgium in the log. The industrial park and recovery finish together on turn 2.
+
+## Construction
+
+Open **Build** or press **B**. The panel keeps the selected friendly territory and otherwise opens at the capital. Switch territories at the top or select another friendly country on the globe. **All projects** lists both active queues and idle territories. A gold hammer on your map counter shows the turns left on the active project.
+
+Each territory has three sites. Pay the listed credits, industry and one order when you start a project. The first project in every territory advances after rival moves and before income. The forecast counts facilities due next turn, assuming you keep the territory. For example, queue an industrial park in France and a trade hub in Switzerland. After one turn the hub earns its first credits. After two turns the park starts producing industry.
+
+| Facility | Level I | Level II | Research needed for II |
+| --- | --- | --- | --- |
+| Industrial park | +6 industry | +10 industry | Smart grids |
+| Research campus | +6 science | +12 science | Orbital imaging |
+| Trade hub | +10 credits | +20 credits | Joint logistics |
+| Cultural center | +5 influence | +9 influence | Global networks |
+| Fortifications | +5 defense | +9 defense | Integrated defense |
+| Training center | +2 infantry or +1 specialist per batch | +4 infantry or +2 specialists per batch | Robotics |
+| Airfield | +25% cover, 1 hop for cover and 2 for airlift | +40% cover, 2 hops for cover and 3 for airlift | Orbital imaging |
+| Naval base | +25% sea attack | +45% sea attack | Precision guidance |
+| Power station | +50% resource facility output | +100% resource facility output | Smart grids |
+
+Smart grids also double industrial park output at both levels. A power station boosts the first four facilities in the same territory, rounding down each yield. Fortifications and training centers apply locally. An airfield supports one wing. A naval base requires a marked sea route and helps attacks launched along one.
+
+- **Move first** pauses the current job and preserves its progress. **Rush** finishes the active job for 18 credits and 5 industry per remaining turn. **Cancel** returns the unused proportion of both resources, rounded down. These controls spend no orders and cannot restore an order already used.
+- Select a completed facility to upgrade it in place. Its original benefit stays active until the new level opens. Demolition costs one order and clears a site without a refund.
+- If you lose the territory, its new owner inherits completed facilities and upgrades. Unfinished work is lost. Rivals also build and upgrade.
+
+## Naval command
+
+Select the ship on the map toolbar, use **Military → Naval command** or press **N**. Each finished naval base supports one fleet in addition to the base’s passive sea attack bonus. A fleet can cover one of the marked routes from its base. Deploying or reassigning one costs one order, 12 credits and 4 industry. Recalling one is free.
+
+- An **escort** on a friendly, independent or trade partner route earns six credits per turn. A friendly crossing can only earn once for the same power.
+- A **blockade** on a hostile route costs the rival eight credits each turn. The fleet adds 30% to your attacking or defending divisions on that crossing. A trade pact switches a blockade to an escort for the duration of the pact.
+- A **contested** crossing has opposing fleets. Both lose their patrol benefits until a fleet leaves or the two powers agree to trade. The naval bases still give their attack bonuses.
+- Both active escorts and blockades waive your normal crossing surcharge. Capturing or demolishing a base ends its fleet assignment. A captured base can field a fleet for its new owner.
+- **Locate** frames a crossing. **Plan crossing** selects the origin for a landing. The combat preview shows attack, defense, modifiers and losses on a successful attack. The **Sea lanes** layer shows the global network. Zoom in to separate crowded markers.
+
+For a first patrol, choose France, build a naval base and end two turns. Open **Naval command** and blockade the Channel. Use **Plan crossing** to compare forces, then sign a pact with the United Kingdom to see the route switch to trade. Sixteen starting powers have a marked crossing. The others can gain access by expanding.
+
+## Air cover and supply
+
+Press **A**, select the plane on the map or open **Military → Air & supply**. The Supply layer colors your connected territories green and isolated positions red. Choose a territory to trace its supply route or see how to reconnect it.
+
+- Your capital supplies connected friendly land automatically. A fleet escort from either shore connects friendly territory across a sea route. An airlift can bridge a gap and supply a whole group of territories. Supply follows your new capital if the old one falls.
+- Isolated positions pay an extra 10 credits and 4 industry to recruit. Attacks from there lose 20% of base strength. Rapid resupply removes those two penalties. Wings there stay grounded until supply returns. The game warns you before orders that would cut a route.
+- An **airfield** costs 38 credits, 16 industry and one order. It opens after two turns. Assigning or reassigning its wing costs one order, 10 credits and 4 industry. Recall is free. A wing can fly one mission at a time.
+- **Air cover** adds strength to your divisions when they attack or defend the chosen territory. Sensor fusion adds 15 percentage points when a wing provides cover. Only the strongest friendly wing counts. The **airlift** mission supplies a friendly destination. Each border or marked sea crossing counts as one hop of range. Flights can cross territory held by another power.
+
+To try the Channel landing on the initial map, build an airfield in France, recruit three divisions and end two turns. Press **A** and assign cover over the United Kingdom. Choose **View United Kingdom**, send twelve divisions from France and check the combat forecast before attacking. Once you hold the UK, open **Air & supply** there. Choose **Airlift from France** to reconnect the garrison. Later, escort the Channel with a fleet to free the wing for combat.
+
+## Diplomacy and stability
+
+Press **D** or select **Diplomacy**. Choose a power on the map or in the list. The **Relations** layer shows your stable territories in blue, allied territories in green, trading partners in purple and recent opponents in red. Amber marks an invitation or your own recovering territory.
+
+- A **trade pact** costs 18 influence and one order. It guarantees five turns of peace and pays both parties eight credits each turn. Trade corridors adds five credits per agreement to the power that researched it. An attack suspends talks between those two powers for three turns, even if the defenders hold.
+- A **defensive alliance** costs one order and 32 influence, reduced to 16 for a trade partner or 12 when accepting an invitation. It includes eight turns of trade and peace. Upgrading replaces the trade pact and keeps a single income bonus. Each power can have one ally.
+- Allies see each other’s territory and neighboring garrisons. Divisions defending a territory next to an ally gain 20% strength, including across a marked sea crossing. Allies retain their own armies and supply networks. An expanding power can prompt two neighbors to ally.
+- A gold badge marks an offer. It stays open for two turns unless fighting breaks out between the parties, one falls or you sign a different alliance. Decline for free or review the terms. **Request aid** trades an additional 12 influence for 20 credits from the partner when available. A smaller partner or one with no common border or prior agreement may ask for a contribution. Choose credits or industry before signing.
+- **Stability** starts at 40% after conquest and 100% after peaceful integration. Each recovering territory costs four credits per turn until it reaches 100%. After income, connected supply gives 20 stability points, a garrison of four or more divisions gives 10 and an operating cultural center gives 20. Engineers add 15 more points per garrison. These effects add together. **Fund relief** spends one order, 15 credits and 12 influence for up to 40 points immediately. It also advances the first local construction project or upgrade by one turn, including its final turn. If the queue is empty, you receive only the stability increase.
+
+On the original France map, take Belgium with eight divisions, then open **Stability** to review the recovery forecast. End the turn and open **Foreign affairs**. Ask Germany for aid and sign. The treasury gains 20 credits and German support covers both France and Belgium. Open **Stability → Belgium → Build** and start a cultural center. Use the stability link in the construction panel to return. Fund relief to open the center now and bring Belgium to full stability, or save the order and wait until the next turn.
+
+## Develop
+
+The repository holds source, imported geography and durable evidence. Generated files under `dist/` are reproducible. On a fresh checkout, run these commands from the project directory with Node 24+ and npm.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm test
+npm run check
+```
+
+The browser test uses Playwright Chromium in a disposable profile. If the browser binary is missing, run `npm exec -- playwright install chromium`. For a local HTTP origin, `npm start` serves only the build at http://127.0.0.1:4197 until you interrupt it.
+
+- `src/modern.js` holds the calendar, starting powers, routes, buildings and research dependencies. `src/engine.js` resolves legal orders, combat, AI, events and victory with a serialized random state. The UI calls the same cost and legality checks as the AI. `src/construction.js` supplies the shared project rules and `src/construction-panel.js` renders the queue and facility controls. `src/navy.js` resolves patrol effects, `src/naval-panel.js` renders the controls and battle forecasts, and `src/sea-map.js` frames crossings and draws fleet counters. `src/logistics.js` traces supply, validates missions and plans rival flights. `src/air-panel.js` and `src/air-map.js` use those same routes. `src/politics.js` handles treaty terms, AI proposals, mutual defense and recovery. `src/politics-panel.js` presents diplomatic options and local stability.
+- `src/activity.js` observes the live game. `src/log-store.js` writes the archive. `src/log-panel.js` handles search and export. `src/commands.js` parses orders and applies local admin edits. `src/objectives.js` checks the targets in the era data and `src/objective-panel.js` displays progress.
+- `src/divisions.js` tracks persistent IDs and resolves force movement and losses for both players and rivals. `src/signal-map.js` draws the interactive contact overlay and `src/signal-panel.js` renders planning and replay controls. `tools/symbols.mjs` validates and bakes the five milsymbol styles into the build.
+- `src/globe.js` projects the geography and handles map interaction. `src/planet.glsl` shades the orbital view. The Canvas projection also works when WebGL 2 is unavailable.
+- `tools/sources.sh` is the optional importer. It checks the original downloads against `art/manifest.sha256` before rebuilding geography and textures. Normal builds need no map downloads. See [credits](CREDITS.md) and [camera review](art/README.md).
+- `tests/playthrough.js` supplies a reproducible policy. `node tools/balance.mjs` prints results across all starts and difficulties. The initial results are in `evidence/balance.json` and the v0.2 comparison is in `evidence/construction/balance.json`. The initial policy and seed serve as a baseline. Human win rates are unknown.
+- `node tools/openings.mjs evidence/<new-directory>` compares six strategies on three seeds. The industrial plan has two variants with the same project sequence. One accepts affordable invitations and the other ignores them. The v0.3 through v0.9 results are in `evidence/naval/`, `evidence/air/`, `evidence/politics/`, `evidence/log/`, `evidence/signals/`, `evidence/flows/` and `evidence/beacons/`. The scripted games leave regional objectives unselected. The 348 Standard games include the 20 research starts also used in the difficulty comparison. The other 40 runs use Relaxed and Veteran.
+
+## Hosted site
+
+Run `npm run site` to build the showcase and web game under `site/`. The generated home page loads journal images on demand. `play.html` runs the game. The public site serves this folder from the root of the `gh-pages` branch. Deploy only the generated pages, media, notices and `.nojekyll`. Never publish a checkout or working directory as a static site.
+
+The default build disables measurement. For an authorized GA4 web stream, the maintainer can run `node tools/pages.mjs G-XXXXXXXXXX` after the build, substituting the stream's public measurement ID. This enables measurement on the hosted home page for visits, launch clicks and offline downloads. Analytics preferences can turn measurement off. European browser time zones require a choice first. Global Privacy Control disables analytics. See [the policy](src/privacy.html). The tag is absent from the playable game and offline ZIP. No Google account credential belongs in source or in a build.
+
+## Keep the journal current
+
+Add a dated JSON file in `docs/development/journal/` for each playable change. Use a unique stable ID and the existing fields for request, summary, changes, checks, limits, next actions and labeled views. Keep older screenshots at stable paths. Use a new evidence directory for future comparisons. Update `atelier/plans.json` as milestones change. Run the build to regenerate both the standalone journal and `atelier/space.json`, then verify the book link in the game. Use `node tools/browser.mjs --capture evidence/<new-directory>` for fresh review pictures and the opening comparison. Normal checks use session scratch. Use `--group=review`, `--group=beacons`, `--group=flows`, `--group=signals`, `--group=log`, `--group=campaign`, `--group=operations` or `--group=legacy` to run a single group. With the original v0.1 through v0.9 offline archives available, `npm run check -- --legacy` generates and upgrades autosaves and manual checkpoints from all nine versions in a disposable browser.
+
+## Scope and next work
+
+The first campaign covers the modern era. Space is abstracted to countries and selected sea links. Intelligence hides forces, while borders stay visible. A division is the unit of combat. Fleets patrol routes from bases. Air wings fly cover or supply missions. Alliances use a fixed menu of terms. Local stability affects recovery costs. There are no revolts or shared command of armies. Individual vessels and aircraft, cargo limits, tactical battles, multiplayer, historical maps and cloud saves are outside this build. Before adding another era, separate the remaining modern rules and language in the engine and interface, register period-specific borders and data, and test migration and save isolation. The live roadmap is in the journal.

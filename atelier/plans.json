@@ -1,0 +1,18 @@
+[
+  ["Playable","Modern campaign","A January 2027 start with 20 powers, 177 territories and three AI difficulties. The campaign includes reconnaissance, research, construction, diplomacy, combat and a victory screen."],
+  ["Playable","Construction and upgrades","Each territory has three sites and an independent queue. Build nine types of facilities, unlock upgrades through research and weigh the risk of investing near a contested border."],
+  ["Playable","Naval command","Deploy fleets from completed bases. Protect trade, blockade rivals or contest a crossing. Check the combat preview before committing divisions."],
+  ["Playable","Air cover and supply","Assign a wing to combat or an airlift. Trace supply from the capital through friendly territory, naval escorts and airlifts. See which garrisons would be isolated before changing an order."],
+  ["Playable","Diplomacy and stability","Negotiate aid and contributions, share intelligence with an ally and defend a common frontier. A growing power can unite its neighbors. Connect new territory and fund local recovery."],
+  ["Playable","Campaign log and commands","Press L to search the archive, review an order or type /help. Export the record as JSON. Enable local admin mode to inspect rival activity and test changes in a sandbox."],
+  ["Playable","Regional objectives","Choose between territorial control and local development. Follow the highlighted targets and hold them through the end of a turn for a one-time reward."],
+  ["Playable","SIGINT and combat","Identify formations, choose individual divisions, follow an attack or transfer and review casualties on the map. Search the campaign log by division ID."],
+  ["Playable","Map filters and wars","Press F to trace active wars, attacks, sanctions, treaties and missions in each power’s colors. Inspect the previous five turns or choose a recorded turn. Search the same activity in the log."],
+  ["Playable","Joint invasions","Select a target and commit divisions from several neighboring regions. Each origin spends one order. The campaign resolves one battle and records casualties for each column."],
+  ["Playable","Division lights and troop types","Recruit six troop types. Select a light to start a plan with that division. Match forces to the approach, check each combat bonus and review the outcome by track number."],
+  ["Playable","Technology tree","Press R to follow 20 technologies across Operations, Intelligence, Industry and Forces. Track a goal, check the science required and decide when to invest."],
+  ["Playable","Campaign review and leaderboard","Press H to scroll through a campaign. Compare 20 powers, trace each attack, follow territorial changes and revisit local records."],
+  ["Tested","Opening strategies","The journal compares six opening strategies across three seeds. Physical phone tests and feedback from new players are still open."],
+  ["Next","Campaign setup","Choose a seed and a turn limit, name campaigns and keep several checkpoints. Compare openings from the same starting positions."],
+  ["Later","A second era","Choose a period, source its boundaries and give it its own calendar, powers, routes, economy and research. Test the same campaign rules against both eras and keep their saves separate."]
+]

@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+
+export async function checkNavy(page, screen) {
+  const p = await page(1440, 900)
+  const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('sovereign-modern-01auto')))
+  const click = (cmd) =>
+    p
+      .locator('[data-act="' + cmd + '"]:visible')
+      .first()
+      .click()
+  const settle = async (name) => {
+    await p.waitForSelector('#notification.show', { state: 'detached', timeout: 5500 })
+    await screen(p, name, true)
+  }
+  const noOverflow = async () => {
+    assert.ok(
+      await p.evaluate(() => {
+        const el = document.querySelector('#panel .scroll')
+        return el && el.scrollWidth <= el.clientWidth + 1
+      }),
+      p.viewportSize().width + ' px naval overflow',
+    )
+  }
+  await click('panel:Military')
+  await p.locator('#panel [data-act="navy"]').click()
+  assert.equal(await p.inputValue('#home-port'), 'FRA')
+  await click('build:FRA')
+  await p.locator('.catalog').filter({ hasText: 'Naval base' }).click()
+  await click('end')
+  await click('end')
+  assert.deepEqual((await state()).map.FRA.buildings, ['port'])
+  await click('navy:FRA')
+  await p.locator('.fleet-order').click()
+  const deployed = await state()
+  assert.equal(deployed.map.FRA.patrol, 'GBR')
+  assert.match(await p.innerText('.lane-card'), /Blockading/)
+  await settle('channel')
+  await click('close')
+  await p.locator('.flow-pin[data-flow=naval]').first().click()
+  await p.locator('.flow-inspect [data-act^="navy:"]').click()
+  await p.locator('#home-port').waitFor()
+  assert.match(await p.innerText('.lane-card'), /Blockading/)
+  await click('settings')
+  await click('save')
+  await p.reload()
+  await p.waitForSelector('body[data-ready]')
+  await p.keyboard.press('n')
+  assert.match(await p.innerText('.lane-card'), /Blockading/)
+  await click('cross:FRA:GBR')
+  assert.equal(await p.inputValue('#origin'), 'FRA')
+  await p.locator('#units').fill('6')
+  assert.match(await p.innerText('.battle-stats'), /30% fleet/)
+  assert.match(await p.innerText('.battle-stats'), /9.3/)
+  await settle('landing')
+  await p.locator('#panel button').filter({ hasText: 'Trade with' }).click()
+  await click('navy')
+  assert.match(await p.innerText('.lane-card'), /Escorting/)
+  assert.match(await p.innerText('.naval-stats'), /\+6/)
+  await p.setViewportSize({ width: 390, height: 844 })
+  await noOverflow()
+  await settle('escort')
+  await click('locate:GBR')
+  assert.ok(await p.locator('#panel').isHidden())
+  await click('navy')
+  await p.locator('.fleet-order').click()
+  assert.equal((await state()).map.FRA.patrol, null)
+  await click('settings')
+  await click('load')
+  assert.deepEqual(await state(), deployed)
+  await click('navy')
+  for (const width of [320, 360, 700, 768, 1024, 1280]) {
+    await p.setViewportSize({ width, height: 800 })
+    await noOverflow()
+  }
+  await click('flat')
+  await click('locate:GBR')
+  await p.locator('#earth').waitFor({ state: 'hidden' })
+  await click('panel:Layers')
+  await click('mode:Sea lanes')
+  await click('close')
+  await click('flat')
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await click('settings')
+  await p.locator('dialog [data-act="new"]').click()
+  await click('nation:JPN')
+  await click('start')
+  await click('navy')
+  await click('build:JPN')
+  await p.locator('.catalog').filter({ hasText: 'Naval base' }).click()
+  await click('manage:rush:port')
+  await p.locator('dialog button[data-act^="do:"]').click()
+  await click('navy:JPN')
+  await p.locator('[data-lane="USA"] .fleet-order').click()
+  assert.equal((await state()).map.JPN.patrol, 'USA')
+  await settle('pacific')
+  await p.locator('[data-lane="KOR"] .fleet-order').click()
+  assert.equal((await state()).map.JPN.patrol, 'KOR')
+  await p.close()
+  console.log(
+    'Naval base, deployment, reload, battle preview, pact, recall, checkpoint, naval map and mobile controls passed.',
+  )
+}

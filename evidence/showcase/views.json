@@ -1,0 +1,26 @@
+[
+  {
+    "nation": "FRA",
+    "center": "46.00°N  5.00°E",
+    "camera": "Opening campaign",
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1.5
+  },
+  {
+    "nation": "JPN",
+    "center": "36.14°N  138.44°E",
+    "camera": "Opening campaign",
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1.5
+  },
+  {
+    "nation": "ZAF",
+    "center": "29.71°S  23.67°E",
+    "camera": "Opening campaign",
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1.5
+  }
+]
